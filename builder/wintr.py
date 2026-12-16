@@ -328,7 +328,7 @@ def is_brilliant(prev_b, cur_b, move, c, candidate):
     return True
 
 
-def is_critical(prev_b, move, c, candidate, mate_for_mover_after, second_loss_pts):
+def is_critical(prev_b, move, c, candidate, mate_for_mover_after, second_loss_pts, gap=None):
     """second_loss_pts: expected-points loss (0-100) of the second-best move vs the best."""
     if not candidate or mate_for_mover_after:
         return False
@@ -338,4 +338,4 @@ def is_critical(prev_b, move, c, candidate, mate_for_mover_after, second_loss_pt
             return False
     if second_loss_pts is None:
         return False
-    return second_loss_pts >= GREAT_GAP
+    return second_loss_pts >= (GREAT_GAP if gap is None else gap)

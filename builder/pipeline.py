@@ -16,7 +16,13 @@ RIYADH = timezone(timedelta(hours=3))
 MATE = 10000
 # 'wintr': every move classified with WintrChess's rules (expected-points loss, no Miss class).
 # 'chesscom': chess.com-style win-chance thresholds plus Miss.
-CLASSIFIER = os.environ.get('CLASSIFIER', 'wintr')
+CLASSIFIER = os.environ.get('CLASSIFIER', 'chesscom')   # 'chesscom' (Dec 2026 report), 'wintr' (calibrated Oct 2026), 'lichess'
+# chess.com's documented model (support article "How are moves classified?"): expected points on a logistic curve,
+# k = 0.0035 (WintrChess's replica; Lichess's win% curve is 0.00368), and fixed EP-loss bands.
+CC_K = 0.0035
+CC_BANDS = ((0.02, 'Excellent'), (0.05, 'Good'), (0.10, 'Inaccuracy'), (0.20, 'Mistake'))   # >= 0.20: Blunder
+CC_GREAT_GAP = 10       # Great: the second-best move loses >= 0.10 EP
+CC_MISS_GIFT, CC_MISS_WIN = 0.10, 0.70   # Miss: opponent's error gave you >= 0.10 EP and left you >= 0.70
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
 
 
@@ -450,6 +456,7 @@ def run(analysis_path, meta_path, outdir):
                      't_opp': Counter(), 't_found': Counter(), 'hang': Counter(), 'free_opp': 0, 'free_taken': 0,
                      'time': [], 'castle': None, 'castle_ply': None, 'mn_acc': defaultdict(float), 'mn_n': Counter()} for s in (0, 1)}
         prev_drop = [0.0, 0.0]
+        prev_ep = [None, None]   # chesscom: (EP before the opponent's move, EP gift) for each side
         for k, (f, t, pr) in enumerate(mv):
             s = k % 2
             sign = 1 if s == 0 else -1
@@ -554,7 +561,42 @@ def run(analysis_path, meta_path, outdir):
                 mate_in = MATE - abs(after_cp)
                 q = 'Best' if after_cp > 0 else 'Blunder' if mate_in <= 2 else 'Mistake' if mate_in <= 5 else 'Inaccuracy'
             # --- classification ---
-            if CLASSIFIER == 'wintr':
+            if CLASSIFIER == 'chesscom':
+                # Report "How chess.com's move classifications work" (16 Dec 2026): EP loss vs the engine's best move,
+                # bands 0.02 / 0.05 / 0.10 / 0.20, Blunder only when it loses material or allows a forced mate
+                # (otherwise Mistake), Miss when you let the opponent's error go, Book and Forced override.
+                cep = lambda cp: 1 / (1 + math.exp(-CC_K * max(-5000, min(5000, cp))))
+                ep_b, ep_a = cep(sign * E[k]), cep(after_cp)
+                if mate_before: ep_b = 1.0 if sign * E[k] > 0 else 0.0
+                if mate_after_any: ep_a = 1.0 if after_cp > 0 else 0.0
+                loss = max(0.0, ep_b - ep_a)
+                if k < bp:
+                    q = 'Book'
+                elif forced or checkmate or is_best:
+                    q = 'Best'
+                elif q is None or q in ('Inaccuracy', 'Mistake', 'Blunder'):
+                    if q is None:
+                        q = next((lab for cut, lab in CC_BANDS if loss < cut), 'Blunder') if loss > 0.0005 else 'Best'
+                    if q == 'Blunder':
+                        mate_against = mate_after_any and after_cp < 0
+                        rep_ = B[k + 1] if k + 1 < len(B) else None
+                        tactic = False
+                        if rep_ and re.match(r'^[a-h][1-8][a-h][1-8]', rep_):
+                            rf, rt = sq_index(rep_[:2]), sq_index(rep_[2:4])
+                            tgt = nb.b[rt]
+                            if tgt and color_of(tgt) == colS and tgt.lower() != 'k':
+                                tactic = True          # the best reply wins material straight away
+                            else:
+                                rb = nb.copy(); ri = rb.apply(rf, rt, rep_[4:] or '')
+                                tactic = (not ri.get('bad')) and (rb.fork_by(rt) or in_check(rb, colS))
+                        own_hang = any(nb.b[q2] and color_of(nb.b[q2]) == colS and nb.b[q2].lower() in 'pnbrq' and nb.hanging(q2) for q2 in range(64))
+                        if not (mate_against or tactic or own_hang):
+                            q = 'Mistake'      # a big drop with no material or mate behind it
+                    pe = prev_ep[s]
+                    if q in ('Mistake', 'Blunder') and pe and pe[1] >= CC_MISS_GIFT and ep_b >= CC_MISS_WIN and ep_a >= pe[0]:
+                        q = 'Miss'             # the opponent erred, you were winning, you let it go (but are no worse off)
+                prev_ep[1 - s] = (1 - ep_b, loss)   # for the opponent: their EP before this move, and what this move gave them
+            elif CLASSIFIER == 'wintr':
                 # WintrChess (shared/src/lib/reporter/classify.ts): forced, theory, checkmate, top move = best,
                 # otherwise mate rules above or expected-points loss (gradient 0.0035). No "Miss" class.
                 if k < bp:
@@ -597,7 +639,7 @@ def run(analysis_path, meta_path, outdir):
             if q == 'Best' and k >= bp and not forced and not checkmate:
                 second_loss = (wp(sign * mp[0]) - wp(sign * mp[1])) if mp and mp[0] is not None and mp[1] is not None and abs(mp[1]) < MATE - 50 else (
                     100.0 if mp and mp[1] is not None and sign * mp[1] <= -(MATE - 50) else None)
-                if is_best and wintr.is_critical(board.b, (f, t, pr, cap_type), colS, candidate, after_cp >= MATE - 50, second_loss):
+                if is_best and wintr.is_critical(board.b, (f, t, pr, cap_type), colS, candidate, after_cp >= MATE - 50, second_loss, CC_GREAT_GAP if CLASSIFIER == 'chesscom' else wintr.GREAT_GAP):
                     q = 'Great'
                 # Brilliant: a sound piece sacrifice that is the best or nearly best move (WintrChess rule with
                 # exchange-based safety). Superbrilliant: on top of that it is Stockfish's top move AND clearly the

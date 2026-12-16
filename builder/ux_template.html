@@ -719,7 +719,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <span id="chips"></span>
     </div>
     <div id="page"><div class="skel" aria-busy="true" aria-label="Loading your games"><div class="row"><i></i><i></i><i></i><i></i></div><div class="row"><i class="tall"></i><i class="tall"></i></div></div></div>
-    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 3 points of chess.com's number in a typical game). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow WintrChess's rules (Book, forced moves, checkmate, engine's top move = Best, mate handling, Great and Brilliant checks), with the expected-score curve and cut-offs calibrated to 30 of your chess.com-reviewed games: like chess.com, the same slip counts for more when you're already worse and for less when you're winning. On games held out of the fit, 92% of chess.com's good moves stay good and 88% of its bad moves are flagged. Lichess opponents' countries come from their optional profile flag.</p>
+    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 3 points of chess.com's number in a typical game). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow chess.com's documented system: expected points on a logistic curve (k = 0.0035), with Excellent / Good / Inaccuracy / Mistake / Blunder at 2 / 5 / 10 / 20 points of win chance lost against Stockfish's best move. A Blunder must also lose material or allow a forced mate (otherwise it's a Mistake); a Miss is letting your opponent's error go while you were winning; Book, forced moves, Great and Brilliant follow WintrChess's replica of chess.com's rules. Lichess opponents' countries come from their optional profile flag.</p>
   </main>
 </div>
 
@@ -731,15 +731,15 @@ const QSYM = { Superbrilliant:'!!!', Brilliant:'!!', Great:'!', Best:'★', Exce
 const QDEF = {
   Superbrilliant: 'A brilliant sacrifice that is also Stockfish\'s top move and clearly the only good one: the second-best move in that position was at least 8 points of win chance worse.',
   Brilliant: 'A sound piece sacrifice that is the best or nearly best move. You stay in a good position and weren\'t already completely winning.',
-  Great: 'The only good move: every alternative was at least 10 points of win chance worse.',
-  Best: 'Stockfish\'s top move, or one that keeps the same expected score.',
-  Excellent: 'Almost as good as the best move: under 1.5% of your expected score lost.',
-  Good: 'Reasonable, but a better move existed: 1.5–2.5% of your expected score lost.',
+  Great: 'A move critical to the outcome: the best move, and every alternative was at least 10 points of win chance worse.',
+  Best: 'Stockfish\'s top move: no expected points lost.',
+  Excellent: 'Almost as good as the best move: under 2 points of win chance lost.',
+  Good: 'Reasonable, but a better move existed: 2–5 points of win chance lost.',
   Book: 'Inside the named opening line for that game.',
-  Inaccuracy: 'A small error: 2.5–6% of your expected score lost.',
-  Mistake: 'A substantial error: 6–24% of your expected score lost.',
-  Miss: 'Not used: WintrChess has no Miss class, so these count as mistakes or blunders.',
-  Blunder: 'A serious error: over 24% of your expected score lost.'
+  Inaccuracy: 'A small error: 5–10 points of win chance lost.',
+  Mistake: 'A substantial error: 10–20 points of win chance lost, or a bigger drop that doesn\'t lose material or allow mate.',
+  Miss: 'Your opponent just erred and you were winning, but you let the chance go (without ending up worse than before their error).',
+  Blunder: 'A serious error: 20+ points of win chance lost, and it loses material or allows a forced mate.'
 };
 const CATQ = ['Superbrilliant','Brilliant','Great','Miss','Blunder','Mistake'];
 const SHAPES = ['Smooth','Balanced','Sudden','Sharp','Intense','Wild','Giveaway'];
@@ -2241,9 +2241,9 @@ function anClass(pb, pa, isBest, forced, mates) {
   }
   if (mb) return pb < 0 ? 'Best' : pa >= 800 ? 'Excellent' : pa >= 400 ? 'Good' : pa >= 200 ? 'Inaccuracy' : pa >= 0 ? 'Mistake' : 'Blunder';
   if (ma) { const n = M - Math.abs(pa); return pa > 0 ? 'Best' : n <= 2 ? 'Blunder' : n <= 5 ? 'Mistake' : 'Inaccuracy'; }
-  const ep = (cp) => 1 / (1 + Math.exp(-0.002 * Math.max(-5000, Math.min(5000, cp + 400))));
+  const ep = (cp) => 1 / (1 + Math.exp(-0.0035 * Math.max(-5000, Math.min(5000, cp))));   // chess.com's documented bands (see QDEF)
   const loss = Math.max(0, ep(pb) - ep(pa));
-  return loss < 0.002 ? 'Best' : loss < 0.015 ? 'Excellent' : loss < 0.025 ? 'Good' : loss < 0.06 ? 'Inaccuracy' : loss < 0.24 ? 'Mistake' : 'Blunder';
+  return loss < 0.0005 ? 'Best' : loss < 0.02 ? 'Excellent' : loss < 0.05 ? 'Good' : loss < 0.10 ? 'Inaccuracy' : loss < 0.20 ? 'Mistake' : 'Blunder';
 }
 const put = (el, ...kids) => el.replaceChildren(...kids.filter((k) => k != null));
 const uciMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
