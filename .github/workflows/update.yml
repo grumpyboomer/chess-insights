@@ -29,9 +29,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      rebuilt: ${{ steps.build.outputs.rebuilt }}
     env:
       TZ: Asia/Riyadh
       CHESSCOM: abdh2005
@@ -83,6 +82,16 @@ jobs:
         with:
           path: _site
 
+  # A job of its own: deploying in the same job right after the upload sometimes failed with
+  # "No artifacts named github-pages were found" (the artifact wasn't registered yet), and re-running
+  # that job then failed with "Multiple artifacts". Re-run just this job if it ever fails.
+  deploy:
+    needs: update
+    if: needs.update.outputs.rebuilt == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: steps.build.outputs.rebuilt == 'true' || github.event_name != 'schedule'
         uses: actions/deploy-pages@v4

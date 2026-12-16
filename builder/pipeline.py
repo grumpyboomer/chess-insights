@@ -23,6 +23,8 @@ CC_K = 0.0035
 CC_BANDS = ((0.02, 'Excellent'), (0.05, 'Good'), (0.10, 'Inaccuracy'), (0.20, 'Mistake'))   # >= 0.20: Blunder
 CC_GREAT_GAP = 10       # Great: the second-best move loses >= 0.10 EP
 CC_MISS_GIFT, CC_MISS_WIN = 0.10, 0.70   # Miss: opponent's error gave you >= 0.10 EP and left you >= 0.70
+if CLASSIFIER != 'chesscom':   # the Oct 2026 Brilliant tweaks belong to the old calibrated rule
+    wintr.SAFETY, wintr.RETREAT_RULE = 'see', True
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
 
 
@@ -636,16 +638,17 @@ def run(analysis_path, meta_path, outdir):
                         q = 'Excellent'
                     else:
                         q = 'Good'
-            if q == 'Best' and k >= bp and not forced and not checkmate:
+            cc_mode = CLASSIFIER == 'chesscom'
+            if (q == 'Best' or (cc_mode and q == 'Excellent')) and k >= bp and not forced and not checkmate:   # report: Brilliant = best or nearly best
                 second_loss = (wp(sign * mp[0]) - wp(sign * mp[1])) if mp and mp[0] is not None and mp[1] is not None and abs(mp[1]) < MATE - 50 else (
                     100.0 if mp and mp[1] is not None and sign * mp[1] <= -(MATE - 50) else None)
-                if is_best and wintr.is_critical(board.b, (f, t, pr, cap_type), colS, candidate, after_cp >= MATE - 50, second_loss, CC_GREAT_GAP if CLASSIFIER == 'chesscom' else wintr.GREAT_GAP):
+                if q == 'Best' and is_best and not (cc_mode and mate_before and sign * E[k] > 0) and wintr.is_critical(board.b, (f, t, pr, cap_type), colS, candidate, after_cp >= MATE - 50, second_loss, CC_GREAT_GAP if CLASSIFIER == 'chesscom' else wintr.GREAT_GAP):
                     q = 'Great'
                 # Brilliant: a sound piece sacrifice that is the best or nearly best move (WintrChess rule with
                 # exchange-based safety). Superbrilliant: on top of that it is Stockfish's top move AND clearly the
                 # best one: the second-best move in the position before it loses at least GREAT_GAP points of win chance.
                 if wintr.is_brilliant(board.b, nb.b, (f, t, pr, cap_type), colS, candidate):
-                    q = 'Superbrilliant' if (is_best and second_loss is not None and second_loss >= wintr.GREAT_GAP) else 'Brilliant'
+                    q = 'Brilliant' if cc_mode else ('Superbrilliant' if (is_best and second_loss is not None and second_loss >= wintr.GREAT_GAP) else 'Brilliant')
             prev_drop[s] = drop
             if s == me and q in CATQ:
                 mate_after = abs(E[k + 1]) == MATE

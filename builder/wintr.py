@@ -3,6 +3,8 @@
 FEN chars (None for empty), square 0 = a1. Castling and en passant are ignored: they never
 change whether a piece is safe."""
 
+SAFETY = 'wintr'   # 'wintr': the report's rule 5 (cheaper attacker, or more attackers than defenders and no pawn defender); 'see': Oct 2026 exchange check
+RETREAT_RULE = False   # Oct 2026 'fork retreat' exception, not in the report
 GREAT_GAP = 8  # points of win chance the second-best move must lose (WintrChess uses 10; 8 matched chess.com better on 30 reviewed games)
 VAL = {'p': 1, 'n': 3, 'b': 3, 'r': 5, 'q': 9, 'k': float('inf')}
 KN = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)]
@@ -222,7 +224,7 @@ def is_piece_safe(b, sq, played=None):
 def unsafe_pieces(b, c, played=None):
     capv = VAL[played[2]] if played and played[2] else 0
     return [q for q in range(64) if b[q] is not None and col(b[q]) == c and b[q].lower() not in 'pk'
-            and VAL[b[q].lower()] > capv and attacked(b, q, opp(c)) and not piece_safe_see(b, q, played)]
+            and VAL[b[q].lower()] > capv and attacked(b, q, opp(c)) and not (piece_safe_see if SAFETY == 'see' else is_piece_safe)(b, q, played)]
 
 
 # ---------------------------------------------------------------- danger levels / trapped
@@ -317,7 +319,7 @@ def is_brilliant(prev_b, cur_b, move, c, candidate):
         return False
     # a retreat from an attack that leaves behind a piece that was already attacked (e.g. one side of a
     # fork) is damage control, not a sacrifice
-    if move[0] in prev_unsafe and move[1] not in unsafe and all(attacked(prev_b, q, opp(c)) for q in unsafe):
+    if RETREAT_RULE and move[0] in prev_unsafe and move[1] not in unsafe and all(attacked(prev_b, q, opp(c)) for q in unsafe):
         return False
     if all(has_danger_levels(cur_b, q, attacking_moves(cur_b, q, False)) for q in unsafe):
         return False

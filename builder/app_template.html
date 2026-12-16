@@ -689,11 +689,11 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 <script>
 (() => {
 const QUAL = ['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder','Superbrilliant']; // data order (Superbrilliant added last)
-const QORDER = ['Superbrilliant','Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder']; // display order
+const QORDER = ['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder']; // display order
 const QSYM = { Superbrilliant:'!!!', Brilliant:'!!', Great:'!', Best:'★', Excellent:'✓', Good:'✓', Book:'≡', Inaccuracy:'?!', Mistake:'?', Miss:'✕', Blunder:'??' };
 const QDEF = {
   Superbrilliant: 'A brilliant sacrifice that is also Stockfish\'s top move and clearly the only good one: the second-best move in that position was at least 8 points of win chance worse.',
-  Brilliant: 'A sound piece sacrifice that is the best or nearly best move. You stay in a good position and weren\'t already completely winning.',
+  Brilliant: 'A good piece sacrifice that is the best or nearly best move. You aren\'t worse afterwards and weren\'t already completely winning.',
   Great: 'A move critical to the outcome: the best move, and every alternative was at least 10 points of win chance worse.',
   Best: 'Stockfish\'s top move: no expected points lost.',
   Excellent: 'Almost as good as the best move: under 2 points of win chance lost.',
@@ -704,7 +704,7 @@ const QDEF = {
   Miss: 'Your opponent just erred and you were winning, but you let the chance go (without ending up worse than before their error).',
   Blunder: 'A serious error: 20+ points of win chance lost, and it loses material or allows a forced mate.'
 };
-const CATQ = ['Superbrilliant','Brilliant','Great','Miss','Blunder','Mistake'];
+const CATQ = ['Brilliant','Great','Miss','Blunder','Mistake'];
 const SHAPES = ['Smooth','Balanced','Sudden','Sharp','Intense','Wild','Giveaway'];
 const SHAPE_DEF = { Smooth:'One side took the lead and converted without letting it slip.', Balanced:'Evaluation stayed near equal almost all game, no big errors.', Sudden:'An even game decided by one or two big blunders.', Sharp:'The advantage changed hands once between clearly winning positions.', Intense:'Tense and competitive; inaccuracies but no clean swing.', Wild:'The lead changed hands repeatedly, or many big swings.', Giveaway:'Someone had a completely winning position (95%+) and didn\'t win.' };
 const PHASES = ['Opening','Middlegame','Endgame'];
@@ -1384,7 +1384,7 @@ PAGES.moves = (cur, prev, root) => {
   const c2 = card('Move quality over time', 'Share of your moves per month. Top moves = Brilliant, Great, Best and Excellent.'); const b2 = chartBox(240); c2.append(legend(grpQ.map(([n, , c]) => [n, c])), b2); g.append(c2);
   const cR = card('Results when a move like this happened', 'Games with at least one of these moves. Click a row to see the games.'); const bR = chartBox(260); cR.append(legend(WDLC()), bR); root.append(cR);
   requestAnimationFrame(() => {
-    const rows = [['Superbrilliant', 'me'], ['Brilliant', 'me'], ['Great', 'me'], ['Mistake', 'me'], ['Blunder', 'me']].map(([q, w]) => ({ label: `You played a ${q.toLowerCase()}`, ...wdl(cur.filter(hasQ(q, w))), pick: P(`Games where you played a ${q.toLowerCase()} move`, hasQ(q, w)) }));
+    const rows = [['Brilliant', 'me'], ['Great', 'me'], ['Mistake', 'me'], ['Blunder', 'me']].map(([q, w]) => ({ label: `You played a ${q.toLowerCase()}`, ...wdl(cur.filter(hasQ(q, w))), pick: P(`Games where you played a ${q.toLowerCase()} move`, hasQ(q, w)) }));
     rows.push({ label: 'You made no blunder', ...wdl(cur.filter((g) => !hasQ('Blunder')(g))), pick: P('Games with no blunder by you', (g) => !hasQ('Blunder')(g)) });
     rows.push({ label: 'Opponent blundered', ...wdl(cur.filter(hasQ('Blunder', 'op'))), pick: P('Games where your opponent blundered', hasQ('Blunder', 'op')) });
     stackH(bR, rows);
@@ -1566,7 +1566,6 @@ PAGES.highlights = (cur, prev, root) => {
     { ic: '💔', t: 'Most painful loss', list: topBy(L.filter((g) => g.best_winpct != null), (g) => g.best_winpct * 10000 - (g.opp_rating || 0)), v: (g) => f1(g.best_winpct) + '%', u: 'win chance at your best', why: 'How close you came to winning a game you went on to lose.', at: plyOfMax },
     { ic: '⚡', t: 'Fastest checkmate', list: topBy(W.filter((g) => g.how === 'checkmated'), (g) => -g.plies), v: mv, u: 'moves', why: 'Your quickest win by checkmate (games of 10+ moves).', at: (d) => d.ev.length - 1 },
     { ic: '📈', t: 'Biggest upset', list: topBy(W.filter((g) => g.rated && g.opp_rating && g.my_rating), (g) => g.opp_rating - myPre(g)), v: (g) => (g.opp_rating - myPre(g) >= 0 ? '+' : '−') + fmt(Math.abs(g.opp_rating - myPre(g))), u: 'rating gap', why: 'Your rated win against the opponent furthest above your rating.' },
-    { ic: '🌟', t: 'Most super brilliant moves', list: topBy(A.filter((g) => (g.me.q[10] || 0) > 0), (g) => g.me.q[10] * 1000 + (g.me.acc || 0)), v: (g) => String(g.me.q[10]), u: 'super brilliant moves', why: 'Brilliant sacrifices that were also the only good move. Replay jumps to the first, with fireworks.', at: firstOf('$') },
     { ic: '✨', t: 'Most brilliant moves', list: topBy(A.filter((g) => g.me.q[0] > 0), (g) => g.me.q[0] * 1000 + (g.me.acc || 0)), v: (g) => String(g.me.q[0]), u: 'brilliant moves', why: 'The game with the most brilliant moves; Replay jumps to the first.', at: firstOf('!') },
     { ic: '💎', t: 'Longest flawless win', list: topBy(W.filter((g) => nBad(g) === 0), (g) => g.plies), v: mv, u: 'moves, no errors', why: 'Your longest win without an inaccuracy, mistake or blunder.' },
     { ic: '⏳', t: 'Longest game', list: topBy(A, (g) => g.plies), v: mv, u: 'moves', why: 'Your marathon.' },
