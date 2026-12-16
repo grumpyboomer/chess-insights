@@ -574,15 +574,51 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 .mate-bd:hover, .mate-bd:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mate-g { font-size: 13px; color: var(--muted); } .mate-g b { color: var(--fg); }
 .mate-card .note { margin: 0; font-size: 12.5px; }
+
+/* ---- import page ---- */
+.imp-in { box-sizing: border-box; width: 100%; min-height: 150px; resize: vertical; font: 500 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.imp-in:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.imp-msg { font-size: 13.5px; margin: 0; color: var(--muted); }
+.imp-msg:empty { display: none; }
+.imp-msg.err { color: var(--loss); } .imp-msg.ok { color: var(--win); }
+.imp-list { display: grid; gap: 6px; }
+.imp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.imp-row[aria-current="true"] { border-color: var(--accent); }
+.imp-row .t { flex: 1 1 220px; min-width: 0; } .imp-row .t b { display: block; font-size: 14px; } .imp-row .t span { font-size: 12.5px; color: var(--muted); }
+.imp-row .del { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 6px; } .imp-row .del:hover { color: var(--loss); background: var(--panel); }
+.imp-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* ---- side menu (phones and narrow windows) ---- */
+.menu-btn, .nav-head, .nav-back { display: none; }
+@media (max-width: 860px) {
+  .rail { overflow: visible; }
+  .menu-btn { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); cursor: pointer; }
+  .menu-btn svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .brand div { display: block; } .brand div span { display: none; } .brand .logo { width: 30px; height: 30px; }
+  .nav { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: min(80vw, 290px); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(20px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    background: var(--rail); border-right: 1px solid var(--line); box-shadow: 0 0 40px rgb(0 0 0 / .45); transform: translateX(-105%); visibility: hidden; transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .26s; }
+  .app.menu-open .nav { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+  .nav button { white-space: normal; padding: 12px 12px; font-size: 15px; min-height: 46px; }
+  .nav button svg { display: block; width: 21px; height: 21px; }
+  .nav-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .nav-head b { font-size: 16px; font-weight: 800; }
+  .nav-head button { width: 40px; min-height: 40px; padding: 0; justify-content: center; font-size: 22px; color: var(--muted); }
+  .nav-back { display: block; position: fixed; inset: 0; z-index: 55; background: rgb(0 0 0 / .5); opacity: 0; pointer-events: none; transition: opacity .26s; }
+  .app.menu-open .nav-back { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .nav, .app.menu-open .nav, .nav-back { transition: none !important; } }
 </style>
 
 <div class="app">
   <aside class="rail">
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sitenav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand">
       <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--on-accent)"><path d="M12 2.5a3 3 0 0 1 1.7 5.5c1.4.9 2.3 2.4 2.3 4.1 0 .8-.2 1.6-.6 2.3h1.1l1 3.1H6.5l1-3.1h1.1a4.7 4.7 0 0 1 1.7-6.4A3 3 0 0 1 12 2.5zM5.5 19h13v2.5h-13z"/></svg></span>
       <div><b>Insights</b><span id="brandsub">abdh2005</span></div>
     </div>
-    <nav class="nav" aria-label="Sections">
+    <div class="nav-back" aria-hidden="true"></div>
+    <nav class="nav" id="sitenav" aria-label="Sections">
+      <div class="nav-head"><b>Insights</b><button type="button" class="nav-x" aria-label="Close menu">×</button></div>
       <button data-tab="overview"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Overview</button>
       <button data-tab="highlights"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 4 4M16 6h3.5a3.5 3.5 0 0 1-4 4M12 13v4M8 20h8"/></svg>Highlights</button>
       <button data-tab="catalog"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></svg>Move catalog</button>
@@ -594,6 +630,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <button data-tab="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>Clock &amp; time</button>
       <button data-tab="calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar &amp; map</button>
       <button data-tab="games"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.2"/></svg>Games</button>
+      <button data-tab="import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg>Import game</button>
       <button data-tab="trainer"><svg viewBox="0 0 24 24"><path d="M6 20h12M8 20l1-5h6l1 5M9.5 15c-1-2-2.5-3-2.5-5a5 5 0 0 1 10 0c0 2-1.5 3-2.5 5"/></svg>Trainer</button>
       <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Stats</button>
     </nav>
@@ -648,7 +685,7 @@ const PHASES = ['Opening','Middlegame','Endgame'];
 const PIECES = ['Pawn','Knight','Bishop','Rook','Queen','King'];
 const TACT = { fork:'Forks', pin:'Pins', mate:'Forced mates', freepiece:'Opponent\'s free pieces' };
 const TACT_I = { fork:0, pin:1, mate:2, freepiece:3 };
-const TITLES = { overview:'Overview', catalog:'Move catalog', shapes:'Game shapes', phases:'Game phases', openings:'Openings', tactics:'Tactics', moves:'Moves & pieces', calendar:'Calendar & map', stats:'Stats', games:'Games', highlights:'Highlights', clock:'Clock & time', trainer:'Trainer' };
+const TITLES = { overview:'Overview', catalog:'Move catalog', shapes:'Game shapes', phases:'Game phases', openings:'Openings', tactics:'Tactics', moves:'Moves & pieces', calendar:'Calendar & map', stats:'Stats', games:'Games', highlights:'Highlights', clock:'Clock & time', trainer:'Trainer', import:'Import game' };
 const fmt = d3.format(','), pct = d3.format('.0%'), pct1 = d3.format('.1%'), f1 = d3.format('.1f'), f2 = d3.format('.2f');
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const qcol = (q) => css('--q-' + q.toLowerCase());
@@ -2136,7 +2173,7 @@ let PLAY_LEVEL = 1; try { const v = localStorage.getItem('play-level'); if (v !=
 const LEVELS = [['Easy', 0], ['Medium', 6], ['Hard', 12], ['Max', 20]];
 function gvTree(g, d) {
   let T = GV_TREES.get(g.id); if (T) return T;
-  const uci = d.uci.split(' ').filter(Boolean), ch = new Chess(); let id = 0;
+  const uci = d.uci.split(' ').filter(Boolean), ch = d.fen0 ? new Chess(d.fen0) : new Chess(); let id = 0;
   const root = { id: id++, parent: null, kids: [], uci: null, san: null, fen: ch.fen(), ply: 0, k: -1, main: true };
   const main = [root], byId = new Map([[0, root]]); let cur = root;
   for (let i = 0; i < uci.length; i++) { const r = ch.move(uciMove(uci[i])); if (!r) break; const nd = { id: id++, parent: cur, kids: [], uci: uci[i], san: r.san, fen: ch.fen(), ply: i + 1, k: i, main: true }; cur.kids.push(nd); byId.set(nd.id, nd); main.push(nd); cur = nd; }
@@ -2146,8 +2183,9 @@ function gvTree(g, d) {
 }
 function viewerCard(g) {
   const c = h('section', { class: 'card rv', id: 'viewer', 'aria-label': 'Game review and analysis board' });
-  if (!DETAIL) { c.append(h('div', { class: 'empty', text: 'Loading the game analysis…' })); loadDetail().then(() => { render(); requestAnimationFrame(() => document.getElementById('viewer')?.scrollIntoView({ block: 'start' })); }).catch((e) => { c.replaceChildren(h('div', { class: 'empty', text: 'Couldn\'t load game analysis (' + e.message + ').' })); }); return c; }
-  const d = DETAIL[g.id]; if (!d) { c.append(h('div', { class: 'empty', text: 'No engine analysis for this game.' })); return c; }
+  if (!DETAIL && !g.imp) { c.append(h('div', { class: 'empty', text: 'Loading the game analysis…' })); loadDetail().then(() => { render(); requestAnimationFrame(() => document.getElementById('viewer')?.scrollIntoView({ block: 'start' })); }).catch((e) => { c.replaceChildren(h('div', { class: 'empty', text: 'Couldn\'t load game analysis (' + e.message + ').' })); }); return c; }
+  const d = g.imp || DETAIL[g.id]; if (!d) { c.append(h('div', { class: 'empty', text: 'No engine analysis for this game.' })); return c; }
+  const P0 = d.p0 || 0, FM0 = d.fm0 || 1, moveNo = (ply) => FM0 + Math.floor((ply - 1 + P0) / 2), isW = (ply) => (ply + P0) % 2 === 1, meName = g.meName || 'You';
   const T = gvTree(g, d), n = T.n;
   const uci = d.uci.split(' '), san = d.san.split(' '), best = d.best.split(' '), cls = d.cls, ev = d.ev;
   const meW = g.color === 'White', you = meW ? 'w' : 'b', oppName = g.opponent || 'Opponent';
@@ -2167,7 +2205,7 @@ function viewerCard(g) {
   // grade of one of your own moves, once the engine has looked at the position before and after it
   function grade(nd) {
     if (nd.main || !nd.uci) return null; if (nd.gr && nd.gr.final) return nd.gr;
-    const p = nd.parent, sign = p.ply % 2 === 0 ? 1 : -1, P = SF.cache.get(p.fen), Q = SF.cache.get(nd.fen); let pb = null, bu = null, pd = 0;
+    const p = nd.parent, sign = (p.ply + P0) % 2 === 0 ? 1 : -1, P = SF.cache.get(p.fen), Q = SF.cache.get(nd.fen); let pb = null, bu = null, pd = 0;
     if (P && P.lines[0] && P.depth >= 10) { pb = sign * P.lines[0].cp; bu = P.lines[0].pv[0]; pd = P.depth; }
     else if (p.main && ev[p.ply] != null) { pb = sign * ev[p.ply]; pd = 1; }   // not looked at live yet: the saved game analysis
     if (pb == null) return nd.gr || null;
@@ -2207,7 +2245,7 @@ function viewerCard(g) {
     const nd = T.cur, I = info(nd), bottomIsMe = flip === !meW;
     for (const [bar, isMe] of [[barT, !bottomIsMe], [barB, bottomIsMe]]) {
       const white = isMe ? meW : !meW, rating = isMe ? g.my_rating : g.opp_rating, a = isMe ? g.me?.acc : g.op?.acc, toMove = !I.over && (I.turn === 'w') === white;
-      bar.sw.className = 'sw ' + (white ? 'w' : 'b'); bar.nm.textContent = isMe ? 'You' : oppName; bar.rt.textContent = rating ? `(${rating})` : '';
+      bar.sw.className = 'sw ' + (white ? 'w' : 'b'); bar.nm.textContent = isMe ? meName : oppName; bar.rt.textContent = rating ? `(${rating})` : '';
       bar.acc.hidden = a == null; if (a != null) bar.acc.textContent = f1(a);
       if (nd.main && clk && !mode) { bar.ck.hidden = false; bar.ck.className = 'clock ' + (white ? 'w' : 'b') + (toMove && nd.ply < n ? ' on' : ''); bar.ck.textContent = clockTxt(clockAt(white ? 0 : 1, nd.ply)); bar.ck.title = 'Clock after this move'; }
       else { bar.ck.hidden = !toMove; bar.ck.className = 'clock tm on ' + (white ? 'w' : 'b'); bar.ck.textContent = 'to move'; bar.ck.title = ''; }
@@ -2224,7 +2262,7 @@ function viewerCard(g) {
   const res = g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew';
   const panel = h('div', { class: 'rv-panel' });
   panel.append(h('div', { class: 'rv-top' },
-    h('div', {}, h('h3', { text: `${meW ? 'You' : oppName} vs ${meW ? oppName : 'You'}` }), h('p', { class: 'note', style: 'margin:2px 0 0', text: `${g.date} · ${g.site} ${g.time_class} · ${res}${endTxt(g)} · ${g.opening}` })),
+    h('div', {}, h('h3', { text: `${meW ? meName : oppName} vs ${meW ? oppName : meName}` }), h('p', { class: 'note', style: 'margin:2px 0 0', text: g.imp ? ['Imported', g.date, g.event, g.resTxt, g.opening].filter(Boolean).join(' · ') : `${g.date} · ${g.site} ${g.time_class} · ${res}${endTxt(g)} · ${g.opening}` })),
     h('button', { class: 'btn', text: 'Close', onclick: () => nav(() => { S.view = null; }) })));
   const acts = h('div', { class: 'btnrow rv-acts' }); panel.append(acts);
   const pfEl = perfBlock(g, d, (to) => go(T.main[Math.max(0, Math.min(n, to))]), false); if (pfEl) panel.append(pfEl);
@@ -2239,7 +2277,7 @@ function viewerCard(g) {
   const coach = h('div', { class: 'rv-coach' }); panel.append(coach);
   const eg = h('div', { class: 'chart evchart rv-graph' }); panel.append(eg);
   const tree = h('div', { class: 'rv-moves mt', role: 'list' }); panel.append(tree);
-  { // move counts: you | class | opponent
+  if (!g.imp) { // move counts: you | class | opponent
     const cnt = (who) => { const o = {}; for (let j = who; j < n; j += 2) { const qq = CODEQ[cls[j]]; o[qq] = (o[qq] || 0) + 1; } return o; };
     const meSide = meW ? 0 : 1, cm = cnt(meSide), co = cnt(1 - meSide);
     const sum = h('div', { class: 'rv-sum' }, h('span', { class: 'hd', text: 'You' }), h('span', {}), h('span', { class: 'hd', text: oppName }));
@@ -2250,7 +2288,9 @@ function viewerCard(g) {
   const liA = h('a', { class: 'lnk', target: '_blank', rel: 'noopener', text: 'Lichess ↗', title: 'Open this position on the Lichess analysis board' }), siteA = h('a', { class: 'lnk', target: '_blank', rel: 'noopener', text: `${g.site} ↗`, title: `Open the game on ${g.site}` });
   acts.append(h('button', { class: 'btn primary', 'data-k': 'play', title: 'Play this position out against Stockfish', text: '⚔ Play from here', onclick: () => startPlay() }));
   if (learnList.length) acts.append(h('button', { class: 'btn', 'data-k': 'learn', title: 'Go back to your mistakes in this game and find better moves', text: `Fix your mistakes (${learnList.length})`, onclick: () => startLearn() }));
-  panel.append(h('div', { class: 'rv-links' }, document.createTextNode('Open on '), liA, document.createTextNode(' · '), siteA));
+  if (g.imp) { eg.hidden = true; const lb = h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import this game into Lichess and open it there', onclick: () => impToLichess(g, (t, k) => { if (k === 'err') alertBox(t); }) }); if (g.imp.uci) acts.append(lb); }
+  panel.append(g.imp ? h('div', { class: 'rv-links' }, document.createTextNode('Open this position on '), liA, ...(g.link ? [document.createTextNode(' · '), h('a', { class: 'lnk', target: '_blank', rel: 'noopener', href: g.link, text: 'the original ↗' })] : []))
+    : h('div', { class: 'rv-links' }, document.createTextNode('Open on '), liA, document.createTextNode(' · '), siteA));
   c.append(h('div', { class: 'rv-main' }, left, panel));
 
   // ----- move tree: the game in two columns, your own lines indented under the move they replace -----
@@ -2264,7 +2304,7 @@ function viewerCard(g) {
   function lineEl(start) {
     const sp = h('span', { class: 'ln' }); let nd = start, needIx = true;
     while (nd) {
-      const white = nd.ply % 2 === 1; if (white || needIx) sp.append(h('span', { class: 'ix', text: Math.ceil(nd.ply / 2) + (white ? '.' : '…') })); needIx = false;
+      const white = isW(nd.ply); if (white || needIx) sp.append(h('span', { class: 'ix', text: moveNo(nd.ply) + (white ? '.' : '…') })); needIx = false;
       sp.append(mvBtn(nd, true));
       if (nd !== start && nd.parent.kids[0] === nd) for (const alt of nd.parent.kids.slice(1)) { sp.append(h('span', { class: 'par', text: '(' }), lineEl(alt), h('span', { class: 'par', text: ')' })); needIx = true; }
       nd = nd.kids[0];
@@ -2276,8 +2316,9 @@ function viewerCard(g) {
     const block = (alts) => { const bx = h('div', { class: 'lines' }); for (const v of alts) bx.append(h('div', { class: 'line' }, lineEl(v), h('button', { class: 'del', title: 'Delete this line', 'aria-label': 'Delete this line', text: '×', onclick: (e) => { e.stopPropagation(); delLine(v); } }))); return bx; };
     const row = (no, a, b) => h('div', { class: 'row', role: 'listitem' }, h('span', { class: 'no', text: no + '.' }), a, b);
     const emp = () => h('span', { class: 'emp', text: '…' });
-    for (let p = 1; p <= n; p += 2) {
-      const w = T.main[p], b = T.main[p + 1], no = (p + 1) / 2, wa = w.parent.kids.slice(1), ba = b ? b.parent.kids.slice(1) : [];
+    if (P0 && n >= 1) { const b = T.main[1], ba = b.parent.kids.slice(1); out.push(row(FM0, emp(), mvBtn(b))); if (ba.length) out.push(block(ba)); }
+    for (let p = 1 + P0; p <= n; p += 2) {
+      const w = T.main[p], b = T.main[p + 1], no = moveNo(p), wa = w.parent.kids.slice(1), ba = b ? b.parent.kids.slice(1) : [];
       if (wa.length && b) out.push(row(no, mvBtn(w), emp()), block(wa), row(no, emp(), mvBtn(b)));
       else { out.push(row(no, mvBtn(w), b ? mvBtn(b) : h('span'))); if (wa.length) out.push(block(wa)); }
       if (ba.length) out.push(block(ba));
@@ -2315,7 +2356,7 @@ function viewerCard(g) {
     if (q === 'Superbrilliant' && nd.main && prev !== nd && o.step !== false) requestAnimationFrame(() => sbBurst(board.el.parentNode, nd.uci.slice(2, 4), flip));
     if (pfEl && S.vperf == null) pfEl.open = !mode && (nd === T.root || (nd.main && nd.ply === n));
     drawBars(); drawCoach(); markCur(); drawCursor();
-    liA.href = nd.main ? lichessUrl(g, nd.ply) : 'https://lichess.org/analysis/standard/' + nd.fen.replace(/ /g, '_') + (flip ? '?color=black' : ''); siteA.href = gameUrl(g, mainOf(nd).ply);
+    liA.href = nd.main && !g.imp ? lichessUrl(g, nd.ply) : 'https://lichess.org/analysis/standard/' + nd.fen.replace(/ /g, '_') + (flip ? '?color=black' : ''); if (!g.imp) siteA.href = gameUrl(g, mainOf(nd).ply);
     think(); paint();
   }
   function go(nd) { if (!nd || nd === T.cur) return; if (mode && mode.type === 'learn') return; if (mode) { mode.busy = false; mode.hint = null; } show(nd); }
@@ -2369,7 +2410,7 @@ function viewerCard(g) {
     if (cp == null) { evS.textContent = ''; engEv.textContent = '…'; engEv.className = 'eng-ev'; }
     else { evI.style.height = wpj(cp) + '%'; evS.className = cp >= 0 ? 'w' : 'b'; evS.textContent = I.over === 'mate' ? '#' : evShort(cp); engEv.textContent = I.over === 'mate' ? '#' : evalTxt(cp); engEv.className = 'eng-ev ' + (cp >= 0 ? 'w' : 'b'); evbar.setAttribute('aria-label', 'Evaluation ' + evalTxt(cp)); }
     const searching = SF.busy && SF.cur === J && !SF.stopping && !SF.playing;
-    const stTxt = I.over ? (I.over === 'mate' ? `Checkmate: ${I.turn === 'w' ? 'Black' : 'White'} wins` : I.over === 'stalemate' ? 'Stalemate: a draw' : 'Draw') : !ENG.on ? (nd.main ? 'off · showing the saved analysis' : 'off') : SF.state === 'failed' ? 'could not start in this browser' : SF.state !== 'ready' ? 'loading (2 MB, first time only)…' : !top ? 'thinking…' : `depth ${J.depth}` + (searching ? `/${J.target || SF.depth}` + (J.nps ? ` · ${Math.round(J.nps / 1000)}k/s` : '') : '');
+    const stTxt = I.over ? (I.over === 'mate' ? `Checkmate: ${I.turn === 'w' ? 'Black' : 'White'} wins` : I.over === 'stalemate' ? 'Stalemate: a draw' : 'Draw') : !ENG.on ? (nd.main && !g.imp ? 'off · showing the saved analysis' : 'off') : SF.state === 'failed' ? 'could not start in this browser' : SF.state !== 'ready' ? 'loading (2 MB, first time only)…' : !top ? 'thinking…' : `depth ${J.depth}` + (searching ? `/${J.target || SF.depth}` + (J.nps ? ` · ${Math.round(J.nps / 1000)}k/s` : '') : '');
     put(engSt, h('b', { text: 'Stockfish 19' }), h('span', { 'data-k': 'depth', text: stTxt }));
     linesBtn.textContent = ENG.lines + (ENG.lines === 1 ? ' line' : ' lines'); linesBtn.hidden = !ENG.on; deepBtn.hidden = !(ENG.on && top && !searching && J.depth < 40);
     drawPv(nd, engineShown() ? J : null); paintArrows();
@@ -2383,10 +2424,10 @@ function viewerCard(g) {
   function drawCoach() {
     const nd = T.cur; coach.className = 'rv-coach'; coach.style.removeProperty('--q');
     if (mode && modeCoach(nd)) return;
-    if (!nd.uci) { put(coach, l1(h('b', { text: 'Starting position' })), l2('Step through with ▶ or the → key, or click any move or point on the graph.'), l3('Drag any piece to try a move of your own: Stockfish switches on and your line is kept beside the game.')); return; }
-    const q = klass(nd), no = Math.ceil(nd.ply / 2); if (q) coach.style.setProperty('--q', qcol(q)); if (q === 'Superbrilliant') coach.classList.add('sbx');
+    if (!nd.uci) { put(coach, l1(h('b', { text: 'Starting position' })), l2(g.imp ? (n ? 'Step through with ▶ or the → key, or click any move.' : 'Drag a piece to start analysing from this position.') : 'Step through with ▶ or the → key, or click any move or point on the graph.'), l3('Drag any piece to try a move of your own: Stockfish switches on and your line is kept beside the game.')); return; }
+    const q = klass(nd), no = moveNo(nd.ply); if (q) coach.style.setProperty('--q', qcol(q)); if (q === 'Superbrilliant') coach.classList.add('sbx');
     if (nd.main) {
-      const k = nd.k, mover = (k % 2 === 0) === meW ? 'You' : oppName, hasBest = arrowsFor(nd).some((a) => a.c === 'best');
+      const k = nd.k, mover = ((k + P0) % 2 === 0) === meW ? meName : oppName, hasBest = arrowsFor(nd).some((a) => a.c === 'best');
       put(coach, l1(q ? badge(q) : null, h('b', { text: san[k] }), document.createTextNode(q ? ' ' + QVERB[q] : ''), pillFor(nd)),
         l2(`${mover} · move ${no}` + (spentOn(k) != null ? ` · took ${spentTxt(spentOn(k))}` : '') + (hasBest ? ` · best was ${sanFrom(T.main[k].fen, best[k])} (green arrow)` : '')), q ? l3(QDEF[q]) : null);
     } else {
@@ -2431,7 +2472,7 @@ function viewerCard(g) {
     m.busy = true; m.t0 = 0; const skill = LEVELS[m.level][1];
     if (skill >= 20 || !SF.opts.has('Skill Level')) setTimeout(() => reply(J.lines[0].pv[0]), 300); else sfPlay(nd.fen, skill, 350, reply);
   }
-  const lastYours = (nd) => { for (let x = nd; x && x.uci && inTree(x, mode.base) && x !== mode.base; x = x.parent) if ((x.ply % 2 === 1) === (mode.you === 'w')) return x; return null; };   // your latest move since play began
+  const lastYours = (nd) => { for (let x = nd; x && x.uci && inTree(x, mode.base) && x !== mode.base; x = x.parent) if (isW(x.ply) === (mode.you === 'w')) return x; return null; };   // your latest move since play began
   // ----- fix your mistakes: back to each of your mistakes in this game, find a better move -----
   function cleanTmp() { let any = false; for (const nd of [...T.byId.values()]) if (nd.tmp && T.byId.has(nd.id)) { nd.parent.kids = nd.parent.kids.filter((x) => x !== nd); const drop = (x) => { T.byId.delete(x.id); x.kids.forEach(drop); }; drop(nd); any = true; } if (any) drawTree(); }
   function startLearn() { if (mode) stopMode(true); if (!learnList.length) return; mode = T.mode = { type: 'learn', list: learnList, i: 0, st: 'ask', ok: 0, node: null, how: '', done: false, timer: 0 }; c.classList.add('in-mode'); ask(); onScreen(); }
@@ -2504,7 +2545,7 @@ function viewerCard(g) {
   GVC = api; c._gv = api; c._step = (to) => go(T.main[Math.max(0, Math.min(n, to))]); c._ply = T.cur.ply;
   if (mode) c.classList.add('in-mode');
   SF.on = paint; drawTree(); drawMode(); show(T.cur, { anim: false, step: false });
-  requestAnimationFrame(() => { drawGraph(); markCur(); });
+  requestAnimationFrame(() => { if (!g.imp) drawGraph(); markCur(); });
   return c;
 }
 
@@ -2548,21 +2589,158 @@ PAGES.games = (cur, prev, root) => {
 };
 document.addEventListener('keydown', (e) => {
   const ae = document.activeElement, tag = ae?.tagName || '';
-  if (S.tab !== 'games' || !S.view || !GVC || e.ctrlKey || e.metaKey || e.altKey || /SELECT|TEXTAREA/.test(tag) || (tag === 'INPUT' && !/checkbox|radio/.test(ae.type))) return;
+  if ((S.tab !== 'games' && S.tab !== 'import') || !S.view || !GVC || e.ctrlKey || e.metaKey || e.altKey || /SELECT|TEXTAREA/.test(tag) || (tag === 'INPUT' && !/checkbox|radio/.test(ae.type))) return;
   if (document.getElementById('viewer')?._gv !== GVC) return;
   if ((e.key === ' ' || e.key === 'Enter') && /BUTTON|INPUT|A|SUMMARY/.test(tag)) return;   // space and Enter press whatever has the focus
   GVC.key(e);
 });
 
+
+// ---------- import a game (PGN or FEN) ----------
+const IMP_KEY = 'imports-v1', IMP_MAX = 20;
+let IMPORTS = [];
+try { IMPORTS = JSON.parse(localStorage.getItem(IMP_KEY) || '[]') || []; } catch (e) { IMPORTS = []; }
+const impSave = () => { try { localStorage.setItem(IMP_KEY, JSON.stringify(IMPORTS.slice(0, IMP_MAX))); } catch (e) {} };
+const impGet = (id) => IMPORTS.find((x) => x.g.id === id) || null;
+let IMP_TEXT = '', IMP_MSG = null;
+const myNames = () => { const p = (DATA && DATA.player) || {}; return [p.chesscom, p.lichess].filter(Boolean).map((s) => String(s).toLowerCase()); };
+function fenFix(txt) {
+  const parts = txt.trim().split(/\s+/); const def = ['w', '-', '-', '0', '1'];
+  while (parts.length < 6) parts.push(def[parts.length - 1]);
+  return parts.slice(0, 6).join(' ');
+}
+// Reads a PGN (headers optional, sloppy notation allowed) or a FEN. Throws a readable error.
+function parseImport(raw) {
+  const txt = (raw || '').replace(/\r/g, '').trim(); if (!txt) throw new Error('Paste a PGN or a FEN first.');
+  const ch = new Chess(); let fen0 = null, hd = {}, moves = [], pgn = null;
+  if (/^[pnbrqkPNBRQK1-8]{1,8}(\/[pnbrqkPNBRQK1-8]{1,8}){7}(\s|$)/.test(txt) && txt.split('\n').length <= 2) {
+    const fen = fenFix(txt.split('\n')[0]), v = ch.validate_fen(fen); if (!v.valid) throw new Error('That FEN is not a legal position: ' + v.error);
+    fen0 = fen;
+  } else {
+    if (!ch.load_pgn(txt, { sloppy: true })) throw new Error('Couldn\'t read that as a PGN or a FEN. Check the moves are legal and in order.');
+    hd = ch.header() || {}; moves = ch.history({ verbose: true }); pgn = txt;
+    if (hd.FEN) fen0 = fenFix(hd.FEN);
+    if (!moves.length && !fen0) throw new Error('That PGN has no moves in it.');
+  }
+  const names = myNames(), wn = (hd.White || '').trim(), bn = (hd.Black || '').trim();
+  const meW = names.includes(bn.toLowerCase()) ? false : names.includes(wn.toLowerCase()) ? true : fen0 && !moves.length ? fen0.split(' ')[1] === 'w' : true;
+  const mine = names.includes((meW ? wn : bn).toLowerCase());
+  const R = hd.Result || '*', result = R === '1/2-1/2' ? 'D' : R === '1-0' ? (meW ? 'W' : 'L') : R === '0-1' ? (meW ? 'L' : 'W') : null;
+  const resTxt = R === '1-0' ? 'White won' : R === '0-1' ? 'Black won' : R === '1/2-1/2' ? 'Draw' : moves.length ? 'Unfinished' : 'Position';
+  const dt = (hd.Date || hd.UTCDate || '').replace(/\./g, '-'); const date = /^\d{4}-\d\d-\d\d$/.test(dt) ? dt : new Date().toISOString().slice(0, 10);
+  const site = /^https?:\/\//.test(hd.Link || hd.Site || '') ? (hd.Link || hd.Site) : null;
+  const n = (s) => { const v = parseInt(s, 10); return v > 0 ? v : null; };
+  const g = { id: 'imp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), imported: true, color: meW ? 'White' : 'Black',
+    meName: mine ? null : (meW ? wn : bn) || (meW ? 'White' : 'Black'), opponent: (meW ? bn : wn) || (meW ? 'Black' : 'White'),
+    my_rating: n(meW ? hd.WhiteElo : hd.BlackElo), opp_rating: n(meW ? hd.BlackElo : hd.WhiteElo), me: null, op: null, result, resTxt, date,
+    site: 'Imported', time_class: '', opening: hd.Opening || (hd.ECO && hd.ECO !== '?' ? hd.ECO : ''), event: hd.Event && hd.Event !== '?' ? hd.Event : '', link: site, plies: moves.length };
+  const d = { uci: moves.map((m) => m.from + m.to + (m.promotion || '')).join(' '), san: moves.map((m) => m.san).join(' '), best: '', cls: '', ev: [],
+    fen0, p0: fen0 && fen0.split(' ')[1] === 'b' ? 1 : 0, fm0: fen0 ? (+fen0.split(' ')[5] || 1) : 1, pgn: pgn || null };
+  g.imp = d; return g;
+}
+// The game as a clean PGN: headers it came with, or a FEN header for a set-up position
+function impPgn(g) {
+  const d = g.imp, ch = d.fen0 ? new Chess(d.fen0) : new Chess();
+  for (const u of d.uci.split(' ').filter(Boolean)) ch.move(uciMove(u));
+  if (d.fen0) ch.header('SetUp', '1', 'FEN', d.fen0);
+  return ch.pgn();
+}
+function impLichessFallback(g) {
+  const d = g.imp, col = g.color === 'Black' ? 'black' : 'white';
+  if (!d.uci) return 'https://lichess.org/analysis/standard/' + d.fen0.replace(/ /g, '_') + '?color=' + col;
+  return 'https://lichess.org/analysis/pgn/' + encodeURIComponent(impPgn(g)) + '?color=' + col;
+}
+// Same as the chess.com extension: import the game into Lichess (POST /api/import) and open it there.
+// If Lichess refuses (or the game is just a position), open it on Lichess's analysis board instead.
+async function impToLichess(g, say) {
+  const w = window.open('about:blank', '_blank');   // opened during the click, so pop-up blockers let it through
+  const send = (url) => { if (w && !w.closed) { try { w.opener = null; } catch (e) {} w.location.href = url; } else window.open(url, '_blank', 'noopener'); };
+  if (!g.imp.uci) { send(impLichessFallback(g)); say && say('Opened the position on Lichess\'s analysis board.', 'ok'); return; }
+  say && say('Importing to Lichess…');
+  if (w) { try { w.document.title = 'Importing to Lichess…'; w.document.body.style.cssText = 'font:16px system-ui;padding:24px;background:#161512;color:#bababa'; w.document.body.textContent = 'Importing the game to Lichess…'; } catch (e) {} }
+  const tryImport = async (pgn) => {
+    const r = await fetch('https://lichess.org/api/import', { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams({ pgn }) });
+    if (!r.ok) throw new Error(r.status === 429 ? 'Lichess is rate-limiting imports, try again in a minute' : 'HTTP ' + r.status);
+    const j = await r.json(); if (!j || !j.url) throw new Error('no game link in the reply'); return j.url;
+  };
+  try {
+    let url; try { url = await tryImport(g.imp.pgn || impPgn(g)); } catch (e) { if (!g.imp.pgn || /rate/.test(e.message)) throw e; url = await tryImport(impPgn(g)); }
+    send(url + (g.color === 'Black' ? '/black' : '')); say && say('Imported to Lichess. Press "Request a computer analysis" there for Lichess\'s own review.', 'ok');
+  } catch (e) {
+    send(impLichessFallback(g)); say && say(`Lichess didn't take the import (${e.message}), so the moves opened on its analysis board instead.`, 'err');
+  }
+}
+function alertBox(t) { const el = h('div', { role: 'status', style: 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px rgb(0 0 0/.4);font-size:14px', text: t }); document.body.append(el); setTimeout(() => el.remove(), 6000); }
+function openImport(id) {
+  const T = GV_TREES.get(id); if (T) { T.mode = null; T.cur = null; }
+  S.view = id; S.vply = 0; S.vflip = false; if (!ENG.on && ENG.pref !== '0') ENG.on = true;
+  go('import'); requestAnimationFrame(() => document.getElementById('viewer')?.scrollIntoView({ block: 'start' }));
+}
+PAGES.import = (cur, prev, root) => {
+  const open = S.view && String(S.view).startsWith('imp-') ? impGet(S.view) : null;
+  if (open) root.append(viewerCard(open.g));
+  const card = h('section', { class: 'card' });
+  card.append(h('h3', { text: 'Import a game' }), h('p', { class: 'note', style: 'margin:0', text: 'Paste a PGN (from chess.com, Lichess, a book, anywhere; headers optional) or a FEN position. It opens on the analysis board with Stockfish, or goes straight to Lichess.' }));
+  const ta = h('textarea', { class: 'imp-in', id: 'impText', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': 'PGN or FEN', placeholder: '[Event "Casual game"]\n[White "You"]\n[Black "Friend"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …\n\nor a FEN such as\nr1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3' });
+  ta.value = IMP_TEXT; ta.addEventListener('input', () => { IMP_TEXT = ta.value; });
+  const msg = h('p', { class: 'imp-msg', role: 'status', 'aria-live': 'polite' });
+  const say = (t, k) => { IMP_MSG = t ? [t, k || ''] : null; msg.textContent = t || ''; msg.className = 'imp-msg' + (k ? ' ' + k : ''); };
+  if (IMP_MSG) say(IMP_MSG[0], IMP_MSG[1]);
+  const read = () => { try { return parseImport(ta.value); } catch (e) { say(e.message, 'err'); ta.focus(); return null; } };
+  const keepIt = (g) => { IMPORTS.unshift({ g }); IMPORTS = IMPORTS.slice(0, IMP_MAX); impSave(); IMP_TEXT = ''; };
+  const file = h('input', { type: 'file', class: 'imp-file', accept: '.pgn,.fen,.txt,text/plain', 'aria-label': 'Choose a PGN file' });
+  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; f.text().then((t) => { ta.value = IMP_TEXT = t; say(`Loaded ${f.name}. If it holds several games, the first one is used.`, 'ok'); }); file.value = ''; });
+  const firstGame = (t) => { const i = t.search(/\n\s*\n\s*\[Event /); return i > 0 && /\d\./.test(t.slice(0, i)) ? t.slice(0, i) : t; };
+  card.append(ta, h('div', { class: 'btnrow', style: 'align-items:center' },
+    h('button', { class: 'btn primary', 'data-k': 'imp-open', text: 'Open on the board', onclick: () => { ta.value = IMP_TEXT = firstGame(ta.value); const g = read(); if (!g) return; keepIt(g); say(''); openImport(g.id); } }),
+    h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import the game into Lichess and open it there', onclick: () => { ta.value = IMP_TEXT = firstGame(ta.value); const g = read(); if (!g) return; keepIt(g); impToLichess(g, say); render(); } }),
+    h('button', { class: 'btn', text: 'Load a file…', onclick: () => file.click() }), file,
+    h('button', { class: 'lnk', text: 'Clear', onclick: () => { ta.value = IMP_TEXT = ''; say(''); ta.focus(); } })), msg);
+  root.append(card);
+  if (IMPORTS.length) {
+    const lc = h('section', { class: 'card' }); lc.append(h('h3', { text: 'Your imported games' }), h('p', { class: 'note', style: 'margin:0', text: 'Kept in this browser only. They stay out of your stats.' }));
+    const list = h('div', { class: 'imp-list' });
+    for (const { g } of IMPORTS) {
+      const w = g.color === 'White', you = g.meName || 'You', title = w ? `${you} vs ${g.opponent}` : `${g.opponent} vs ${you}`;
+      const say2 = (t, k) => say(t, k);
+      list.append(h('div', { class: 'imp-row', 'aria-current': open && open.g.id === g.id ? 'true' : null },
+        h('span', { class: 'sw ' + (w ? 'w' : 'b'), 'aria-label': g.color }),
+        h('div', { class: 't' }, h('b', { text: title }), h('span', { text: [g.date, g.event, g.resTxt, g.plies ? `${Math.ceil(g.plies / 2)} moves` : 'position only', g.opening].filter(Boolean).join(' · ') })),
+        h('button', { class: 'btn', text: 'Open', onclick: () => openImport(g.id) }),
+        h('button', { class: 'lnk', text: 'Lichess ↗', title: 'Import into Lichess and open it there', onclick: () => impToLichess(g, say2) }),
+        h('button', { class: 'del', title: 'Remove', 'aria-label': 'Remove ' + title, text: '×', onclick: () => { IMPORTS = IMPORTS.filter((x) => x.g.id !== g.id); impSave(); GV_TREES.delete(g.id); if (S.view === g.id) S.view = null; render(); } })));
+    }
+    lc.append(list); root.append(lc);
+  }
+};
+
+// ---------- side menu on phones ----------
+(function () {
+  const app = document.querySelector('.app'), btn = document.querySelector('.menu-btn'), nav = document.querySelector('.nav'); if (!app || !btn || !nav) return;
+  const set = (open) => { app.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); document.body.style.overflow = open ? 'hidden' : '';
+    if (open) requestAnimationFrame(() => (nav.querySelector('button[aria-current="page"]') || nav.querySelector('button[data-tab]'))?.focus({ preventScroll: true })); };
+  btn.addEventListener('click', () => set(!app.classList.contains('menu-open')));
+  document.querySelector('.nav-back')?.addEventListener('click', () => set(false));
+  document.querySelector('.nav-x')?.addEventListener('click', () => { set(false); btn.focus(); });
+  for (const b of nav.querySelectorAll('button[data-tab]')) b.addEventListener('click', () => set(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.classList.contains('menu-open')) { set(false); btn.focus(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  let x0 = null, y0 = 0;   // swipe the menu closed
+  nav.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  nav.addEventListener('touchmove', (e) => { if (x0 == null) return; const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0; if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) { x0 = null; set(false); } }, { passive: true });
+  matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) set(false); });
+})();
+
 // ---------- render ----------
 function render() {
-  if (!(S.tab === 'games' && S.view)) { GVC = null; sfIdle(); } document.querySelector('.pv-prev')?.remove();
+  if (!((S.tab === 'games' || S.tab === 'import') && S.view)) { GVC = null; sfIdle(); } document.querySelector('.pv-prev')?.remove();
   const { cur, prev } = sets(); const page = document.getElementById('page'); page.replaceChildren();
   document.getElementById('pagetitle').textContent = TITLES[S.tab];
+  { const fl = document.querySelector('.filters'); if (fl) fl.style.display = S.tab === 'import' ? 'none' : ''; }
   document.getElementById('scope').textContent = `${fmt(CURALL.length)} games in view` + (CURALL.length !== cur.length ? ` · ${fmt(cur.length)} analysed` : '');
   const chips = document.getElementById('chips'); chips.replaceChildren();
   if (S.opening) chips.append(h('button', { class: 'chip', text: S.opening.replace('|', ': ') + '  ✕', onclick: () => { S.opening = null; render(); }, 'aria-label': 'Clear opening filter' }));
   SECN = 0; const secEl = h('section', { style: 'display:grid;gap:16px', id: 'p-' + S.tab }); page.append(secEl);
+  if (S.tab === 'import') { document.getElementById('scope').textContent = ''; PAGES.import(cur, prev, secEl); return; }
   if (!cur.length) { secEl.append(h('div', { class: 'empty', text: 'No games match these filters. Widen the date range or clear a filter.' })); return; }
   PAGES[S.tab](cur, prev, secEl);
 }
@@ -2570,7 +2748,7 @@ function sync() {
   for (const sel of document.querySelectorAll('select[data-f]')) sel.value = S[sel.dataset.f];
   for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(S[g.dataset.seg] === b.dataset.v));
   document.getElementById('customDates').hidden = S.range !== 'custom'; document.getElementById('dayDate').hidden = S.range !== 'day';
-  for (const b of document.querySelectorAll('.nav button')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  for (const b of document.querySelectorAll('.nav button[data-tab]')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'color', 'rated', 'cmp', 'cq', 'cres', 'gq'];
 const HIST = [];
@@ -2581,7 +2759,7 @@ window.addEventListener('popstate', (e) => { const i = e.state && e.state.nav; i
 function go(tab) { S.tab = tab; pushNav(); sync(); render(); window.scrollTo({ top: 0 }); }
 for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; S.ci = null; pushNav(); sync(); render(); });
 for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { S[g.dataset.seg] = b.dataset.v; S.ci = null; pushNav(); sync(); render(); });
-for (const b of document.querySelectorAll('.nav button')) b.addEventListener('click', () => go(b.dataset.tab));
+for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => go(b.dataset.tab));
 document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S.day = el.value || null; render(); });
 for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; render(); });
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (PAGES[t] && t !== S.tab) go(t); });

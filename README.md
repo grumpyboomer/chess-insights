@@ -19,4 +19,8 @@ One board for review and analysis, built like the analysis boards on Lichess and
 - **Fix your mistakes**: goes back to each of your mistakes in the game and asks for a better move.
 - **Performance**: a game rating ("played like") for both players, phase accuracies, where the game ranks among your games, and the biggest swing. Constants: `PERF_K`.
 
+**Import game** (`PAGES.import`): paste a PGN or a FEN (or load a .pgn file) to open it on the same board with Stockfish. Imports are kept in the browser's localStorage only and never touch the stats. "Analyse on Lichess" posts the PGN to Lichess's `/api/import` (like the chess.com extension) and opens the imported game; if Lichess refuses, it opens the moves on Lichess's analysis board instead.
+
+On phones and narrow windows the section list is a sliding menu on the left (the ☰ button).
+
 Elsewhere: the Trainer uses the same board; Highlights has a checkmate gallery and a longest-think record.
