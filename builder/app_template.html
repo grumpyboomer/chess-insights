@@ -83,7 +83,7 @@ input[type=date] { font: 600 13.5px var(--font); background: var(--panel); color
 .card h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
 .card .note { margin: 0; font-size: 13px; color: var(--muted); }
 .card .cmpline { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.d-up { color: var(--up); font-weight: 700; } .d-down { color: var(--down); font-weight: 700; }
+.d-up { color: var(--win-t); font-weight: 700; } .d-down { color: var(--down); font-weight: 700; }
 .kpi { display: grid; gap: 2px; }
 .kpi .k { font-size: 13px; color: var(--muted); font-weight: 600; }
 .kpi .v { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -225,7 +225,7 @@ button.qrow { cursor: pointer; } button.qrow:hover { background: var(--panel-2);
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); border-radius: 10px; padding: 9px 14px; font: 700 14px var(--font); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
 .btn:disabled { opacity: .45; cursor: default; }
 /* game review */
 .rv { padding: 18px; scroll-margin-top: 128px; }
@@ -299,7 +299,7 @@ button.qrow { cursor: pointer; } button.qrow:hover { background: var(--panel-2);
 tr.sel td { background: var(--accent-bg); }
 .drillhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .gtable td.op { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-.res-W { color: var(--win); font-weight: 700; } .res-L { color: var(--loss); font-weight: 700; } .res-D { color: var(--draw); font-weight: 700; }
+.res-W { color: var(--win-t); font-weight: 700; } .res-L { color: var(--loss); font-weight: 700; } .res-D { color: var(--draw); font-weight: 700; }
 .hint { font-size: 12px; color: var(--muted); }
 .empty { color: var(--muted); font-size: 14px; padding: 28px 0; text-align: center; }
 .foot { font-size: 12.5px; color: var(--muted); max-width: 95ch; margin: 8px 0 0; }
@@ -607,6 +607,31 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
   .app.menu-open .nav-back { opacity: 1; pointer-events: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .nav, .app.menu-open .nav, .nav-back { transition: none !important; } }
+
+/* ---- design review ---- */
+/* Win green and the primary button were under 4.5:1 on white: a darker green for text and filled buttons */
+:root { --win-t: #477521; --accent-strong: #4c7a22; --up: #477521; --win: #4f7f24; }
+.res-D { color: var(--muted) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --win-t: #8fc25a; --accent-strong: var(--accent); } }
+:root[data-theme="dark"] { --win-t: #8fc25a; --accent-strong: var(--accent); }
+.gtable th button, .tbl th button { min-height: 28px; }
+.ftoggle { display: none; }
+@media (max-width: 860px) {
+  /* the profile header took a third of the phone screen: one compact block */
+  .idhead { gap: 10px; flex-wrap: nowrap; } .idhead .logo { display: none; }
+  .idhead .nm b { font-size: 18px; overflow-wrap: anywhere; } .idhead .tag { display: none; }
+  .idhead .subl { font-size: 12.5px; }
+  .topbar { gap: 6px 14px; } .topbar h1, #pagetitle { font-size: 22px !important; }
+  /* filters fold behind one button on phones; desktop keeps the open row */
+  .ftoggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: 700 14px var(--font); cursor: pointer; }
+  .ftoggle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .ftoggle .n { background: var(--accent-strong); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 7px; }
+  .ftoggle .sum { font-weight: 600; color: var(--muted); font-size: 13px; }
+  .filters:not(.open) > :not(.ftoggle):not(#chips) { display: none !important; }
+  .filters.open .ftoggle { width: 100%; justify-content: flex-start; }
+  .gtable th button, .tbl th button { min-height: 32px; }
+  .lnk { padding-block: 2px; }
+}
 </style>
 
 <div class="app">
@@ -646,6 +671,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <div style="display:flex;align-items:baseline;gap:12px"><h1 id="pagetitle" style="font-size:20px">Overview</h1><span class="scope" id="scope"></span></div>
     </div>
     <div class="filters" role="region" aria-label="Filters">
+      <button type="button" class="ftoggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <span class="n" hidden>0</span><span class="sum">All games</span></button>
       <span class="pill"><label for="fSite">Site</label><select id="fSite" data-f="site"><option value="all">Both</option><option value="Chess.com">Chess.com</option><option value="Lichess">Lichess</option></select></span>
       <span class="seg" role="group" aria-label="Time control" data-seg="tc"><button data-v="all">All</button><button data-v="bullet"><span class="ic" aria-hidden="true">⚡</span>Bullet</button><button data-v="blitz"><span class="ic" aria-hidden="true">🔥</span>Blitz</button><button data-v="rapid"><span class="ic" aria-hidden="true">⏱️</span>Rapid</button><button data-v="daily"><span class="ic" aria-hidden="true">☀️</span>Daily</button></span>
       <span class="pill"><label for="fRange">Date</label><select id="fRange" data-f="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option><option value="all" selected>All time</option><option value="day">A specific day…</option><option value="custom">Custom range…</option></select></span>
@@ -2576,7 +2602,7 @@ PAGES.games = (cur, prev, root) => {
     for (const g of list.slice(shown, shown + PAGE)) {
       tb.append(h('tr', { class: S.view === g.id ? 'sel' : null, title: 'Open the review', onclick: (e) => { if (!e.target.closest('a,button')) openGame(g.id, 0); } },
         h('td', { class: 'c-date' }, h('button', { class: 'lnk', text: g.date, 'aria-label': `Review the game of ${g.date} against ${g.opponent || 'unknown'}`, onclick: () => openGame(g.id, 0) })),
-        h('td', { class: 'c-game' }, h('span', { class: 'sw ' + (g.color === 'White' ? 'w' : 'b'), title: 'You had ' + g.color, 'aria-label': g.color }), document.createTextNode(`${g.site === 'Lichess' ? 'Lichess' : 'Chess.com'} ${g.time_class}`)),
+        h('td', { class: 'c-game' }, h('span', { class: 'sw ' + (g.color === 'White' ? 'w' : 'b'), title: 'You had ' + g.color, role: 'img', 'aria-label': 'You had ' + g.color }), document.createTextNode(`${g.site === 'Lichess' ? 'Lichess' : 'Chess.com'} ${g.time_class}`)),
         h('td', { class: 'c-opp', text: `${g.opponent || '?'} (${g.opp_rating ?? '?'})`, title: g.opponent || '' }), h('td', { class: 'c-res res-' + g.result, text: resWord(g) + ' · ' + howShort(g) }),
         h('td', { class: 'c-op op', text: g.opening, title: g.opening }), h('td', { class: 'c-shape', text: g.shape || '—' }), h('td', { class: 'c-acc', text: g.me ? f1(g.me.acc) : '—' }), h('td', { class: 'c-perf', title: 'Game rating: the rating you played like in this game', style: gamePerf(g) ? (gamePerf(g).me - myPre(g) >= 50 ? 'color:var(--up)' : gamePerf(g).me - myPre(g) <= -50 ? 'color:var(--down)' : null) : null, text: gamePerf(g) ? String(gamePerf(g).me) : '—' }), h('td', { class: 'c-moves', text: g.plies ? Math.ceil(g.plies / 2) : '—' }),
         h('td', { class: 'c-li', style: 'white-space:nowrap' }, lichessA(g))));
@@ -2704,7 +2730,7 @@ PAGES.import = (cur, prev, root) => {
       const w = g.color === 'White', you = g.meName || 'You', title = w ? `${you} vs ${g.opponent}` : `${g.opponent} vs ${you}`;
       const say2 = (t, k) => say(t, k);
       list.append(h('div', { class: 'imp-row', 'aria-current': open && open.g.id === g.id ? 'true' : null },
-        h('span', { class: 'sw ' + (w ? 'w' : 'b'), 'aria-label': g.color }),
+        h('span', { class: 'sw ' + (w ? 'w' : 'b'), role: 'img', 'aria-label': g.color }),
         h('div', { class: 't' }, h('b', { text: title }), h('span', { text: [g.date, g.event, g.resTxt, g.plies ? `${Math.ceil(g.plies / 2)} moves` : 'position only', g.opening].filter(Boolean).join(' · ') })),
         h('button', { class: 'btn', text: 'Open', onclick: () => openImport(g.id) }),
         h('button', { class: 'lnk', text: 'Lichess ↗', title: 'Import into Lichess and open it there', onclick: () => impToLichess(g, say2) }),
@@ -2744,7 +2770,18 @@ function render() {
   if (!cur.length) { secEl.append(h('div', { class: 'empty', text: 'No games match these filters. Widen the date range or clear a filter.' })); return; }
   PAGES[S.tab](cur, prev, secEl);
 }
+
+// ---------- phone: filters behind one button ----------
+function ftoggleSync() {
+  const b = document.querySelector('.ftoggle'); if (!b) return;
+  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.tc !== 'all' && S.tc[0].toUpperCase() + S.tc.slice(1), S.range !== 'all' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), S.cmp !== 'none' && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
+  b.querySelector('.n').textContent = on.length; b.querySelector('.n').hidden = !on.length;
+  b.querySelector('.sum').textContent = on.length ? on.join(' · ') : 'All games';
+  b.setAttribute('aria-expanded', String(document.querySelector('.filters').classList.contains('open')));
+}
+document.querySelector('.ftoggle')?.addEventListener('click', () => { document.querySelector('.filters').classList.toggle('open'); ftoggleSync(); });
 function sync() {
+  setTimeout(ftoggleSync, 0);
   for (const sel of document.querySelectorAll('select[data-f]')) sel.value = S[sel.dataset.f];
   for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(S[g.dataset.seg] === b.dataset.v));
   document.getElementById('customDates').hidden = S.range !== 'custom'; document.getElementById('dayDate').hidden = S.range !== 'day';
