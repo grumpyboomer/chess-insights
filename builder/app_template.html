@@ -2645,6 +2645,15 @@ function fenFix(txt) {
   while (parts.length < 6) parts.push(def[parts.length - 1]);
   return parts.slice(0, 6).join(' ');
 }
+// chess.js only finds the headers when a blank line follows them; pastes from phones and some sites
+// leave it out (or run tags together on one line), so put each tag on its own line and add the blank line.
+function pgnTidy(txt) {
+  txt = txt.replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/^\uFEFF/, '');
+  const m = txt.match(/^(\s*\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]\s*)+/);
+  if (!m) return txt;
+  const tags = m[0].match(/\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]/g);
+  return tags.join('\n') + '\n\n' + txt.slice(m[0].length).trim();
+}
 // Reads a PGN (headers optional, sloppy notation allowed) or a FEN. Throws a readable error.
 function parseImport(raw) {
   const txt = (raw || '').replace(/\r/g, '').trim(); if (!txt) throw new Error('Paste a PGN or a FEN first.');
@@ -2653,7 +2662,7 @@ function parseImport(raw) {
     const fen = fenFix(txt.split('\n')[0]), v = ch.validate_fen(fen); if (!v.valid) throw new Error('That FEN is not a legal position: ' + v.error);
     fen0 = fen;
   } else {
-    if (!ch.load_pgn(txt, { sloppy: true })) throw new Error('Couldn\'t read that as a PGN or a FEN. Check the moves are legal and in order.');
+    if (!ch.load_pgn(pgnTidy(txt), { sloppy: true })) throw new Error('Couldn\'t read that as a PGN or a FEN. Check the moves are legal and in order.');
     hd = ch.header() || {}; moves = ch.history({ verbose: true }); pgn = txt;
     if (hd.FEN) fen0 = fenFix(hd.FEN);
     if (!moves.length && !fen0) throw new Error('That PGN has no moves in it.');
