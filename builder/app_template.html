@@ -2810,7 +2810,9 @@ for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventLi
 document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S.day = el.value || null; render(); });
 for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; render(); });
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (PAGES[t] && t !== S.tab) go(t); });
-let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => DATA && render(), 200); });
+// Re-draw only when the width changes. On phones the browser bar showing or hiding as you scroll,
+// and the keyboard opening, change only the height; re-drawing then emptied the page and looked like a reload.
+let rt, lastW = window.innerWidth; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; DATA && render(); }, 200); });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => DATA && render());
 new MutationObserver(() => DATA && render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
