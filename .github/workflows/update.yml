@@ -14,7 +14,7 @@ on:
         default: false
   push:                       # code changes (classification rules, site) rebuild right away
     branches: [main]
-    paths: ['builder/**', 'ci/**', '.github/workflows/update.yml']
+    paths: ['builder/**', 'ci/**', 'games/**', '.github/workflows/update.yml']   # games/: games added by hand from the Import tab
 
 permissions:
   contents: write

@@ -399,12 +399,13 @@ def run(analysis_path, meta_path, outdir, only=None):
         m = meta.get(gid, {})
         end = datetime.fromtimestamp(et, RIYADH)
         base = {
-            'id': gid, 'site': 'Chess.com', 'url': url, 'end_ts': et, 'date': end.strftime('%Y-%m-%d'), 'hour': end.hour, 'weekday': end.strftime('%a'),
+            'id': gid, 'site': m.get('site', 'Chess.com'), 'url': url, 'end_ts': et, 'date': end.strftime('%Y-%m-%d'), 'hour': end.hour, 'weekday': end.strftime('%a'),
             'time_class': tc, 'time_control': tcs, 'rules': rules, 'rated': bool(m.get('rated', True)), 'color': 'White' if col == 'w' else 'Black',
             'result': res, 'how': how, 'my_rating': my, 'opp_rating': opp, 'opponent': m.get('opp', ''),
             'opp_country': countries.get((m.get('opp') or '').lower()), 'opening': norm_open(fam), 'eco': m.get('eco', ''), 'eco_url': m.get('ecoUrl', ''),
             'chesscom_accuracy': cc_acc, 'analyzed': False,
         }
+        if m.get('manual'): base['added'] = True   # added by hand on the site, until chess.com/Lichess sends it
         if not rec or rules != 'chess':
             games.append(base); continue
         mv = [tuple(x) for x in decode_tcn(tcn)] if tcn else []
@@ -813,6 +814,7 @@ def app_data(games, events, stats):
                                       'my_book_moves', 'best_winpct', 'worst_winpct', 'analyzed', 'my_pre', 'prov')}
         if row.get('my_pre') is None: row.pop('my_pre', None)
         if not row.get('prov'): row.pop('prov', None)
+        if g.get('added'): row['added'] = True
         if g.get('analyzed'):
             row['me'] = g['me']; row['op'] = g['opp']
         G.append(row)

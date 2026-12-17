@@ -596,6 +596,15 @@ def slug(*names):
     return re.sub(r'[^a-z0-9_-]+', '-', '+'.join(n for n in names if n).lower()).strip('-') or 'report'
 
 
+def manual_files():
+    import manual_games
+    return sorted(f for f in os.listdir(manual_games.GAMES_DIR) if f.endswith('.pgn')) if os.path.isdir(manual_games.GAMES_DIR) else []
+
+
+def manual_changed(src):
+    return (src or {}).get('manual_files', []) != manual_files()
+
+
 def build(opts):
     cc, li = (opts.get('chesscom') or '').strip(), (opts.get('lichess') or '').strip()
     preset = opts.get('preset', 'standard'); depth, budget = PRESETS.get(preset, PRESETS['standard'])
@@ -645,7 +654,7 @@ def build(opts):
             flags.update(nf)
         tuples.sort(key=lambda t: t[9] or 0); lgames.sort(key=lambda g: g.get('lastMoveAt') or g['createdAt'])
         rep_dir = os.path.join(REPORTS_DIR, key)
-        if not added and os.path.exists(os.path.join(rep_dir, 'app_data.json')) and not opts.get('force'):
+        if not added and os.path.exists(os.path.join(rep_dir, 'app_data.json')) and not opts.get('force') and not manual_changed(src):
             log('No new games since the last update.')
             return key
         log(f'{added} new game{"s" if added != 1 else ""} since the last update')
@@ -658,9 +667,22 @@ def build(opts):
         raise RuntimeError('No games found. Check the usernames.')
     try:
         json.dump({'preset': preset, 'depth': depth, 'budget': budget, 'tuples': tuples, 'meta': meta, 'cty': cty, 'stats': stats,
-                   'lgames': lgames, 'flags': flags, 'saved': time.time()}, open(src_p, 'w'))
+                   'lgames': lgames, 'flags': flags, 'saved': time.time(), 'manual_files': manual_files()}, open(src_p, 'w'))
     except Exception as e:
         log('Could not save the game list: ' + str(e))
+
+    # games added by hand on the site (games/*.pgn), unless chess.com/Lichess has since sent the same game
+    import manual_games
+    real = {}
+    for t in tuples:
+        mv = pipeline.decode_tcn(t[1]) if t[3] == 'chess' and t[1] else None
+        if mv: real.setdefault((t[4], ' '.join(pipeline.sqname(f) + pipeline.sqname(tt) + pr for f, tt, pr in mv)), []).append(t[9] or 0)
+    for g in lgames:
+        col = 'w' if ((g['players']['white'].get('user') or {}).get('id') or '') == li.lower() else 'b'
+        real.setdefault((col, ' '.join(g['uci'])), []).append(int((g.get('lastMoveAt') or g['createdAt']) / 1000))
+    manual = manual_games.load({n.lower() for n in (cc, li) if n}, real, log)
+    tuples = tuples + [t for t, _ in manual]; meta = meta + [m for _, m in manual]
+    if manual: log(f'{len(manual)} game{"s" if len(manual) != 1 else ""} added by hand')
 
     jobs = []
     for t in tuples:
