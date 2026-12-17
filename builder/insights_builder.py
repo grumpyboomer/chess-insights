@@ -281,6 +281,10 @@ def maia_ready():
     except Exception as e:
         log(f'Could not install Maia-2: {e}')
         return False
+    import site   # pip may have put them in the user site folder, which wasn't on the path when Python started
+    for d in [site.getusersitepackages()] + site.getsitepackages():
+        if os.path.isdir(d) and d not in sys.path:
+            sys.path.append(d)
     importlib.invalidate_caches()
     return bool(importlib.util.find_spec('maia2'))
 

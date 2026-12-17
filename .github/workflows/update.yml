@@ -60,7 +60,7 @@ jobs:
           path: |
             builder/maia2_models
             ~/.cache/pip
-          key: maia2-${{ runner.os }}-v1
+          key: maia2-${{ runner.os }}-v2
 
       - name: Fetch new games, analyse them, build
         id: build
