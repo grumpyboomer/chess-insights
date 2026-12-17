@@ -2810,9 +2810,16 @@ for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventLi
 document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S.day = el.value || null; render(); });
 for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; render(); });
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (PAGES[t] && t !== S.tab) go(t); });
-// Re-draw only when the width changes. On phones the browser bar showing or hiding as you scroll,
-// and the keyboard opening, change only the height; re-drawing then emptied the page and looked like a reload.
-let rt, lastW = window.innerWidth; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; DATA && render(); }, 200); });
+// Re-draw only when the page really gets wider or narrower (turning the phone, resizing a desktop window).
+// On phones the browser bar hiding as you scroll and the keyboard opening also fire resize, and on some
+// Android phones the width they report wobbles by a pixel or two then. Re-drawing for those emptied the
+// page and closed the keyboard, which looked like the page reloading. So: measure the page's own width
+// (not the zoomable window), ignore small changes, and never re-draw while someone is typing.
+const pageW = () => document.documentElement.clientWidth;
+let rt, lastW = pageW(); window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+  const w = pageW(); if (Math.abs(w - lastW) < 40) return;
+  const a = document.activeElement; if (a && a.matches('input, textarea, select, [contenteditable]')) return;
+  lastW = w; DATA && render(); }, 250); });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => DATA && render());
 new MutationObserver(() => DATA && render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
