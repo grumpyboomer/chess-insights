@@ -23,6 +23,13 @@ CC_K = 0.0035
 CC_BANDS = ((0.02, 'Excellent'), (0.05, 'Good'), (0.10, 'Inaccuracy'), (0.20, 'Mistake'))   # >= 0.20: Blunder
 CC_GREAT_GAP = 10       # Great: the second-best move loses >= 0.10 EP
 CC_MISS_GIFT, CC_MISS_WIN = 0.10, 0.70   # Miss: opponent's error gave you >= 0.10 EP and left you >= 0.70
+# Tricky (report 4.5): a Good move or Inaccuracy that sets a hard problem (a sacrifice or a tactical threat; not a retreat or
+# a simple recapture) that most players at the replying player's rating would get wrong. "Most players" comes from Maia-2,
+# a model of human moves by rating (insights_builder.tricky_pass): the share of its predicted replies that hold (lose
+# < 0.10 EP against Stockfish's best reply) must be below TRICKY_P.
+TRICKY_P = 0.5
+TRICKY_V = 1             # bump to recompute every saved Tricky check
+TRICKY_CAND = []         # filled by run(): (cache key, ply index, replying player's rating, mover's rating, time class)
 if CLASSIFIER != 'chesscom':   # the Oct 2026 Brilliant tweaks belong to the old calibrated rule
     wintr.SAFETY, wintr.RETREAT_RULE = 'see', True
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
@@ -352,21 +359,23 @@ def shape_of(W):
     return 'Intense'
 
 
-CATQ = {'Superbrilliant', 'Brilliant', 'Great', 'Miss', 'Blunder', 'Mistake'}
-CAT_CAP = {'Superbrilliant': 100000, 'Brilliant': 100000, 'Great': 100000, 'Miss': 400, 'Blunder': 400, 'Mistake': 300}
-QCODE = {'Brilliant': '!', 'Great': 'G', 'Best': 'S', 'Excellent': 'E', 'Good': 'D', 'Book': 'K', 'Inaccuracy': 'I', 'Mistake': 'M', 'Miss': 'X', 'Blunder': 'U', 'Superbrilliant': '$'}
-# Superbrilliant is appended last so the older class positions in every q array stay the same
-QUAL = ['Brilliant', 'Great', 'Best', 'Excellent', 'Good', 'Book', 'Inaccuracy', 'Mistake', 'Miss', 'Blunder', 'Superbrilliant']
+CATQ = {'Superbrilliant', 'Brilliant', 'Great', 'Tricky', 'Miss', 'Blunder', 'Mistake'}
+CAT_CAP = {'Superbrilliant': 100000, 'Brilliant': 100000, 'Great': 100000, 'Tricky': 100000, 'Miss': 400, 'Blunder': 400, 'Mistake': 300}
+QCODE = {'Brilliant': '!', 'Great': 'G', 'Best': 'S', 'Excellent': 'E', 'Good': 'D', 'Book': 'K', 'Inaccuracy': 'I', 'Mistake': 'M', 'Miss': 'X', 'Blunder': 'U', 'Superbrilliant': '$', 'Tricky': 'T'}
+# Superbrilliant and Tricky are appended last so the older class positions in every q array stay the same
+QUAL = ['Brilliant', 'Great', 'Best', 'Excellent', 'Good', 'Book', 'Inaccuracy', 'Mistake', 'Miss', 'Blunder', 'Superbrilliant', 'Tricky']
 TACT = ['fork', 'pin', 'mate', 'freepiece']
 
 
-def run(analysis_path, meta_path, outdir):
+def run(analysis_path, meta_path, outdir, only=None):
+    """only: a set of cache keys ('cc:<id>', 'li:<id>') to classify, just to collect TRICKY_CAND for them."""
     A = json.load(open(analysis_path))
     M = json.load(open(meta_path))
     meta = {m['id']: m for m in M['meta']}
     countries = {k.lower(): v for k, v in M['countries'].items()}
     games_raw = A['games']; analysis = A['analysis']
     games = []; moves_rows = []; events = []; catalog = []
+    TRICKY_CAND.clear()
     # Book depth for opening links with no moves in them: the shortest known
     # line of the same name with moves, minus one ply.
     name_of = lambda u: re.split(r'-\d', (u or '').split('/openings/')[-1])[0]
@@ -404,7 +413,7 @@ def run(analysis_path, meta_path, outdir):
         except Exception:
             bt, inc = None, 0.0
         jobs.append((base, mv, rec['e'], rec['b'], 0 if col == 'w' else 1, m.get('clocks') or [], bt, inc,
-                     book_depth(m.get('ecoUrl', '')), (A.get('mpv') or {}).get(gid) or {}))
+                     book_depth(m.get('ecoUrl', '')), (A.get('mpv') or {}).get(gid) or {}, 'cc:' + gid, rec))
     # ---- Lichess games ----
     L = A.get('lichess') or {}
     lme = (L.get('user') or '').lower()
@@ -443,16 +452,21 @@ def run(analysis_path, meta_path, outdir):
         mv = [(sq_index(u[:2]), sq_index(u[2:4]), u[4:]) for u in lg['uci']]
         clocks = [c / 100 for c in (lg.get('clocks') or [])]
         jobs.append((base, mv, rec['e'], rec['b'], 0 if col == 'w' else 1, clocks, float(clk['initial']) if clk else None,
-                     float(clk.get('increment', 0)) if clk else 0.0, int(op.get('ply') or 0), rec.get('mpv') or {}))
-    for base, mv, Eraw, B, me, clocks, bt, inc, bp, mpv in jobs:
+                     float(clk.get('increment', 0)) if clk else 0.0, int(op.get('ply') or 0), rec.get('mpv') or {}, 'li:' + lg['id'], rec))
+    for base, mv, Eraw, B, me, clocks, bt, inc, bp, mpv, ckey, crec in jobs:
         gid = base['id']
+        if only is not None and ckey not in only:
+            continue
+        tk = crec.get('tk') if crec.get('tkv') == TRICKY_V else None
+        r_me = base.get('my_pre') or base.get('my_rating') or 1500; r_opp = base.get('opp_rating') or 1500
+        prev_to = None
         E = [0 if v is None else v for v in Eraw]
         n = len(mv)
         if n == 0 or len(E) != n + 1:
             games.append(base); continue
         W = [wp(e) for e in E]
         board = Board()
-        d_san, d_cls, d_best = [], [], []
+        d_san, d_cls, d_best, d_tk = [], [], [], {}
         stats = {s: {'acc': [], 'cpl': [], 'q': Counter(), 'piece_n': Counter(), 'piece_acc': defaultdict(float),
                      'phase_n': Counter(), 'phase_acc': defaultdict(float), 'phase_bl': Counter(),
                      't_opp': Counter(), 't_found': Counter(), 'hang': Counter(), 'free_opp': 0, 'free_taken': 0,
@@ -649,7 +663,23 @@ def run(analysis_path, meta_path, outdir):
                 # best one: the second-best move in the position before it loses at least GREAT_GAP points of win chance.
                 if wintr.is_brilliant(board.b, nb.b, (f, t, pr, cap_type), colS, candidate):
                     q = 'Brilliant' if cc_mode else ('Superbrilliant' if (is_best and second_loss is not None and second_loss >= wintr.GREAT_GAP) else 'Brilliant')
-            prev_drop[s] = drop
+            # Tricky: a Good move or Inaccuracy that sets a problem, judged by the human-move model's replies
+            tr = None
+            if cc_mode and q in ('Good', 'Inaccuracy') and k >= bp and not forced and k + 1 < n + 1:
+                fr_r, to_r = f // 8, t // 8
+                retreat = (info['piece'] or 'p') not in 'pk' and (to_r < fr_r if colS == 'w' else to_r > fr_r)
+                recapture = bool(info['capture']) and t == prev_to
+                gives_check = in_check(nb, opp_col)
+                was_hanging = {q2 for q2 in range(64) if board.b[q2] and color_of(board.b[q2]) == opp_col and board.b[q2].lower() in 'nbrq' and board.hanging(q2)}
+                new_target = any(nb.b[q2] and color_of(nb.b[q2]) == opp_col and nb.b[q2].lower() in 'nbrq' and nb.hanging(q2) and q2 not in was_hanging for q2 in range(64))
+                threat = gives_check or played_fork or played_pin or new_target
+                if (sac or threat) and not recapture and not (retreat and not gives_check):
+                    TRICKY_CAND.append((ckey, k, r_opp if s == me else r_me, r_me if s == me else r_opp, base['time_class']))
+                    tr = tk.get(str(k)) if tk else None
+                    if tr and tr[0] is not None and tr[0] < TRICKY_P:
+                        q = 'Tricky'
+                        d_tk[str(k)] = tr
+            prev_drop[s] = drop; prev_to = t
             if s == me and q in CATQ:
                 mate_after = abs(E[k + 1]) == MATE
                 try:
@@ -658,7 +688,8 @@ def run(analysis_path, meta_path, outdir):
                         b_san = to_san(board, sq_index(best[:2]), sq_index(best[2:4]), best[4:])
                     catalog.append({'g': gid, 'ts': base['end_ts'], 'ply': k + 1, 'q': q, 'fen': fen_board(board), 'turn': colS,
                                     'uci': played, 'san': to_san(board, f, t, pr, mate_after), 'best': best if not is_best else None, 'best_san': b_san if not is_best else None,
-                                    'eb': E[k], 'ea': E[k + 1], 'wb': round(w_before, 1), 'wa': round(w_after, 1), 'phase': ph, 'mn': k // 2 + 1})
+                                    'eb': E[k], 'ea': E[k + 1], 'wb': round(w_before, 1), 'wa': round(w_after, 1), 'phase': ph, 'mn': k // 2 + 1,
+                                    **({'tk': tr[:3]} if q == 'Tricky' else {})})
                 except Exception:
                     pass
             S['q'][q] += 1
@@ -714,6 +745,8 @@ def run(analysis_path, meta_path, outdir):
         mp, op_ = pack(mineS), pack(oppS)
         base['detail'] = {'san': ' '.join(d_san), 'uci': ' '.join(x[0] for x in [(sqname(f2) + sqname(t2) + p2,) for f2, t2, p2 in mv]),
                           'ev': [max(-MATE, min(MATE, int(v))) for v in E], 'cls': ''.join(d_cls), 'best': ' '.join(b2 or '-' for b2 in d_best)}
+        if d_tk:  # Tricky moves: [share of likely replies that hold, Maia-2's top reply, its probability, whether it holds]
+            base['detail']['tk'] = d_tk
         if clocks:  # remaining clock after each move, for the game review's player clocks
             base['detail'].update({'clk': [round(float(c), 1) for c in clocks[:n]], 'clk0': bt, 'inc': inc})
         base.update({'analyzed': True, 'plies': n, 'shape': shape, 'end_phase': end_phase, 'book_plies': bp,

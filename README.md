@@ -23,4 +23,6 @@ One board for review and analysis, built like the analysis boards on Lichess and
 
 On phones and narrow windows the section list is a sliding menu on the left (the ☰ button).
 
+**Tricky moves** (chess.com's class for practical traps): a Good move or Inaccuracy that sacrifices or threatens something, where [Maia-2](https://github.com/CSSLab/maia2), a model of how people play at each rating, predicts most players at the replier's rating would answer wrongly. Stockfish judges each likely reply. Runs once per game (pass 3 in `insights_builder.tricky_pass`, rules in `pipeline.py` under `TRICKY_P`); the online updater installs Maia-2 and CPU-only PyTorch when it needs them. Without Maia-2 the builder skips the class.
+
 Elsewhere: the Trainer uses the same board; Highlights has a checkmate gallery and a longest-think record.

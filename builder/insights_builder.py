@@ -262,6 +262,86 @@ def refine_positions(eng, rec, positions, nodes):
     return rec
 
 
+MAIA_DIR = os.path.join(HERE, 'maia2_models')
+
+
+def maia_ready():
+    """Maia-2 importable? On the online updater (MAIA_AUTO_INSTALL=1) it is installed on first need, CPU-only torch."""
+    import importlib.util
+    if importlib.util.find_spec('maia2') and importlib.util.find_spec('torch'):
+        return True
+    if os.environ.get('MAIA_AUTO_INSTALL') != '1':
+        return False
+    pip = [sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages']
+    try:
+        stage('Installing Maia-2 (human-move model) for Tricky moves')
+        subprocess.run(pip + ['torch', '--index-url', 'https://download.pytorch.org/whl/cpu'], check=True)
+        subprocess.run(pip + ['--no-deps', 'maia2==0.10.0'], check=True)
+        subprocess.run(pip + ['chess==1.10.0', 'einops', 'gdown', 'pyyaml', 'numpy', 'pandas', 'tqdm', 'requests'], check=True)
+    except Exception as e:
+        log(f'Could not install Maia-2: {e}')
+        return False
+    importlib.invalidate_caches()
+    return bool(importlib.util.find_spec('maia2'))
+
+
+def tricky_pass(cache, cands, n_eng, path, depth, save):
+    """Tricky check (see pipeline.TRICKY_P): for each candidate move, Maia-2 predicts how players at the replying
+    player's rating answer it, and Stockfish judges each likely reply. Saves [share of replies that hold, Maia's
+    top reply, its probability, whether it holds] as cache[key]['tk'][ply]. Returns False if Maia-2 isn't installed."""
+    try:
+        import chess, torch
+        from maia2 import model as maia_model, inference as maia_inf
+    except Exception as e:
+        log(f'Tricky moves skipped: Maia-2 is not installed ({e}). pip install maia2 torch')
+        return False
+    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    models, prepared = {}, maia_inf.prepare()
+    t0 = time.time(); work = []
+    for key, k, r_reply, r_mover, tc in cands:
+        kind = 'rapid' if tc in ('rapid', 'daily') else 'blitz'
+        if kind not in models:
+            try:
+                models[kind] = maia_model.from_pretrained(type=kind, device='cpu', save_root=MAIA_DIR)
+            except Exception as e:   # the weights come from Google Drive, which sometimes refuses; try again next run
+                log(f'Tricky moves skipped: could not load the Maia-2 {kind} model ({e})')
+                return False
+        b = chess.Board()
+        for u in cache[key]['uci'][:k + 1]:
+            b.push_uci(u)
+        if b.is_game_over():
+            continue
+        probs, _ = maia_inf.inference_each(models[kind], prepared, b.fen(), int(r_reply), int(r_mover))
+        replies, cum = [], 0.0
+        for mv_, pr_ in probs.items():
+            if len(replies) >= 8 or cum >= 0.9 or (len(replies) >= 3 and pr_ < 0.02):
+                break
+            replies.append((mv_, pr_)); cum += pr_
+        work.append((key, k, replies))
+    log(f'Tricky moves: Maia-2 read {len(work):,} positions in {time.time() - t0:.0f} s')
+    cc_ep = lambda cp: 1 / (1 + math.exp(-pipeline.CC_K * max(-5000, min(5000, cp))))
+
+    def p3(eng, x):
+        key, k, replies = x
+        rec = cache[key]; uci = rec['uci']; sign = 1 if k % 2 == 0 else -1
+        eng.new_game()
+        sc = []
+        for mv_, pr_ in replies:
+            s1, _, _ = eng.analyse(uci[:k + 1] + [mv_], depth=depth)   # mover to move again: mover's view
+            sc.append(s1)
+        base_best = sign * rec['e'][k + 1] if rec['e'][k + 1] is not None else None
+        best = min([v for v in sc + [base_best] if v is not None], default=None)
+        res = None
+        if best is not None:
+            ok = [v is not None and cc_ep(v) - cc_ep(best) < 0.10 for v in sc]
+            tot = sum(p for _, p in replies) or 1
+            res = [round(sum(p for (_, p), o in zip(replies, ok) if o) / tot, 3), replies[0][0], round(replies[0][1], 3), bool(ok[0])]
+        with CACHE_LOCK:
+            rec.setdefault('tk', {})[str(k)] = res
+    run_pool(n_eng, path, work, p3, 'Tricky moves', sum(len(x[2]) for x in work), lambda x: len(x[2]))
+    return True
+
+
 def save_json(obj, path):
     """Write to a temporary file first, so a crash mid-save never leaves a broken file."""
     with CACHE_LOCK:
@@ -631,6 +711,19 @@ def build(opts):
     ap, mp = os.path.join(work, 'analysis.json'), os.path.join(work, 'meta.json')
     json.dump(A, open(ap, 'w')); json.dump(M, open(mp, 'w'))
     import importlib; importlib.reload(pipeline)  # pick up pipeline.py changes without restarting the builder
+    # phase 3: Tricky moves, for games not checked yet (the candidates come from the classifier itself)
+    need = {gid for gid, _ in jobs if gid in cache and cache[gid].get('tkv') != pipeline.TRICKY_V and not opts.get('no_tricky')}
+    if need and not maia_ready():
+        log('Tricky moves skipped: Maia-2 is not installed (pip install maia2 torch)'); need = set()
+    if need:
+        pipeline.run(ap, mp, work, only=need)
+        cands = list(pipeline.TRICKY_CAND)
+        log(f'Tricky moves: {len(cands):,} candidate moves in {len(need):,} games')
+        for gid in need:
+            if cache[gid].get('tkv') != pipeline.TRICKY_V: cache[gid].pop('tk', None)
+        if tricky_pass(cache, cands, n_eng, path, depth, save):
+            for gid in need: cache[gid]['tkv'] = pipeline.TRICKY_V
+            save(); json.dump(A, open(ap, 'w'))
     games, moves_rows, events, st, cat = pipeline.run(ap, mp, work)
     rep = os.path.join(REPORTS_DIR, key); os.makedirs(rep, exist_ok=True)
     pipeline.write_outputs(games, moves_rows, events, st, rep)

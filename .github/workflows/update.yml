@@ -54,11 +54,20 @@ jobs:
           path: builder/engine
           key: stockfish-${{ runner.os }}-v1
 
+      - name: Cache Maia-2 (human-move model for Tricky moves) and its Python packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            builder/maia2_models
+            ~/.cache/pip
+          key: maia2-${{ runner.os }}-v1
+
       - name: Fetch new games, analyse them, build
         id: build
         env:
           GITHUB_TOKEN: ${{ github.token }}
           FORCE: ${{ github.event_name == 'push' || inputs.force == true }}
+          MAIA_AUTO_INSTALL: '1'   # installed only when there are moves to check for Tricky
         run: python3 ci/run.py
 
       - name: Save analysis to the data branch
