@@ -912,7 +912,7 @@ function ring(box, value, label, color) {
 const hasQ = (q, who = 'me') => (g) => g[who === 'me' ? 'me' : 'op'] && g[who === 'me' ? 'me' : 'op'].q[QUAL.indexOf(q)] > 0;
 function openGames(pick) { if (!pick) return; S.drill = pick; go('games'); }
 const P = (label, fn) => ({ label, fn });
-function gameLink(g, ply, text) { const href = g.site === 'Lichess' ? `${g.url}#${ply}` : `https://www.chess.com/analysis/game/live/${g.id}?tab=review&move=${ply}`; return h('a', { class: 'lnk', href, target: '_blank', rel: 'noopener', text }); }
+function gameLink(g, ply, text) { const href = gameUrl(g, ply); return h('a', { class: 'lnk', href, target: '_blank', rel: 'noopener', text }); }
 // Open the whole game on Lichess's analysis board, at a given move, from your side of the board
 function lichessUrl(g, ply) {
   const d = DETAIL && DETAIL[g.id]; if (!d) return 'https://lichess.org/analysis';
@@ -920,7 +920,8 @@ function lichessUrl(g, ply) {
   san.forEach((m, i) => { pgn += (i % 2 === 0 ? (i ? ' ' : '') + (i / 2 + 1) + '. ' : ' ') + m; });
   return `https://lichess.org/analysis/pgn/${encodeURIComponent(pgn)}?color=${g.color === 'Black' ? 'black' : 'white'}#${Math.max(0, Math.min(san.length, ply ?? san.length))}`;
 }
-const gameUrl = (g, ply) => (g.site === 'Lichess' ? `${g.url}#${ply}` : `https://www.chess.com/analysis/game/live/${g.id}?tab=review&move=${ply}`);
+// games added by hand have no chess.com review page: open their own link on Lichess, or the moves on Lichess's board
+const gameUrl = (g, ply) => (g.added ? (g.site === 'Lichess' && g.url ? `${g.url}#${ply}` : lichessUrl(g, ply)) : g.site === 'Lichess' ? `${g.url}#${ply}` : `https://www.chess.com/analysis/game/live/${g.id}?tab=review&move=${ply}`);
 
 // ---------- board ----------
 // Pieces: "cburnett" set by Colin M.L. Burnett (GPLv2+ / CC BY-SA 3.0), as used by Lichess.
@@ -2324,7 +2325,7 @@ function viewerCard(g) {
   const liA = h('a', { class: 'lnk', target: '_blank', rel: 'noopener', text: 'Lichess ↗', title: 'Open this position on the Lichess analysis board' }), siteA = h('a', { class: 'lnk', target: '_blank', rel: 'noopener', text: `${g.site} ↗`, title: `Open the game on ${g.site}` });
   acts.append(h('button', { class: 'btn primary', 'data-k': 'play', title: 'Play this position out against Stockfish', text: '⚔ Play from here', onclick: () => startPlay() }));
   if (learnList.length) acts.append(h('button', { class: 'btn', 'data-k': 'learn', title: 'Go back to your mistakes in this game and find better moves', text: `Fix your mistakes (${learnList.length})`, onclick: () => startLearn() }));
-  if (g.imp) { eg.hidden = true; const lb = h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import this game into Lichess and open it there', onclick: () => impToLichess(g, (t, k) => { if (k === 'err') alertBox(t); }) }); if (g.imp.uci) acts.append(lb); }
+  if (g.imp) { eg.hidden = true; const lb = h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import this game into Lichess and open it there', onclick: () => impToLichess(g, (t, k) => { if (k === 'err') alertBox(t); }) }); if (g.imp.uci) acts.append(lb); const ab = impAddBtn(g); if (ab) acts.append(ab); }
   panel.append(g.imp ? h('div', { class: 'rv-links' }, document.createTextNode('Open this position on '), liA, ...(g.link ? [document.createTextNode(' · '), h('a', { class: 'lnk', target: '_blank', rel: 'noopener', href: g.link, text: 'the original ↗' })] : []))
     : h('div', { class: 'rv-links' }, document.createTextNode('Open on '), liA, document.createTextNode(' · '), siteA));
   c.append(h('div', { class: 'rv-main' }, left, panel));
@@ -2715,6 +2716,29 @@ async function impToLichess(g, say) {
     send(impLichessFallback(g)); say && say(`Lichess didn't take the import (${e.message}), so the moves opened on its analysis board instead.`, 'err');
   }
 }
+// "Add to my games": your own imported game goes into games/ in the GitHub repo, and the next update analyses it
+// and counts it in your stats. Once chess.com or Lichess sends the same game, the update uses that copy instead.
+const impMine = (g) => !g.meName && g.plies > 0 && !g.imp.fen0 && !!g.result;
+const impRepo = () => (/\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : 'grumpyboomer/chess-insights');
+function impInArchive(g) {   // the same game already in the data (added by hand or downloaded): same date, colour, opponent and length
+  const day = (s) => Date.parse(s + 'T12:00:00Z') / 864e5, opp = (g.opponent || '').toLowerCase();
+  return ALL.find((x) => x.color === g.color && Math.abs(day(x.date) - day(g.date)) <= 1 && (x.opponent || '').toLowerCase() === opp && (!x.plies || x.plies === g.plies)) || null;
+}
+function impAddUrl(g) {
+  const raw = g.imp.pgn ? pgnTidy(g.imp.pgn.replace(/\r/g, '').trim()) : impPgn(g), tag = `[InsightsColor "${g.color}"]`;
+  const body = /^\[/.test(raw) ? tag + '\n' + raw : tag + '\n\n' + raw;
+  const slug = (g.opponent || 'game').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'game';
+  const path = `games/${g.date}-${slug}-${g.id.slice(-4)}.pgn`;
+  return `https://github.com/${impRepo()}/new/main?filename=${encodeURIComponent(path)}&value=${encodeURIComponent(body + '\n')}&message=${encodeURIComponent('Add game vs ' + (g.opponent || '?') + ', ' + g.date)}`;
+}
+function impAddBtn(g, cls) {
+  if (!impMine(g)) return null;
+  const have = impInArchive(g);
+  if (have) return h('span', { class: 'hint', title: have.added ? 'Added by hand; replaced by the chess.com/Lichess copy once that arrives' : 'Already in your stats', text: '✓ In your games' });
+  return h('a', { class: cls || 'btn', target: '_blank', rel: 'noopener', href: impAddUrl(g), 'data-k': 'imp-add',
+    title: 'Opens GitHub with the game filled in: press "Commit changes" and the next update (a few minutes) adds it to your stats. If chess.com or Lichess later sends the same game, it is counted once.',
+    text: g.addAsked ? '＋ Add to my games (opened GitHub)' : '＋ Add to my games', onclick: () => { g.addAsked = Date.now(); impSave(); setTimeout(render, 300); } });
+}
 function alertBox(t) { const el = h('div', { role: 'status', style: 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px rgb(0 0 0/.4);font-size:14px', text: t }); document.body.append(el); setTimeout(() => el.remove(), 6000); }
 function openImport(id) {
   const T = GV_TREES.get(id); if (T) { T.mode = null; T.cur = null; }
@@ -2743,7 +2767,7 @@ PAGES.import = (cur, prev, root) => {
     h('button', { class: 'lnk', text: 'Clear', onclick: () => { ta.value = IMP_TEXT = ''; say(''); ta.focus(); } })), msg);
   root.append(card);
   if (IMPORTS.length) {
-    const lc = h('section', { class: 'card' }); lc.append(h('h3', { text: 'Your imported games' }), h('p', { class: 'note', style: 'margin:0', text: 'Kept in this browser only. They stay out of your stats.' }));
+    const lc = h('section', { class: 'card' }); lc.append(h('h3', { text: 'Your imported games' }), h('p', { class: 'note', style: 'margin:0', text: 'Kept in this browser only, and out of your stats unless you add one of your own games with "Add to my games".' }));
     const list = h('div', { class: 'imp-list' });
     for (const { g } of IMPORTS) {
       const w = g.color === 'White', you = g.meName || 'You', title = w ? `${you} vs ${g.opponent}` : `${g.opponent} vs ${you}`;
@@ -2752,6 +2776,7 @@ PAGES.import = (cur, prev, root) => {
         h('span', { class: 'sw ' + (w ? 'w' : 'b'), role: 'img', 'aria-label': g.color }),
         h('div', { class: 't' }, h('b', { text: title }), h('span', { text: [g.date, g.event, g.resTxt, g.plies ? `${Math.ceil(g.plies / 2)} moves` : 'position only', g.opening].filter(Boolean).join(' · ') })),
         h('button', { class: 'btn', text: 'Open', onclick: () => openImport(g.id) }),
+        impAddBtn(g, 'lnk'),
         h('button', { class: 'lnk', text: 'Lichess ↗', title: 'Import into Lichess and open it there', onclick: () => impToLichess(g, say2) }),
         h('button', { class: 'del', title: 'Remove', 'aria-label': 'Remove ' + title, text: '×', onclick: () => { IMPORTS = IMPORTS.filter((x) => x.g.id !== g.id); impSave(); GV_TREES.delete(g.id); if (S.view === g.id) S.view = null; render(); } })));
     }
