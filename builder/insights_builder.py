@@ -277,7 +277,7 @@ def maia_ready():
         stage('Installing Maia-2 (human-move model) for Tricky moves')
         subprocess.run(pip + ['torch', '--index-url', 'https://download.pytorch.org/whl/cpu'], check=True)
         subprocess.run(pip + ['--no-deps', 'maia2==0.10.0'], check=True)
-        subprocess.run(pip + ['chess==1.10.0', 'einops', 'gdown', 'pyyaml', 'numpy', 'pandas', 'tqdm', 'requests'], check=True)
+        subprocess.run(pip + ['chess==1.10.0', 'einops', 'gdown', 'pyyaml', 'numpy', 'pandas', 'tqdm', 'requests', 'pyzstd'], check=True)
     except Exception as e:
         log(f'Could not install Maia-2: {e}')
         return False

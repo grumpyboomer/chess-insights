@@ -24,7 +24,7 @@ jobs:
           path: |
             builder/maia2_models
             ~/.cache/pip
-          key: maia2-${{ runner.os }}-v2
+          key: maia2-${{ runner.os }}-v3
       - name: Build with Tricky moves (no new data is saved or published)
         env:
           FORCE: 'true'
