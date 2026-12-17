@@ -4,3 +4,4 @@ builder/engine/
 store/
 _site/
 __pycache__/
+builder/maia2_models/

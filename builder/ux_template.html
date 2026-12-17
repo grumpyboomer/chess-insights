@@ -433,7 +433,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 720px) { .oall .c-bar, .oall .c-d, .oall .c-last, .oall .c-acc { display: none; } .oall td.c-name { min-width: 120px; } }
 
 /* ---- Superbrilliant ---- */
-:root { --q-superbrilliant: #c026d3; }
+:root { --q-superbrilliant: #c026d3; --q-tricky: #9370cf; }
 .badge.sb { background: conic-gradient(from 0deg, #f7c631, #ff5fa2, #8b5cf6, #1baca6, #f7c631) !important; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .55); box-shadow: 0 0 0 1.5px #fff8, 0 0 10px 2px #f7c63188; position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   .badge.sb { animation: sbspin 3.5s linear infinite, sbglow 1.8s ease-in-out infinite; }
@@ -719,15 +719,15 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <span id="chips"></span>
     </div>
     <div id="page"><div class="skel" aria-busy="true" aria-label="Loading your games"><div class="row"><i></i><i></i><i></i><i></i></div><div class="row"><i class="tall"></i><i class="tall"></i></div></div></div>
-    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 3 points of chess.com's number in a typical game). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow chess.com's documented system: expected points on a logistic curve (k = 0.0035), with Excellent / Good / Inaccuracy / Mistake / Blunder at 2 / 5 / 10 / 20 points of win chance lost against Stockfish's best move. A Blunder must also lose material or allow a forced mate (otherwise it's a Mistake); a Miss is letting your opponent's error go while you were winning; Book, forced moves, Great and Brilliant follow WintrChess's replica of chess.com's rules. Lichess opponents' countries come from their optional profile flag.</p>
+    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 3 points of chess.com's number in a typical game). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow chess.com's documented system: expected points on a logistic curve (k = 0.0035), with Excellent / Good / Inaccuracy / Mistake / Blunder at 2 / 5 / 10 / 20 points of win chance lost against Stockfish's best move. A Blunder must also lose material or allow a forced mate (otherwise it's a Mistake); a Miss is letting your opponent's error go while you were winning; Book, forced moves, Great and Brilliant follow WintrChess's replica of chess.com's rules. Tricky (chess.com's practical-trap class) is a Good move or Inaccuracy that sacrifices material or makes a threat (not a retreat or a recapture) where Maia-2, a model of human moves trained by rating, predicts that under half of players at the replier's rating would find a reply that holds (one losing under 10 points of win chance against Stockfish's best reply). Lichess opponents' countries come from their optional profile flag.</p>
   </main>
 </div>
 
 <script>
 (() => {
-const QUAL = ['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder','Superbrilliant']; // data order (Superbrilliant added last)
-const QORDER = ['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder']; // display order
-const QSYM = { Superbrilliant:'!!!', Brilliant:'!!', Great:'!', Best:'★', Excellent:'✓', Good:'✓', Book:'≡', Inaccuracy:'?!', Mistake:'?', Miss:'✕', Blunder:'??' };
+const QUAL = ['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder','Superbrilliant','Tricky']; // data order (Superbrilliant and Tricky added last)
+const QORDER = ['Brilliant','Great','Best','Excellent','Good','Book','Tricky','Inaccuracy','Mistake','Miss','Blunder']; // display order
+const QSYM = { Superbrilliant:'!!!', Brilliant:'!!', Great:'!', Best:'★', Excellent:'✓', Good:'✓', Book:'≡', Tricky:'!?', Inaccuracy:'?!', Mistake:'?', Miss:'✕', Blunder:'??' };
 const QDEF = {
   Superbrilliant: 'A brilliant sacrifice that is also Stockfish\'s top move and clearly the only good one: the second-best move in that position was at least 8 points of win chance worse.',
   Brilliant: 'A good piece sacrifice that is the best or nearly best move. You aren\'t worse afterwards and weren\'t already completely winning.',
@@ -736,12 +736,13 @@ const QDEF = {
   Excellent: 'Almost as good as the best move: under 2 points of win chance lost.',
   Good: 'Reasonable, but a better move existed: 2–5 points of win chance lost.',
   Book: 'Inside the named opening line for that game.',
+  Tricky: 'Not the best move (a Good move or an Inaccuracy), but a sacrifice or threat that sets a hard problem: Maia-2, a model of how people play at each rating, predicts that most players at your opponent\'s rating would answer it wrongly.',
   Inaccuracy: 'A small error: 5–10 points of win chance lost.',
   Mistake: 'A substantial error: 10–20 points of win chance lost, or a bigger drop that doesn\'t lose material or allow mate.',
   Miss: 'Your opponent just erred and you were winning, but you let the chance go (without ending up worse than before their error).',
   Blunder: 'A serious error: 20+ points of win chance lost, and it loses material or allows a forced mate.'
 };
-const CATQ = ['Brilliant','Great','Miss','Blunder','Mistake'];
+const CATQ = ['Brilliant','Great','Tricky','Miss','Blunder','Mistake'];
 const SHAPES = ['Smooth','Balanced','Sudden','Sharp','Intense','Wild','Giveaway'];
 const SHAPE_DEF = { Smooth:'One side took the lead and converted without letting it slip.', Balanced:'Evaluation stayed near equal almost all game, no big errors.', Sudden:'An even game decided by one or two big blunders.', Sharp:'The advantage changed hands once between clearly winning positions.', Intense:'Tense and competitive; inaccuracies but no clean swing.', Wild:'The lead changed hands repeatedly, or many big swings.', Giveaway:'Someone had a completely winning position (95%+) and didn\'t win.' };
 const PHASES = ['Opening','Middlegame','Endgame'];
@@ -1272,6 +1273,13 @@ function moveInfo([gid, j]) {
   return { g: gid, ply: j + 1, q: CODEQ[d.cls[j]], fen: toFen(pos[j]), fenAfter: toFen(pos[j + 1]), turn: j % 2 ? 'b' : 'w', uci: uci[j], san: d.san.split(' ')[j], best: best && best !== '-' && best !== uci[j] ? best : null,
     eb: d.ev[j], ea: d.ev[j + 1], wb: g.color === 'White' ? wpj(d.ev[j]) : 100 - wpj(d.ev[j]), wa: g.color === 'White' ? wpj(d.ev[j + 1]) : 100 - wpj(d.ev[j + 1]), mn: Math.floor(j / 2) + 1 };
 }
+// What Maia-2 expected from the reply to a Tricky move (detail.tk, saved by the updater)
+function trickyNote(c, g) {
+  const t = c.q === 'Tricky' && (DETAIL[c.g].tk || {})[String(c.ply - 1)]; if (!t) return [];
+  const [pg, rep, pr, ok] = t, after = POSCACHE.get(c.g)?.[c.ply];
+  const san = after ? sanFromBoard(after, rep) : rep;
+  return [h('p', { class: 'note', style: 'margin:0', text: `Maia-2 expects only ${Math.round(pg * 100)}% of players rated about ${g.opp_rating} to answer this well. Their most likely reply, ${san} (${Math.round(pr * 100)}%), ${ok ? 'holds' : 'goes wrong'}.` })];
+}
 function viewer(list, i) {
   const c = moveInfo(list[i]), g = BYID.get(c.g); const flip = g.color === 'Black';
   const arrows = []; if (c.best) arrows.push([c.best, BEST_ARROW]);
@@ -1280,6 +1288,7 @@ function viewer(list, i) {
   const info = h('div', { class: 'vinfo' },
     h('div', { class: 'mvbig' }, badge(c.q), document.createTextNode(`${c.mn}${c.turn === 'w' ? '.' : '…'} ${c.san}`)),
     h('p', { class: 'note', style: 'margin:0', text: QDEF[c.q] }),
+    ...trickyNote(c, g),
     h('div', { class: 'evalbar' }, h('span', { text: 'Before' }), bar(c.wb), h('span', { text: `${f1(c.wb)}%` })),
     h('div', { class: 'evalbar' }, h('span', { text: 'After' }), bar(c.wa), h('span', { text: `${f1(c.wa)}%` })),
     h('dl', { class: 'kv' },
@@ -1449,11 +1458,11 @@ PAGES.moves = (cur, prev, root) => {
   const g = h('div', { class: 'grid two' }); root.append(g);
   const c1 = card('Move quality', 'Every move you played, classified. Tap any class to browse those moves.'); const ql = h('div', { class: 'qlist' });
   const maxShare = d3.max(q) / (tot || 1);
-  QORDER.forEach((k) => { const i = QUAL.indexOf(k); if (k === 'Miss' && !q[i]) return; const share = tot ? q[i] / tot : 0; const cmpv = S.cmp === 'opp' ? (totO ? qo[i] / totO : null) : S.cmp === 'past' && totP ? qp[i] / totP : null; const isCat = true;
+  QORDER.forEach((k) => { const i = QUAL.indexOf(k); if ((k === 'Miss' || k === 'Tricky') && !q[i]) return; const share = tot ? q[i] / tot : 0; const cmpv = S.cmp === 'opp' ? (totO ? qo[i] / totO : null) : S.cmp === 'past' && totP ? qp[i] / totP : null; const isCat = true;
     ql.append(h(isCat ? 'button' : 'div', { class: 'qrow', title: QDEF[k], onclick: isCat ? () => openCatalog(k) : null }, badge(k), h('span', {}, document.createTextNode(k + ' '), isCat ? h('span', { class: 'go', text: 'Browse →' }) : null), h('span', { class: 'bar' }, h('i', { style: `width:${(100 * share) / (maxShare || 1)}%;background:${qcol(k)}` })), h('b', { text: fmt(q[i]) }), h('em', { text: pct1(share) + (cmpv != null ? '' : '') })));
     if (cmpv != null) ql.lastChild.title = `${QDEF[k]} ${cmpName()}: ${pct1(cmpv)}`; });
   c1.append(ql); if (S.cmp !== 'none') { const cl = h('p', { class: 'note', style: 'margin:0' }); cl.textContent = `${cmpName()}: ` + QUAL.map((k, i) => `${k} ${S.cmp === 'opp' ? (totO ? pct1(qo[i] / totO) : '—') : totP ? pct1(qp[i] / totP) : '—'}`).join(' · '); c1.append(cl); } g.append(c1);
-  const grpQ = [['Top moves', [0, 1, 2, 3], css('--q-best')], ['Good', [4], css('--q-good')], ['Book', [5], css('--q-book')], ['Inaccuracy', [6], css('--q-inaccuracy')], ['Mistake / Miss', [7, 8], css('--q-mistake')], ['Blunder', [9], css('--q-blunder')]];
+  const grpQ = [['Top moves', [0, 1, 2, 3], css('--q-best')], ['Good', [4, 11], css('--q-good')], ['Book', [5], css('--q-book')], ['Inaccuracy', [6], css('--q-inaccuracy')], ['Mistake / Miss', [7, 8], css('--q-mistake')], ['Blunder', [9], css('--q-blunder')]];
   const c2 = card('Move quality over time', 'Share of your moves per month. Top moves = Brilliant, Great, Best and Excellent.'); const b2 = chartBox(240); c2.append(legend(grpQ.map(([n, , c]) => [n, c])), b2); g.append(c2);
   const cR = card('Results when a move like this happened', 'Games with at least one of these moves. Click a row to see the games.'); const bR = chartBox(260); cR.append(legend(WDLC()), bR); root.append(cR);
   requestAnimationFrame(() => {
@@ -1927,7 +1936,7 @@ function trainerCard(pz, i) {
 // ---- games list + full-game viewer ----
 let DETAIL = null, DETAIL_P = null;
 function loadDetail() { if (!DETAIL_P) DETAIL_P = fetch('detail.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => { DETAIL = d; return d; }); return DETAIL_P; }
-const CODEQ = { '$': 'Superbrilliant', '!': 'Brilliant', G: 'Great', S: 'Best', E: 'Excellent', D: 'Good', K: 'Book', I: 'Inaccuracy', M: 'Mistake', X: 'Miss', U: 'Blunder' };
+const CODEQ = { '$': 'Superbrilliant', '!': 'Brilliant', G: 'Great', S: 'Best', E: 'Excellent', D: 'Good', K: 'Book', T: 'Tricky', I: 'Inaccuracy', M: 'Mistake', X: 'Miss', U: 'Blunder' };
 function openGame(id, ply) { { const T = GV_TREES.get(id); if (T) { T.mode = null; T.cur = null; } } S.view = id; S.vply = ply || 0; S.vflip = false; go('games'); requestAnimationFrame(() => document.getElementById('viewer')?.scrollIntoView({ block: 'start' })); }
 function positions(uci) {
   const sq = (t) => 'abcdefgh'.indexOf(t[0]) + 8 * (+t[1] - 1);
@@ -1980,7 +1989,7 @@ function clockTxt(t) {
   const m = Math.floor(t / 60), sec = Math.floor(t % 60); return `${m}:${String(sec).padStart(2, '0')}`;
 }
 const spentTxt = (t) => (t == null ? '' : t >= 60 ? clockTxt(t) : t >= 10 ? Math.round(t) + 's' : t.toFixed(1) + 's');
-const QVERB = { Superbrilliant: 'is SUPER BRILLIANT', Brilliant: 'is brilliant', Great: 'is a great move', Best: 'is best', Excellent: 'is excellent', Good: 'is good', Book: 'is a book move', Inaccuracy: 'is an inaccuracy', Mistake: 'is a mistake', Miss: 'is a miss', Blunder: 'is a blunder' };
+const QVERB = { Superbrilliant: 'is SUPER BRILLIANT', Brilliant: 'is brilliant', Great: 'is a great move', Best: 'is best', Excellent: 'is excellent', Good: 'is good', Book: 'is a book move', Tricky: 'is tricky', Inaccuracy: 'is an inaccuracy', Mistake: 'is a mistake', Miss: 'is a miss', Blunder: 'is a blunder' };
 
 // ---------- game rating: how well each player played this game, on the rating scale ----------
 // Each player's own rating, moved by how much more accurately they played than the other player, compared with the lead
@@ -2384,7 +2393,7 @@ function viewerCard(g) {
     const cnt = (who) => { const o = {}; for (let j = who; j < n; j += 2) { const qq = CODEQ[cls[j]]; o[qq] = (o[qq] || 0) + 1; } return o; };
     const meSide = meW ? 0 : 1, cm = cnt(meSide), co = cnt(1 - meSide);
     const sum = h('div', { class: 'rv-sum' }, h('span', { class: 'hd', text: 'You' }), h('span', {}), h('span', { class: 'hd', text: oppName }));
-    for (const qq of QORDER) { const a = cm[qq] || 0, b = co[qq] || 0; if (qq === 'Miss' && !a && !b) continue; sum.append(h('span', { class: 'n', style: a ? `color:${qcol(qq)}` : '', text: a }), h('span', { class: 'lab' }, badge(qq), document.createTextNode(qq)), h('span', { class: 'n', style: b ? `color:${qcol(qq)}` : '', text: b })); }
+    for (const qq of QORDER) { const a = cm[qq] || 0, b = co[qq] || 0; if ((qq === 'Miss' || qq === 'Tricky') && !a && !b) continue; sum.append(h('span', { class: 'n', style: a ? `color:${qcol(qq)}` : '', text: a }), h('span', { class: 'lab' }, badge(qq), document.createTextNode(qq)), h('span', { class: 'n', style: b ? `color:${qcol(qq)}` : '', text: b })); }
     panel.append(h('details', { class: 'rv-sumwrap' }, h('summary', { text: 'Move counts' }), sum));
   }
   const learnList = []; for (let k = meW ? 0 : 1; k < n; k += 2) if (['Inaccuracy', 'Mistake', 'Miss', 'Blunder'].includes(CODEQ[cls[k]]) && best[k] && best[k].length >= 4 && best[k] !== uci[k]) learnList.push(k);
@@ -2547,7 +2556,7 @@ function viewerCard(g) {
     svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#1e1d1a').attr('rx', 6);
     svg.append('path').attr('d', d3.area().x((p) => x(p[0])).y0(H).y1((p) => y(p[1]))(ev.map((v, i) => [i, wpj(v)]))).attr('fill', '#f4f4f0');
     svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(50)).attr('y2', y(50)).attr('stroke', '#888').attr('stroke-dasharray', '3 3');
-    for (let j = 0; j < n; j++) { const qq = CODEQ[cls[j]]; if (['Blunder', 'Mistake', 'Miss', 'Brilliant', 'Superbrilliant', 'Great'].includes(qq)) svg.append('circle').attr('cx', x(j + 1)).attr('cy', y(wpj(ev[j + 1]))).attr('r', 3.6).attr('fill', qcol(qq)).attr('stroke', '#fff').attr('stroke-width', 1); }
+    for (let j = 0; j < n; j++) { const qq = CODEQ[cls[j]]; if (['Blunder', 'Mistake', 'Miss', 'Brilliant', 'Superbrilliant', 'Great', 'Tricky'].includes(qq)) svg.append('circle').attr('cx', x(j + 1)).attr('cy', y(wpj(ev[j + 1]))).attr('r', 3.6).attr('fill', qcol(qq)).attr('stroke', '#fff').attr('stroke-width', 1); }
     gCur = svg.append('line').attr('y1', 0).attr('y2', H).attr('stroke', css('--accent')).attr('stroke-width', 2);
     svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent').style('cursor', 'pointer').on('click', (e) => { const [px] = d3.pointer(e); go(T.main[Math.max(0, Math.min(n, Math.round(x.invert(px))))]); });
     drawCursor();
