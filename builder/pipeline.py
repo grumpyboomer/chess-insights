@@ -30,8 +30,6 @@ CC_MISS_GIFT, CC_MISS_WIN = 0.10, 0.70   # Miss: opponent's error gave you >= 0.
 TRICKY_P = 0.5
 TRICKY_V = 1             # bump to recompute every saved Tricky check
 TRICKY_CAND = []         # filled by run(): (cache key, ply index, replying player's rating, mover's rating, time class)
-if CLASSIFIER != 'chesscom':   # the Oct 2026 Brilliant tweaks belong to the old calibrated rule
-    wintr.SAFETY, wintr.RETREAT_RULE = 'see', True
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
 
 
@@ -659,11 +657,16 @@ def run(analysis_path, meta_path, outdir, only=None):
                     100.0 if mp and mp[1] is not None and sign * mp[1] <= -(MATE - 50) else None)
                 if q == 'Best' and is_best and not (cc_mode and mate_before and sign * E[k] > 0) and wintr.is_critical(board.b, (f, t, pr, cap_type), colS, candidate, after_cp >= MATE - 50, second_loss, CC_GREAT_GAP if CLASSIFIER == 'chesscom' else wintr.GREAT_GAP):
                     q = 'Great'
-                # Brilliant: a sound piece sacrifice that is the best or nearly best move (WintrChess rule with
-                # exchange-based safety). Superbrilliant: on top of that it is Stockfish's top move AND clearly the
-                # best one: the second-best move in the position before it loses at least GREAT_GAP points of win chance.
-                if wintr.is_brilliant(board.b, nb.b, (f, t, pr, cap_type), colS, candidate):
-                    q = 'Brilliant' if cc_mode else ('Superbrilliant' if (is_best and second_loss is not None and second_loss >= wintr.GREAT_GAP) else 'Brilliant')
+            # Brilliant: WintrChess's rule as it is (classify.ts + classification/brilliant.ts, ported in wintr.py). Only a
+            # move WintrChess rates Best (the engine's top move, or under 1 point of expected score lost) can be one;
+            # book moves, forced moves and checkmates never are. Superbrilliant (CLASSIFIER=wintr only): also the top
+            # move, and the second-best move in that position loses at least GREAT_GAP points of win chance.
+            if (k >= bp and not forced and not (in_check(nb, opp_col) and not wintr.legal_moves(nb.b, opp_col))
+                    and (is_best or wintr.point_loss_best(E[k], E[k + 1], colS))
+                    and wintr.is_brilliant(board.b, nb.b, (f, t, pr, cap_type), colS, candidate)):
+                sl2 = (wp(sign * mp[0]) - wp(sign * mp[1])) if mp and mp[0] is not None and mp[1] is not None and abs(mp[1]) < MATE - 50 else (
+                    100.0 if mp and mp[1] is not None and sign * mp[1] <= -(MATE - 50) else None)
+                q = 'Brilliant' if CLASSIFIER == 'chesscom' else ('Superbrilliant' if (is_best and sl2 is not None and sl2 >= wintr.GREAT_GAP) else 'Brilliant')
             # Tricky: a Good move or Inaccuracy that sets a problem, judged by the human-move model's replies
             tr = None
             if cc_mode and q in ('Good', 'Inaccuracy') and k >= bp and not forced and k + 1 < n + 1:

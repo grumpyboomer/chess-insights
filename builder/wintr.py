@@ -1,10 +1,10 @@
-"""Brilliant / Great (critical) / Forced detection, ported to plain Python from WintrChess
-(github.com/WintrCat/wintrchess, shared/src/lib/reporter, GPL-3.0). Board = list of 64
-FEN chars (None for empty), square 0 = a1. Castling and en passant are ignored: they never
-change whether a piece is safe."""
+"""Brilliant / Great (critical) / Forced detection, ported line for line to plain Python from WintrChess
+(github.com/WintrCat/wintrchess, shared/src/lib/reporter, GPL-3.0): classification/brilliant.ts,
+utils/pieceSafety.ts, attackers.ts, defenders.ts, dangerLevels.ts, pieceTrapped.ts, criticalMove.ts.
+Board = list of 64 FEN chars (None for empty), square 0 = a1. Castling and en passant are ignored: they
+never change whether a piece is safe. Checked move by move against WintrChess's own TypeScript (with
+chess.js 1.4.0) on the saved games: see the Dec 2026 note in the classification calibration doc."""
 
-SAFETY = 'wintr'   # 'wintr': the report's rule 5 (cheaper attacker, or more attackers than defenders and no pawn defender); 'see': Oct 2026 exchange check
-RETREAT_RULE = False   # Oct 2026 'fork retreat' exception, not in the report
 GREAT_GAP = 8  # points of win chance the second-best move must lose (WintrChess uses 10; 8 matched chess.com better on 30 reviewed games)
 VAL = {'p': 1, 'n': 3, 'b': 3, 'r': 5, 'q': 9, 'k': float('inf')}
 KN = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)]
@@ -118,22 +118,29 @@ def gives_mate(b, c):
 
 
 # ---------------------------------------------------------------- attackers / defenders
+# An attacking move is (from, to, piece, promotion, legal). WintrChess lists the legal captures of the piece by the
+# other side (chess.js generates one per promotion piece, so a promoting pawn capture counts four times), in chess.js's
+# square order (a8 .. h1), and adds the enemy king's attack as an illegal entry when the king can't legally take.
+ORDER = [r * 8 + f for r in range(7, -1, -1) for f in range(8)]
+
+
 def direct_attacking_moves(b, sq):
-    """Moves by the other side that capture the piece on sq (legal), plus the king's attack."""
     piece = b[sq]; a = opp(col(piece))
     moves = []
-    for q in range(64):
+    king_from = None
+    for q in ORDER:
         p = b[q]
         if p is None or col(p) != a or sq not in targets(b, q):
             continue
-        if p.lower() == 'k':
-            continue
-        if not in_check(make(b, (q, sq, '')), a):
-            moves.append((q, sq, p.lower()))
-    for q in range(64):
-        p = b[q]
-        if p is not None and col(p) == a and p.lower() == 'k' and sq in targets(b, q):
-            moves.append((q, sq, 'k'))
+        lo = p.lower()
+        if lo == 'k':
+            king_from = q
+        promos = ('q', 'r', 'b', 'n') if lo == 'p' and sq // 8 in (0, 7) else ('',)
+        for pr in promos:
+            if not in_check(make(b, (q, sq, pr)), a):
+                moves.append((q, sq, lo, pr, True))
+    if king_from is not None and not any(m[2] == 'k' for m in moves):
+        moves.append((king_from, sq, 'k', '', False))
     return moves
 
 
@@ -144,7 +151,7 @@ def attacking_moves(b, sq, transitive=True):
     frontier = [(b, m[0], m[2]) for m in moves]
     while frontier:
         tb, fsq, ftype = frontier.pop()
-        if ftype == 'k':
+        if ftype == 'k':   # a king cannot be at the front of a battery
             continue
         old = [m for m in direct_attacking_moves(tb, sq) if m[0] != fsq]
         nb = tb[:]; nb[fsq] = None
@@ -156,46 +163,20 @@ def attacking_moves(b, sq, transitive=True):
 
 
 def defending_moves(b, sq, transitive=True):
+    """Smallest set of recaptures over every legal capture of the piece; with no attackers, the attackers
+    of the same piece with its colour flipped."""
     piece = b[sq]
-    sets = []
-    for (fq, tq, ptype) in attacking_moves(b, sq, False):
-        nb = make(b, (fq, tq, ''))
-        if in_check(nb, opp(col(piece))) and ptype != 'k':
+    best = None
+    for (fq, tq, _pt, pr, legal) in attacking_moves(b, sq, False):
+        if not legal:   # chess.js refuses the king's illegal capture
             continue
-        sets.append(attacking_moves(nb, tq, transitive))
-    if sets:
-        return min(sets, key=len)
+        rec = attacking_moves(make(b, (fq, tq, pr)), tq, transitive)
+        if best is None or len(rec) < len(best):
+            best = rec
+    if best is not None:
+        return best
     nb = b[:]; nb[sq] = piece.swapcase()
     return attacking_moves(nb, sq, transitive)
-
-
-def see(b, sq):
-    """Static exchange on sq: material the attacking side wins by capturing there with its cheapest
-    legal attacker each time (either side may stop). Pins count: a pinned piece can't recapture."""
-    piece = b[sq]
-    if piece is None:
-        return 0
-    a = opp(col(piece)); best = None
-    for (q, s2, pt) in direct_attacking_moves(b, sq):
-        if pt == 'k' and in_check(make(b, (q, sq, '')), a):
-            continue
-        if best is None or VAL[pt] < VAL[best[2]]:
-            best = (q, s2, pt)
-    if best is None:
-        return 0
-    return max(0, VAL[piece.lower()] - see(make(b, (best[0], sq, '')), sq))
-
-
-def piece_safe_see(b, sq, played=None):
-    """Brilliant checks only. played = (from, to, captured_type or None). Unsafe = the opponent wins material by capturing it
-    (static exchange), which also covers pieces only 'outnumbered' on paper but defended in practice."""
-    piece = b[sq]; pt = piece.lower()
-    if played and played[2] and pt == 'r' and VAL[played[2]] == VAL['n']:
-        attackers = [m[2] for m in attacking_moves(b, sq)]
-        defenders = [m[2] for m in defending_moves(b, sq)]
-        if len(attackers) == 1 and defenders and VAL[attackers[0]] == VAL['n']:
-            return True
-    return see(b, sq) < 2   # losing a pawn's worth in the exchange isn't a sacrifice
 
 
 def is_piece_safe(b, sq, played=None):
@@ -204,6 +185,7 @@ def is_piece_safe(b, sq, played=None):
     direct = [m[2] for m in attacking_moves(b, sq, False)]
     attackers = [m[2] for m in attacking_moves(b, sq)]
     defenders = [m[2] for m in defending_moves(b, sq)]
+    # favourable, decimal sacrifices (rook for two pieces etc.) are safe
     if (played and played[2] and pt == 'r' and VAL[played[2]] == VAL['n'] and len(attackers) == 1
             and defenders and VAL[attackers[0]] == VAL['n']):
         return True
@@ -223,8 +205,9 @@ def is_piece_safe(b, sq, played=None):
 
 def unsafe_pieces(b, c, played=None):
     capv = VAL[played[2]] if played and played[2] else 0
+    # attacked() is only a shortcut: a piece nothing attacks is always safe
     return [q for q in range(64) if b[q] is not None and col(b[q]) == c and b[q].lower() not in 'pk'
-            and VAL[b[q].lower()] > capv and attacked(b, q, opp(c)) and not (piece_safe_see if SAFETY == 'see' else is_piece_safe)(b, q, played)]
+            and VAL[b[q].lower()] > capv and attacked(b, q, opp(c)) and not is_piece_safe(b, q, played)]
 
 
 # ---------------------------------------------------------------- danger levels / trapped
@@ -236,27 +219,32 @@ def _relative_unsafe_attacks(b, threatened_sq, threatened_type, c, played=None):
     return out
 
 
+def _play(b, move, mover):
+    """The acting move as chess.js plays it, or None when it is illegal (WintrChess's try/catch)."""
+    f, t, pr = move[0], move[1], (move[3] if len(move) > 3 else move[2] if len(move) == 3 else '')
+    if b[f] is None or col(b[f]) != mover:
+        return None
+    nb = make(b, (f, t, pr))
+    if in_check(nb, mover):
+        return None
+    return nb
+
+
 def move_creates_greater_threat(b, threatened_sq, threatened_type, move, mover):
     prev = _relative_unsafe_attacks(b, threatened_sq, threatened_type, mover)
-    f, t = move[0], move[1]
-    if b[f] is None:
+    nb = _play(b, move, mover)
+    if nb is None:
         return False
-    cap = b[t].lower() if b[t] else None
-    nb = make(b, (f, t, ''))
-    if in_check(nb, mover):
-        return False
-    rel = _relative_unsafe_attacks(nb, threatened_sq, threatened_type, mover, (f, t, cap))
+    cap = b[move[1]].lower() if b[move[1]] else None
+    rel = _relative_unsafe_attacks(nb, threatened_sq, threatened_type, mover, (move[0], move[1], cap))
     if [m for m in rel if m not in prev]:
         return True
     return VAL[threatened_type] < VAL['q'] and gives_mate(nb, opp(mover))
 
 
 def move_leaves_greater_threat(b, threatened_sq, threatened_type, move, mover):
-    f, t = move[0], move[1]
-    if b[f] is None:
-        return False
-    nb = make(b, (f, t, ''))
-    if in_check(nb, mover):
+    nb = _play(b, move, mover)
+    if nb is None:
         return False
     if _relative_unsafe_attacks(nb, threatened_sq, threatened_type, mover):
         return True
@@ -266,21 +254,27 @@ def move_leaves_greater_threat(b, threatened_sq, threatened_type, move, mover):
 def has_danger_levels(b, sq, acting_moves, mode='leaves'):
     t = b[sq].lower()
     fn = move_creates_greater_threat if mode == 'creates' else move_leaves_greater_threat
-    return all(fn(b, sq, t, m, col(b[m[0]])) for m in acting_moves)
+    return all(fn(b, sq, t, m, opp(col(b[sq]))) for m in acting_moves)
+
+
+def piece_moves(b, sq):
+    """chess.js moves({square}) with the piece's side to move: legal moves, captures of the king included."""
+    c = col(b[sq])
+    return [m for m in pseudo_moves(b, c, sq) if not in_check(make(b, m), c)]
 
 
 def is_piece_trapped(b, sq, danger=True):
+    """Unsafe where it stands and on every square it can move to (or moving it allows a bigger counter-threat)."""
     piece = b[sq]; c = col(piece)
-    if piece_safe_see(b, sq):
+    if is_piece_safe(b, sq):
         return False
-    for m in legal_moves(b, c, sq):
+    for m in piece_moves(b, sq):
         if b[m[1]] is not None and b[m[1]].lower() == 'k':
             return False
         if danger and move_creates_greater_threat(b, sq, piece.lower(), m, c):
             continue
-        nb = make(b, m)
         cap = b[m[1]].lower() if b[m[1]] else None
-        if piece_safe_see(nb, m[1], (m[0], m[1], cap)):
+        if is_piece_safe(make(b, m), m[1], (m[0], m[1], cap)):
             return False
     return True
 
@@ -293,7 +287,7 @@ def is_forced(b, c):
 def critical_candidate(prev_b, c, second_cp, after_cp, promo, after_is_cp=True):
     """WintrChess isMoveCriticalCandidate. second_cp / after_cp from the mover's view."""
     if second_cp is not None:
-        if abs(second_cp) < 9000 and second_cp >= 700:
+        if abs(second_cp) < MATE - 50 and second_cp >= 700:   # a mate score is not a centipawn one
             return False
     elif after_is_cp and after_cp >= 700:
         return False
@@ -306,8 +300,38 @@ def critical_candidate(prev_b, c, second_cp, after_cp, promo, after_is_cp=True):
     return True
 
 
+MATE = 10000
+
+
+def _wev(v):
+    """Saved score (white's view, mate in n = +-(10000 - n)) -> WintrChess Evaluation (type, value)."""
+    if abs(v) >= MATE - 50:
+        return ('mate', (1 if v > 0 else -1) * (MATE - abs(v)))
+    return ('cp', v)
+
+
+def point_loss_best(before, after, c):
+    """WintrChess pointLossClassify(...) == BEST, for a move that isn't the engine's top move.
+    before / after: saved scores (white's view) of the positions before and after the move."""
+    sg = 1 if c == 'w' else -1
+    (pt, pv), (ct, cv) = _wev(before), _wev(after)
+    prev_subj, subj = pv * sg, cv * sg
+    if pt == 'mate' and ct == 'mate':
+        if prev_subj > 0 and subj < 0:
+            return False
+        mate_loss = (cv - pv) * sg
+        return mate_loss < 0 or (mate_loss == 0 and subj < 0)
+    if pt == 'mate':
+        return False
+    if ct == 'mate':
+        return subj > 0
+    ep = lambda v: 1 / (1 + __import__('math').exp(-0.0035 * v))
+    loss = max(0.0, (ep(pv) - ep(cv)) * sg)
+    return loss < 0.01
+
+
 def is_brilliant(prev_b, cur_b, move, c, candidate):
-    """move = (from, to, promo, captured_type)."""
+    """WintrChess considerBrilliantClassification. move = (from, to, promo, captured_type)."""
     if not candidate or move[2]:
         return False
     played = (move[0], move[1], move[3])
@@ -315,12 +339,10 @@ def is_brilliant(prev_b, cur_b, move, c, candidate):
     if not unsafe:
         return False
     prev_unsafe = unsafe_pieces(prev_b, c)
+    # moving a piece to safety (fewer unsafe pieces than before) is not a sacrifice
     if not in_check(cur_b, opp(c)) and len(unsafe) < len(prev_unsafe):
         return False
-    # a retreat from an attack that leaves behind a piece that was already attacked (e.g. one side of a
-    # fork) is damage control, not a sacrifice
-    if RETREAT_RULE and move[0] in prev_unsafe and move[1] not in unsafe and all(attacked(prev_b, q, opp(c)) for q in unsafe):
-        return False
+    # every unsafe piece can be taken only by allowing an equal or bigger counter-threat
     if all(has_danger_levels(cur_b, q, attacking_moves(cur_b, q, False)) for q in unsafe):
         return False
     prev_trapped = [q for q in prev_unsafe if is_piece_trapped(prev_b, q)]
