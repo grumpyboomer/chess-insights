@@ -42,6 +42,7 @@ def site():
     shutil.copy(os.path.join(REP, 'app_data.json'), os.path.join(SITE, 'app_data.json'))
     ib.pipeline.write_detail_months(json.load(open(os.path.join(REP, 'app_data.json'))), json.load(open(os.path.join(REP, 'detail.json'))), SITE)
     shutil.copytree(os.path.join(B, 'sf'), os.path.join(SITE, 'sf'))  # analysis board: chess.js + Stockfish 19 for the browser
+    shutil.copytree(os.path.join(B, 'lib'), os.path.join(SITE, 'lib'))  # d3 and topojson
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
     for root, _, files in os.walk(SITE):
         for f in sorted(files): print('site:', os.path.relpath(os.path.join(root, f), SITE), os.path.getsize(os.path.join(root, f)))
