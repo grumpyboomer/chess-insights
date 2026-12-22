@@ -2,15 +2,17 @@
 
 Analyses every chess.com (abdh2005) and Lichess (abdulrahmanhendawy20) game with Stockfish and publishes the Insights site on GitHub Pages.
 
-- **Runs by itself every 30 minutes.** Only new games are fetched and analysed.
+- **Runs by itself.** The schedule asks GitHub for a run every 10 minutes, but GitHub starts scheduled runs late or skips them when it's busy, so in practice the site updates every few hours. Only new games are fetched and analysed. When games are waiting, the ↻ Update button says how many.
+- **Updates on time:** let an outside timer (such as cron-job.org) start the workflow: `POST https://api.github.com/repos/<username>/chess-insights/actions/workflows/update.yml/dispatches` with the body `{"ref":"main"}` and a fine-grained token that has only *Actions: read and write* on this repository.
 - **Update now:** Actions → *Update Chess Insights* → **Run workflow** (or the ↻ Update button on the site).
-- **Site:** `https://<username>.github.io/chess-insights/` (UX version at `ux.html`).
+- **Site:** `https://<username>.github.io/chess-insights/` `#games/<id>/<half-move>` opens one game at one move. `ux.html`, the old second version, sends its links here.
+- **Files:** `app_data.json` has every game's stats; each game's moves, evaluations and clocks are in `detail/<month>.json`, loaded only when a page needs them.
 - Saved engine analysis lives on the `data` branch (one commit, overwritten each run). `seed/` is the starting copy used only if that branch is missing.
 - `builder/` is the same builder that runs on the laptop (`python insights_builder.py`).
 
 ## The game board
 
-One board for review and analysis, built like the analysis boards on Lichess and chess.com (`ChessBoard` and `viewerCard` in the two templates).
+One board for review and analysis, built like the analysis boards on Lichess and chess.com (`ChessBoard` and `viewerCard` in `app_template.html`).
 
 - **Review**: step through the game with the keys, the move list or the evaluation graph. Each move has its class, the better move as a green arrow, clocks and a coach line.
 - **Your own moves**: drag any piece (or tap it, then a square). The move starts a side line that is listed under the game move it replaces; lines can branch and be deleted. Right-drag draws arrows.
@@ -24,5 +26,12 @@ One board for review and analysis, built like the analysis boards on Lichess and
 On phones and narrow windows the section list is a sliding menu on the left (the ☰ button).
 
 **Tricky moves** (chess.com's class for practical traps): a Good move or Inaccuracy that sacrifices or threatens something, where [Maia-2](https://github.com/CSSLab/maia2), a model of how people play at each rating, predicts most players at the replier's rating would answer wrongly. Stockfish judges each likely reply. Runs once per game (pass 3 in `insights_builder.tricky_pass`, rules in `pipeline.py` under `TRICKY_P`); the online updater installs Maia-2 and CPU-only PyTorch when it needs them. Without Maia-2 the builder skips the class.
+
+## How some numbers are worked out
+
+- **Ratings before the game**: chess.com only publishes ratings after the game, so the builder works them back with the Elo formula (`pre_game_ratings`). Rating gaps and rating changes use them.
+- **Positions still in the balance**: accuracy by phase and move number, and mistakes by clock, count only positions with a 15–85% win chance (`CONTEST`). In a decided game almost any move scores well.
+- **Pins**: a quiet move that newly pins a piece (not a pawn) to something more valuable.
+- **Trainer**: moves less than 2 points of win chance worse than Stockfish's first choice are accepted too. They are worked out once per position (`insights_builder.alt_pass`).
 
 Elsewhere: the Trainer uses the same board; Highlights has a checkmate gallery and a longest-think record.

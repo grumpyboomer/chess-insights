@@ -29,7 +29,6 @@ a { color:var(--accent); font-weight:700; }
 .reports a { display:flex; justify-content:space-between; gap:10px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; text-decoration:none; color:var(--fg); }
 .reports a span { color:var(--muted); font-weight:500; }
 .rrow { display:grid; grid-template-columns:1fr auto; gap:8px; }
-.reports a.ux { justify-content:center; font-weight:700; white-space:nowrap; }
 .err { color:var(--bad); font-weight:700; }
 .note { color:var(--muted); font-size:13px; margin:0; }
 </style></head>
@@ -86,8 +85,7 @@ async function loadReports() {
   for (const x of r) {
     const row = document.createElement('div'); row.className = 'rrow';
     const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.append(document.createTextNode(x.key)); const s = document.createElement('span'); s.textContent = 'built ' + x.built; a.append(s);
-    const u = document.createElement('a'); u.href = x.url + 'ux.html'; u.target = '_blank'; u.className = 'ux'; u.textContent = 'UX version';
-    row.append(a, u); box.append(row);
+    row.append(a); box.append(row);
   }
 }
 let pollT = null, lastState = null;
@@ -98,7 +96,7 @@ async function poll() {
   $('stage').textContent = s.stage || ''; $('fill').style.width = Math.round((s.progress || 0) * 100) + '%';
   const log = $('log'); const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 10; log.textContent = (s.log || []).join('\n'); if (atEnd) log.scrollTop = log.scrollHeight;
   const res = $('result'); res.replaceChildren();
-  if (s.state === 'done' && s.report) { const a = document.createElement('a'); a.href = s.report; a.target = '_blank'; a.textContent = 'Open the report →'; const u = document.createElement('a'); u.href = s.report + 'ux.html'; u.target = '_blank'; u.textContent = 'UX version →'; u.style.marginLeft = '16px'; res.append(a, u); }
+  if (s.state === 'done' && s.report) { const a = document.createElement('a'); a.href = s.report; a.target = '_blank'; a.textContent = 'Open the report →'; res.append(a); }
   if (s.state === 'error') { const p = document.createElement('p'); p.className = 'err'; p.textContent = s.error; res.append(p); }
   $('go').disabled = s.state === 'running'; $('upd').disabled = s.state === 'running';
   if (s.state !== 'running' && lastState !== s.state) loadReports();

@@ -30,6 +30,12 @@ CC_MISS_GIFT, CC_MISS_WIN = 0.10, 0.70   # Miss: opponent's error gave you >= 0.
 TRICKY_P = 0.5
 TRICKY_V = 1             # bump to recompute every saved Tricky check
 TRICKY_CAND = []         # filled by run(): (cache key, ply index, replying player's rating, mover's rating, time class)
+ALT_CAND = []           # filled by run(): (cache key, ply index) of your mistakes and blunders, the Trainer's positions
+ALT_LOSS = 0.02          # another move is "just as good" in the Trainer when it loses under 2 points of win chance against the best one
+CONTEST = (15, 85)       # a position still in the balance: the mover's win chance (%). Mistakes barely register outside it
+LOST, WON = 10, 90       # win chance (%) at which a position counts as lost / won, for comebacks and painful losses
+ELO_K = 16               # chess.com's usual rating step (median over 4,600 of this player's rated games: 16.2)
+DATA_FMT = 2             # bump when app_data.json or the detail files change shape, so an update rebuilds them
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
 
 
@@ -192,6 +198,31 @@ class Board:
                 ff += df; rr += dr
         return False
 
+    def new_pins(self, s, before):
+        """Squares of enemy pieces (not pawns) that the slider on s pins now but weren't pinned by it before the move."""
+        return self.pinned_pieces(s) - before
+
+    def pinned_pieces(self, s):
+        p = self.b[s]; out = set()
+        if p is None or p.lower() not in 'brq':
+            return out
+        col = color_of(p); low = p.lower(); f, r = s % 8, s // 8
+        for df, dr in (DIAG if low == 'b' else ORTH if low == 'r' else DIAG + ORTH):
+            ff, rr = f + df, r + dr; first = None
+            while on(ff, rr):
+                q = rr * 8 + ff; x = self.b[q]
+                if x is not None:
+                    if color_of(x) == col: break
+                    if first is None:
+                        first = q
+                    else:
+                        a = self.b[first].lower()
+                        if a not in 'pk' and (x.lower() == 'k' or VAL[x.lower()] > VAL[a]):
+                            out.add(first)
+                        break
+                ff += df; rr += dr
+        return out
+
     def npm(self):
         return sum(VAL[p.lower()] for p in self.b if p and p.lower() in 'nbrq')
 
@@ -311,6 +342,78 @@ def phase_of(k, npm):
     return 'Opening' if k < 24 else 'Middlegame'
 
 
+def pack_acc(vals):
+    """Per-move accuracies (0-100, None = position already decided) as one character each, to keep the page's data small:
+    91 levels from '#' up, skipping the backslash; a space means "left out". The page undoes it in eachMn()."""
+    out = []
+    for v in vals:
+        if v is None:
+            out.append(' '); continue
+        c = 35 + round(max(0.0, min(100.0, v)) * 0.9)
+        out.append(chr(c + 1 if c >= 92 else c))
+    return ''.join(out).rstrip()
+
+
+def pre_game_ratings(games_raw, skip):
+    """chess.com reports both ratings after the game. Your rating before it is the one after your previous rated game at
+    that speed; the opponent's is worked back with the usual Elo step (it reproduces your own changes to within a point)."""
+    out, last = {}, {}
+    for g in sorted(games_raw, key=lambda g: g[9] or 0):
+        gid, tc, rules, res, my, opp = g[0], g[2], g[3], g[5], g[7], g[8]
+        if rules != 'chess' or gid in skip or not my:
+            continue
+        before, last[tc] = last.get(tc), my
+        S = {'W': 1.0, 'D': 0.5, 'L': 0.0}[res]
+        if before is None:
+            before = my
+        o = opp
+        for _ in range(3):
+            if not opp: break
+            o = opp + ELO_K * (S - 1 / (1 + 10 ** ((o - before) / 400)))
+        out[gid] = (before, round(o) if opp else None)
+    return out
+
+
+def draw_kind(mv):
+    """How a Lichess game with the bare status "draw" ended, from its moves: repetition, 50-move rule, insufficient
+    material, or else agreed."""
+    b = Board(); seen = Counter(); half = 0; rights = {'e1': 'KQ', 'h1': 'K', 'a1': 'Q', 'e8': 'kq', 'h8': 'k', 'a8': 'q'}; cr = 'KQkq'
+    def key(turn, ep):
+        return (tuple(b.b), turn, cr, ep)
+    seen[key(0, None)] += 1; k = key(0, None)
+    for i, (f, t, pr) in enumerate(mv):
+        info = b.apply(f, t, pr)
+        half = 0 if info['piece'] == 'p' or info['capture'] else half + 1
+        for sq in (sqname(f), sqname(t)):
+            for c in rights.get(sq, ''): cr = cr.replace(c, '')
+        ep = None
+        if info['piece'] == 'p' and abs(f - t) == 16:   # only counts when a pawn can really take
+            foe = 'p' if i % 2 == 0 else 'P'
+            if any(on(t % 8 + d, t // 8) and b.b[t + d] == foe for d in (-1, 1)): ep = (f + t) // 2
+        k = key((i + 1) % 2, ep); seen[k] += 1
+    if seen[k] >= 3:
+        return 'repetition'
+    if half >= 100:
+        return '50move'
+    left = [(p.lower(), (q % 8 + q // 8) % 2) for q, p in enumerate(b.b) if p and p.lower() != 'k']
+    if len(left) == 0 or (len(left) == 1 and left[0][0] in 'nb') or (all(p == 'b' for p, _ in left) and len({c for _, c in left}) == 1):
+        return 'insufficient'
+    return 'agreed'
+
+
+def swing(E, W, me, n, up):
+    """[moves you had to play in a lost (or, up=True, won) position, shortest forced mate on the board then or 0]"""
+    cnt, mate = 0, 0
+    for k in range(me, n, 2):
+        w = W[k] if me == 0 else 100 - W[k]
+        if (w >= WON) if up else (w <= LOST):
+            cnt += 1
+        e = (E[k] if me == 0 else -E[k]) * (1 if up else -1)
+        if e >= MATE - 50:
+            mate = min(mate or 99, max(1, MATE - e))
+    return [cnt, mate]
+
+
 def shape_of(W):
     """Classify a game's win% curve (White POV) into one of 7 shapes."""
     if len(W) < 12:
@@ -373,7 +476,8 @@ def run(analysis_path, meta_path, outdir, only=None):
     countries = {k.lower(): v for k, v in M['countries'].items()}
     games_raw = A['games']; analysis = A['analysis']
     games = []; moves_rows = []; events = []; catalog = []
-    TRICKY_CAND.clear()
+    TRICKY_CAND.clear(); ALT_CAND.clear()
+    pre = pre_game_ratings(games_raw, {m['id'] for m in M['meta'] if m.get('manual') or not m.get('rated', True)})
     # Book depth for opening links with no moves in them: the shortest known
     # line of the same name with moves, minus one ply.
     name_of = lambda u: re.split(r'-\d', (u or '').split('/openings/')[-1])[0]
@@ -403,6 +507,7 @@ def run(analysis_path, meta_path, outdir, only=None):
             'opp_country': countries.get((m.get('opp') or '').lower()), 'opening': norm_open(fam), 'eco': m.get('eco', ''), 'eco_url': m.get('ecoUrl', ''),
             'chesscom_accuracy': cc_acc, 'analyzed': False,
         }
+        if gid in pre: base['my_pre'], base['opp_pre'] = pre[gid]
         if m.get('manual'): base['added'] = True   # added by hand on the site, until chess.com/Lichess sends it
         if not rec or rules != 'chess':
             games.append(base); continue
@@ -446,9 +551,12 @@ def run(analysis_path, meta_path, outdir, only=None):
             'eco': op.get('eco', ''), 'eco_url': f"https://lichess.org/opening/{(op.get('name') or '').replace(' ', '_')}" if op.get('name') else '',
             'chesscom_accuracy': None, 'analyzed': False,
         }
+        mv = [(sq_index(u[:2]), sq_index(u[2:4]), u[4:]) for u in lg['uci']]
+        if res == 'D':   # Lichess only says "draw" (or that the time ran out, against too little material to win)
+            if base['how'] == 'draw': base['how'] = draw_kind(mv)
+            elif base['how'] == 'timeout': base['how'] = 'timevsinsufficient'
         if not rec:
             games.append(base); continue
-        mv = [(sq_index(u[:2]), sq_index(u[2:4]), u[4:]) for u in lg['uci']]
         clocks = [c / 100 for c in (lg.get('clocks') or [])]
         jobs.append((base, mv, rec['e'], rec['b'], 0 if col == 'w' else 1, clocks, float(clk['initial']) if clk else None,
                      float(clk.get('increment', 0)) if clk else 0.0, int(op.get('ply') or 0), rec.get('mpv') or {}, 'li:' + lg['id'], rec))
@@ -465,11 +573,11 @@ def run(analysis_path, meta_path, outdir, only=None):
             games.append(base); continue
         W = [wp(e) for e in E]
         board = Board()
-        d_san, d_cls, d_best, d_tk = [], [], [], {}
+        d_san, d_cls, d_best, d_tk, d_tac, d_alt = [], [], [], {}, [], {}
         stats = {s: {'acc': [], 'cpl': [], 'q': Counter(), 'piece_n': Counter(), 'piece_acc': defaultdict(float),
                      'phase_n': Counter(), 'phase_acc': defaultdict(float), 'phase_bl': Counter(),
                      't_opp': Counter(), 't_found': Counter(), 'hang': Counter(), 'free_opp': 0, 'free_taken': 0,
-                     'time': [], 'castle': None, 'castle_ply': None, 'mn_acc': defaultdict(float), 'mn_n': Counter()} for s in (0, 1)}
+                     'time': [], 'castle': None, 'castle_ply': None, 'mn': [], 'phc_n': Counter(), 'phc_acc': defaultdict(float), 'phc_bl': Counter()} for s in (0, 1)}
         prev_drop = [0.0, 0.0]
         prev_ep = [None, None]   # chesscom: (EP before the opponent's move, EP gift) for each side
         for k, (f, t, pr) in enumerate(mv):
@@ -497,7 +605,8 @@ def run(analysis_path, meta_path, outdir, only=None):
                 bt_ = 'abcdefgh'.index(best[2]) + 8 * (int(best[3]) - 1)
                 bb = board.copy(); bi = bb.apply(bf, bt_, best[4:] or '')
                 best_fork = (not bi.get('bad')) and bb.fork_by(bt_)
-                best_pin = (not bi.get('bad')) and bb.pin_by(bt_)
+                # a pin worth finding: a quiet move that newly pins a piece (not a pawn) to something more valuable
+                best_pin = (not bi.get('bad')) and not bi['capture'] and bool(bb.new_pins(bt_, board.pinned_pieces(bf)))
             else:
                 best_fork = best_pin = False
             # free pieces of the opponent, capturable now
@@ -508,26 +617,27 @@ def run(analysis_path, meta_path, outdir, only=None):
             # --- play the move ---
             nb = board.copy(); info = nb.apply(f, t, pr)
             played_fork = nb.fork_by(t); played_pin = nb.pin_by(t)
+            tac = lambda i, ok: d_tac.append((k + 1) * 8 + i * 2 + int(ok)) if s == me else None   # for the page's lists
             if best_fork:
                 S['t_opp']['fork'] += 1
                 ok = played_fork and drop < 5
                 if ok: S['t_found']['fork'] += 1
-                events.append((gid, k, s, 'fork', ok))
+                events.append((gid, k, s, 'fork', ok)); tac(0, ok)
             if best_pin:
                 S['t_opp']['pin'] += 1
-                ok = played_pin and drop < 5
+                ok = drop < 5 and not info['capture'] and bool(nb.new_pins(t, board.pinned_pieces(f)))
                 if ok: S['t_found']['pin'] += 1
-                events.append((gid, k, s, 'pin', ok))
+                events.append((gid, k, s, 'pin', ok)); tac(1, ok)
             if mate_avail:
                 S['t_opp']['mate'] += 1
                 ok = e_after >= MATE - 50
                 if ok: S['t_found']['mate'] += 1
-                events.append((gid, k, s, 'mate', ok))
+                events.append((gid, k, s, 'mate', ok)); tac(2, ok)
             if free_sq and best_takes_free:
                 S['t_opp']['freepiece'] += 1
                 ok = t in free_sq
                 if ok: S['t_found']['freepiece'] += 1
-                events.append((gid, k, s, 'freepiece', ok))
+                events.append((gid, k, s, 'freepiece', ok)); tac(3, ok)
             # my own pieces left hanging (and it cost something)
             hung = None
             if drop >= 10:
@@ -701,10 +811,16 @@ def run(analysis_path, meta_path, outdir, only=None):
             pc = info['piece'] or 'p'
             S['piece_n'][pc] += 1; S['piece_acc'][pc] += acc
             S['phase_n'][ph] += 1; S['phase_acc'][ph] += acc
-            if q == 'Blunder' or (q == 'Miss' and drop >= 20): S['phase_bl'][ph] += 1
+            if q == 'Blunder': S['phase_bl'][ph] += 1
             mn = k // 2 + 1
-            mnb = min(mn, 60)
-            S['mn_acc'][mnb] += acc; S['mn_n'][mnb] += 1
+            contested = CONTEST[0] <= w_before <= CONTEST[1]
+            S['mn'].append(acc if contested else None)
+            if contested:
+                S['phc_n'][ph] += 1; S['phc_acc'][ph] += acc; S['phc_bl'][ph] += q == 'Blunder'
+            if s == me and q in ('Mistake', 'Blunder') and best and not is_best and e_before >= -300:   # same rule as the Trainer page
+                ALT_CAND.append((ckey, k))
+                al = (crec.get('alt') or {}).get(str(k))
+                if al: d_alt[str(k)] = ' '.join(al)
             if info['castle'] and S['castle'] is None:
                 S['castle'] = info['castle']; S['castle_ply'] = k; S['castle_phase'] = ph
             spent = None
@@ -744,19 +860,29 @@ def run(analysis_path, meta_path, outdir, only=None):
                 'hang': [S['hang'][x] for x in 'pnbrq'],
                 'castle': S['castle'], 'castle_phase': S.get('castle_phase'),
                 'tpm': mean(S['time']),
-                'mn': {str(k2): [cal_sum(S['mn_acc'][k2], S['mn_n'][k2]), S['mn_n'][k2]] for k2 in S['mn_n']},
+                'mn': pack_acc(S['mn']),   # one character per move, positions still in the balance only
+                'phc': [v for x in ('Opening', 'Middlegame', 'Endgame') for v in (S['phc_n'][x], cal_sum(S['phc_acc'][x], S['phc_n'][x]), S['phc_bl'][x])],
             }
         mp, op_ = pack(mineS), pack(oppS)
         base['detail'] = {'san': ' '.join(d_san), 'uci': ' '.join(x[0] for x in [(sqname(f2) + sqname(t2) + p2,) for f2, t2, p2 in mv]),
                           'ev': [max(-MATE, min(MATE, int(v))) for v in E], 'cls': ''.join(d_cls), 'best': ' '.join(b2 or '-' for b2 in d_best)}
         if d_tk:  # Tricky moves: [share of likely replies that hold, Maia-2's top reply, its probability, whether it holds]
             base['detail']['tk'] = d_tk
+        if d_tac:   # your tactics: ply * 8 + motif index (TACT) * 2 + found
+            base['detail']['tac'] = d_tac
+        if d_alt:   # Trainer: other moves that are just as good as Stockfish's first choice, by ply index
+            base['detail']['alt'] = d_alt
         if clocks:  # remaining clock after each move, for the game review's player clocks
             base['detail'].update({'clk': [round(float(c), 1) for c in clocks[:n]], 'clk0': bt, 'inc': inc})
         base.update({'analyzed': True, 'plies': n, 'shape': shape, 'end_phase': end_phase, 'book_plies': bp,
                      'left_book_first': left_first, 'my_book_moves': my_book, 'me': mp, 'opp': op_,
                      'best_winpct': round(max((W[k] if me == 0 else 100 - W[k]) for k in range(min(10, n), n + 1)), 1) if n > 10 else None,
                      'worst_winpct': round(min((W[k] if me == 0 else 100 - W[k]) for k in range(min(10, n), n + 1)), 1) if n > 10 else None})
+        end_w = W[n] if me == 0 else 100 - W[n]
+        if base['result'] == 'W' and end_w >= 50:   # a comeback is won on the board: a flag win from a lost position isn't one
+            base['low'] = swing(E, W, me, n, False)
+        elif base['result'] == 'L':
+            base['high'] = swing(E, W, me, n, True)
         games.append(base)
     catalog.sort(key=lambda c: -c['ts'])
     keep = Counter(); cat = []
@@ -806,48 +932,55 @@ def write_outputs(games, moves_rows, events, stats, outdir):
     return dbp
 
 
-def app_data(games, events, stats):
-    """Compact per-game rows for the app; everything is aggregated client-side."""
+CC_URL = 'https://www.chess.com/game/live/'
+
+
+def app_data(games, stats):
+    """Compact per-game rows for the page; everything is added up there. Empty fields are left out."""
     G = []
     for g in games:
         if g['rules'] != 'chess':
             continue
-        row = {k: g.get(k) for k in ('id', 'site', 'url', 'end_ts', 'date', 'hour', 'weekday', 'time_class', 'rated', 'color', 'result', 'how', 'my_rating', 'opp_rating',
-                                      'opponent', 'opp_country', 'opening', 'eco', 'eco_url', 'plies', 'shape', 'end_phase', 'book_plies', 'left_book_first',
-                                      'my_book_moves', 'best_winpct', 'worst_winpct', 'analyzed', 'my_pre', 'prov')}
-        if row.get('my_pre') is None: row.pop('my_pre', None)
+        row = {k: g[k] for k in ('id', 'site', 'url', 'end_ts', 'date', 'hour', 'weekday', 'time_class', 'rated', 'color', 'result', 'how', 'my_rating', 'opp_rating',
+                                 'opponent', 'opp_country', 'opening', 'eco', 'plies', 'shape', 'end_phase', 'book_plies', 'left_book_first',
+                                 'my_book_moves', 'low', 'high', 'analyzed', 'my_pre', 'opp_pre', 'prov', 'added') if g.get(k) not in (None, '')}
+        if row.get('url') == CC_URL + g['id']: del row['url']   # the page rebuilds it from the id
         if not row.get('prov'): row.pop('prov', None)
-        if g.get('added'): row['added'] = True
+        for a, b in (('low', 0), ('high', 0)):
+            if row.get(a) and not row[a][b]: del row[a]
         if g.get('analyzed'):
-            row['me'] = g['me']; row['op'] = g['opp']
+            row['me'], row['op'] = ({k: v for k, v in x.items() if k != 'acpl' and v is not None} for x in (g['me'], g['opp']))
         G.append(row)
-    # most recent 60 occurrences per motif & outcome, for the drill-down lists (my moves only)
-    me_side = {g['id']: (0 if g['color'] == 'White' else 1) for g in games}
-    ts = {g['id']: g['end_ts'] for g in games}
-    ev = [e for e in events if e[2] == me_side.get(e[0])]
-    ev.sort(key=lambda e: -ts.get(e[0], 0))
-    keep = defaultdict(list)
-    for gid, k, s, mo, ok in ev:
-        key = (mo, ok)
-        if len(keep[key]) < 400:
-            keep[key].append([gid, k + 1])
-    E = [{'motif': mo, 'found': ok, 'games': v} for (mo, ok), v in keep.items()]
-    return {'games': G, 'events': E, 'stats': stats, 'qual': QUAL, 'tact': TACT}
+    return {'fmt': DATA_FMT, 'games': G, 'stats': stats, 'qual': QUAL, 'tact': TACT, 'acc_fit': [ACC_SCALE, ACC_SHIFT]}
 
 
 def detail_data(games):
     return {g['id']: g['detail'] for g in games if g.get('detail')}
 
 
+def write_detail_months(app, detail, outdir):
+    """The move-by-move data, one file per month (detail/2026-12.json), so the page only loads the months it needs."""
+    d = os.path.join(outdir, 'detail'); os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        if f.endswith('.json'): os.remove(os.path.join(d, f))
+    by = defaultdict(dict)
+    for g in app['games']:
+        if g['id'] in detail: by[g['date'][:7]][g['id']] = detail[g['id']]
+    for m, x in by.items():
+        with open(os.path.join(d, m + '.json'), 'w') as fh:
+            json.dump(x, fh, separators=(',', ':'))
+    return sorted(by)
+
+
 if __name__ == '__main__':
     a, m, out = sys.argv[1:4]
     games, moves_rows, events, stats, cat = run(a, m, out)
     dbp = write_outputs(games, moves_rows, events, stats, out)
-    ad = app_data(games, events, stats)
-    ad['catalog'] = cat
+    ad = app_data(games, stats)
     if len(sys.argv) > 4:
         mp = json.load(open(sys.argv[4]))
         ad['map'] = {'topo': mp['topo'], 'codes': mp['codes']}
+    ad['months'] = write_detail_months(ad, detail_data(games), out)
     json.dump(ad, open(os.path.join(out, 'app_data.json'), 'w'), separators=(',', ':'))
     json.dump(detail_data(games), open(os.path.join(out, 'detail.json'), 'w'), separators=(',', ':'))
     an = [g for g in games if g.get('analyzed')]

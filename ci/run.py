@@ -1,7 +1,7 @@
 """Online update (GitHub Actions): restore the saved analysis, fetch only new games, analyse them, save, build the site.
 
 store/   = the `data` branch: engine_cache.json, sources.json, mapdata.json, app_data.json, detail.json
-_site/   = what GitHub Pages serves: index.html, ux.html, app_data.json, detail.json, sf/ (analysis board engine)
+_site/   = what GitHub Pages serves: index.html, app_data.json, detail/<month>.json (moves), sf/ (analysis board engine), ux.html (sends old links to index.html)
 """
 import json, os, shutil, sys, time
 
@@ -38,8 +38,9 @@ def save():
 def site():
     shutil.rmtree(SITE, ignore_errors=True); os.makedirs(SITE)
     shutil.copy(os.path.join(B, 'app_template.html'), os.path.join(SITE, 'index.html'))
-    shutil.copy(os.path.join(B, 'ux_template.html'), os.path.join(SITE, 'ux.html'))
-    for f in ('app_data.json', 'detail.json'): shutil.copy(os.path.join(REP, f), os.path.join(SITE, f))
+    shutil.copy(os.path.join(B, 'ux_redirect.html'), os.path.join(SITE, 'ux.html'))
+    shutil.copy(os.path.join(REP, 'app_data.json'), os.path.join(SITE, 'app_data.json'))
+    ib.pipeline.write_detail_months(json.load(open(os.path.join(REP, 'app_data.json'))), json.load(open(os.path.join(REP, 'detail.json'))), SITE)
     shutil.copytree(os.path.join(B, 'sf'), os.path.join(SITE, 'sf'))  # analysis board: chess.js + Stockfish 19 for the browser
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
     for root, _, files in os.walk(SITE):
