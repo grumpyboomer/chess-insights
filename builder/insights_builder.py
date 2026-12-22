@@ -634,6 +634,17 @@ def map_data():
     return json.load(open(p))
 
 
+def own_countries(codes):
+    """Names of the codes chess.com made up itself (XE England, XC Catalonia...), from chess.com's own list."""
+    out = {}
+    for c in sorted(c for c in codes if c and re.match(r'^X[A-Z]$', c)):
+        try:
+            out[c] = jget(f'https://api.chess.com/pub/country/{c}', tries=2)['name']
+        except Exception as e:
+            log(f'Country name {c}: {e}')
+    return out
+
+
 # ---------------------------------------------------------------- the job
 def slug(*names):
     return re.sub(r'[^a-z0-9_-]+', '-', '+'.join(n for n in names if n).lower()).strip('-') or 'report'
@@ -820,6 +831,7 @@ def build(opts):
     ad['player'] = {'chesscom': cc or None, 'lichess': li or None, 'engine': f'Stockfish 19: every position at depth {depth} with the top 2 moves, then every borderline position (where a move\'s class could change) re-searched with {budget / 1e6:g} million nodes', 'built': time.strftime('%Y-%m-%d %H:%M')}
     try:
         ad['map'] = map_data()
+        ad['map']['own'] = own_countries({g.get('opp_country') for g in games})
     except Exception as e:
         log('Map data unavailable: ' + str(e))
     det = pipeline.detail_data(games)
