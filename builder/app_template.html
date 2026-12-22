@@ -370,7 +370,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 }
 .otable td:first-child { white-space: normal; min-width: 120px; }
 .otable .omini { min-width: 84px !important; }
-@media (max-width: 720px) { .tbl td:first-child { white-space: normal; } .rivals td:first-child { max-width: none; } .rivals td:first-child .hint { display: block; } .otable .omini { min-width: 70px !important; } .rivals .wdlmini { min-width: 56px; } .rivals th:nth-child(3), .rivals td:nth-child(3) { display: none; } }
+@media (max-width: 720px) { .tbl td:first-child { white-space: normal; } .rivals th, .rivals td { padding-inline: 3px; } .rivals td:first-child { max-width: none; } .rivals td:first-child .hint { display: block; } .otable .omini { min-width: 70px !important; } .rivals .wdlmini { min-width: 56px; } .rivals th:nth-child(3), .rivals td:nth-child(3) { display: none; } }
 @media (max-width: 380px) { #page .tbl th, #page .tbl td { padding-inline: 2px; } }
 .pillrow { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 
@@ -1182,7 +1182,7 @@ PAGES.overview = (cur, prev, root) => {
   // weakest ten-move stretch, counting only positions still in the balance
   const tens = d3.range(6).map(() => [0, 0]); for (const g of cur) eachMn(g.me, (k, v) => { const o = tens[Math.min(5, Math.floor((k - 1) / 10))]; o[0] += v; o[1]++; });
   const tenB = tens.map(([s, n], i) => ({ l: i === 5 ? '51+' : `${i * 10 + 1}–${i * 10 + 10}`, v: s / n, n })).filter((d) => d.n >= 50), weak = tenB.length > 1 ? tenB.reduce((p, d) => (d.v < p.v ? d : p)) : null;
-  const c9 = card('Accuracy by move number', `Only ${CONTEST_TXT}: once a game is decided, almost any move scores well. Moves 60+ are grouped.`, weak ? h('em', { class: 'weak', text: `Weakest: moves ${weak.l} (${f1(weak.v)})` }) : null); const box9 = chartBox(240); g4.append(c9);
+  const c9 = card('Accuracy by move number', `Only ${CONTEST_TXT}: once a game is decided, almost any move scores well. Late moves with few positions are grouped.`, weak ? h('em', { class: 'weak', text: `Weakest: moves ${weak.l} (${f1(weak.v)})` }) : null); const box9 = chartBox(240); g4.append(c9);
 
   requestAnimationFrame(() => {
     const ratingAt = (a) => { const r = a.filter((g) => g.site === cSite && g.time_class === cTc && g.my_rating).sort((x, z) => x.end_ts - z.end_ts); return r.length ? r[r.length - 1].my_rating : null; };
@@ -1191,11 +1191,16 @@ PAGES.overview = (cur, prev, root) => {
     stackH(box6, [['200+ lower', (x) => x < -200], ['50–200 lower', (x) => x >= -200 && x < -50], ['Within 50', (x) => Math.abs(x) <= 50], ['50–200 higher', (x) => x > 50 && x <= 200], ['200+ higher', (x) => x > 200]].map(([l, f]) => ({ label: l, ...wdl(CURALL.filter((g) => g.opp_rating && myPre(g) && f(gapOf(g)))), pick: PA(`Opponents rated ${l}`, (g) => g.opp_rating && myPre(g) && f(gapOf(g))) })));
     const subsets = [['All games', (g) => true], ['As White', (g) => g.color === 'White'], ['As Black', (g) => g.color === 'Black'], ['In wins', (g) => g.result === 'W'], ['In draws', (g) => g.result === 'D'], ['In losses', (g) => g.result === 'L']];
     barsH(box7, subsets.map(([l, f]) => { const a = cur.filter(f); return { label: l, v: acc(a), n: a.length, pick: P(l === 'All games' ? 'All games' : `Games ${l.toLowerCase()}`, f), c: S.cmp === 'opp' ? acc(a, 'opp') : S.cmp === 'past' && prev ? acc(prev.filter(f)) : null }; }), { fmt: f1, max: 100, color: css('--acc') });
-    const mnS = (a, who) => { const s = new Map(); let tot = 0; for (const g of a) eachMn(side(who)(g), (k0, v) => { const k = Math.min(60, k0), o = s.get(k) || [0, 0]; o[0] += v; o[1]++; tot++; s.set(k, o); }); const min = tot > 5000 ? 40 : 10; return [...s.entries()].sort((p, z) => p[0] - z[0]).filter(([, [, n]]) => n >= min).map(([k, [as, n]]) => ({ x: k, y: as / n, n })); };
+    const mnS = (a, who) => { const s = new Map(); let tot = 0; for (const g of a) eachMn(side(who)(g), (k0, v) => { const k = Math.min(60, k0), o = s.get(k) || [0, 0]; o[0] += v; o[1]++; tot++; s.set(k, o); }); const min = tot > 5000 ? 40 : 10; 
+      // a move with too few positions is grouped with the next ones until there are enough, so no stretch of the game is skipped
+      const out = []; let o = null;
+      for (const [k, [as, n]] of [...s.entries()].sort((p, z) => p[0] - z[0])) { o = o || { a: k, kn: 0, as: 0, n: 0 }; o.b = k; o.kn += k * n; o.as += as; o.n += n; if (o.n >= min) { out.push(o); o = null; } }
+      if (o && out.length) { const l = out[out.length - 1]; l.b = o.b; l.kn += o.kn; l.as += o.as; l.n += o.n; }
+      return out.map((d) => ({ x: d.kn / d.n, y: d.as / d.n, n: d.n, l: d.b >= 60 ? `Moves ${d.a}+` : d.a === d.b ? `Move ${d.a}` : `Moves ${d.a}–${d.b}` })); };
     const ms = [{ name: 'You', color: css('--acc'), pts: mnS(cur, 'me') }];
     if (S.cmp === 'opp') ms.push({ name: 'Similar players', color: css('--cmp'), dashed: true, pts: mnS(cur, 'opp') });
     if (S.cmp === 'past' && prev) ms.push({ name: 'Previous period', color: css('--cmp'), dashed: true, pts: mnS(prev, 'me') });
-    c9.append(legend(ms.map((s) => [s.name, s.color, s.dashed])), box9); lines(box9, ms, { yfmt: f1, area: true, xtitle: (v) => 'Move ' + Math.round(v) + (Math.round(v) >= 60 ? '+' : '') });
+    c9.append(legend(ms.map((s) => [s.name, s.color, s.dashed])), box9); lines(box9, ms, { yfmt: f1, area: true, xtitle: (v) => { const p = ms[0].pts; return p[d3.bisector((q) => q.x).center(p, v)].l; } });
   });
 };
 
@@ -1534,7 +1539,7 @@ PAGES.calendar = (cur, prev, root) => {
     if (noC.length) c7.append(h('p', { class: 'note', text: `${fmt(noC.length)} of ${N(cur.length, 'game')} ${noC.length === 1 ? 'has' : 'have'} no country${liN ? `, ${liN === noC.length ? (liN === 1 ? 'on' : 'all on') : fmt(liN) + ' of them on'} Lichess, where most players don't show one` : ''}.` }));
     let region = null; try { region = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
     const rname = (c) => { try { return region && /^[A-Z]{2}$/.test(c) ? region.of(c) : c; } catch (e) { return c; } };   // places too small for the map
-    const rows = [...byC.entries()].map(([c, r]) => ({ c, name: names.get(c) || ({ XE: 'England', XS: 'Scotland', XW: 'Wales', XB: 'Basque Country', XX: 'International' }[c] || rname(c)), ...r }));
+    const rows = [...byC.entries()].map(([c, r]) => ({ c, name: names.get(c) || ({ XE: 'England', XS: 'Scotland', XW: 'Wales', XB: 'Basque Country', XX: 'International' }[c] || (DATA.map.own || {})[c] || rname(c)), ...r }));
     let sortK = 'n', dir = -1;
     const draw = () => { rows.sort((p, z) => (typeof p[sortK] === 'string' ? p[sortK].localeCompare(z[sortK]) : p[sortK] - z[sortK]) * dir);
       const t = h('table'); const hd = h('tr'); for (const [k, l] of [['name', 'Country'], ['n', 'Games'], ['w', 'Win'], ['d', 'Draw'], ['l', 'Loss']]) hd.append(h('th', { 'aria-sort': sortK === k ? (dir < 0 ? 'descending' : 'ascending') : 'none' }, h('button', { text: l + (sortK === k ? (dir < 0 ? ' ↓' : ' ↑') : ''), onclick: () => { dir = sortK === k ? -dir : k === 'name' ? 1 : -1; sortK = k; draw(); } })));
