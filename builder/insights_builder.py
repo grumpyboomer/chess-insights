@@ -184,11 +184,54 @@ class Engine:
                 Engine.nodes_total += last_nodes
                 return score_of(pv.get('1')), score_of(pv.get('2')), line.split()[1]
 
+    def top_moves(self, moves, nodes):
+        """[(move, score from the side to move's view), ...] for the MultiPV lines, from the last full iteration."""
+        self.send('position startpos' + (' moves ' + ' '.join(moves) if moves else '')); self.send(f'go nodes {int(nodes)}')
+        by = {}; last_nodes = 0
+        while True:
+            line = self.p.stdout.readline()
+            if not line:
+                raise RuntimeError('Stockfish stopped unexpectedly')
+            if line.startswith('info') and ' score ' in line and 'bound' not in line and ' pv ' in line:
+                d = int(re.search(r' depth (\d+)', line).group(1)); i = int((re.search(r' multipv (\d+)', line) or [0, 1])[1])
+                by.setdefault(d, {})[i] = (line.split(' pv ')[1].split()[0], score_of(line))
+                mn = re.search(r' nodes (\d+)', line)
+                if mn: last_nodes = int(mn.group(1))
+            elif line.startswith('bestmove'):
+                Engine.nodes_total += last_nodes
+                width = max((len(x) for x in by.values()), default=0)
+                full = [d for d, x in by.items() if len(x) == width]
+                return [by[max(full)][i] for i in sorted(by[max(full)])] if full else []
+
     def close(self):
         try:
             self.send('quit'); self.p.wait(timeout=5)
         except Exception:
             self.p.kill()
+
+
+def alt_pass(cache, cands, n_eng, path, save, nodes=200_000):
+    """Trainer: for each of your mistakes, the moves that are just as good as Stockfish's first choice (pipeline.ALT_LOSS).
+    Searches the position with the top 5 moves and saves the others that hold up as cache[key]['alt'][ply] (often none)."""
+    ep = lambda cp: 1 / (1 + math.exp(-pipeline.CC_K * max(-5000, min(5000, cp))))
+
+    def p4(eng, x):
+        key, k = x
+        rec = cache[key]
+        if not getattr(eng, 'five', False):
+            eng.send('setoption name MultiPV value 5'); eng.five = True
+        eng.new_game()
+        lines = eng.top_moves(rec['uci'][:k], nodes)
+        first = max((v for _, v in lines), default=None)
+        ok = [m for m, v in lines if m != rec['b'][k] and ep(first) - ep(v) < pipeline.ALT_LOSS
+              and not (first >= 9950 and v < 9950)] if first is not None else []   # a forced mate is only matched by another one
+        with CACHE_LOCK:
+            rec.setdefault('alt', {})[str(k)] = ok
+            alt_pass.n += 1; due = alt_pass.n % 2000 == 0
+        if due: save()
+    alt_pass.n = 0
+    run_pool(n_eng, path, cands, p4, 'Trainer answers', len(cands), lambda x: 1)
+    save()
 
 
 def score_of(info):
@@ -605,6 +648,16 @@ def manual_changed(src):
     return (src or {}).get('manual_files', []) != manual_files()
 
 
+def data_fmt(rep_dir):
+    """The shape of the saved page data (pipeline.DATA_FMT), read from the start of the file."""
+    try:
+        with open(os.path.join(rep_dir, 'app_data.json')) as fh:
+            m = re.match(r'\{"fmt":(\d+)', fh.read(40))
+        return int(m.group(1)) if m else 1
+    except OSError:
+        return None
+
+
 def build(opts):
     cc, li = (opts.get('chesscom') or '').strip(), (opts.get('lichess') or '').strip()
     preset = opts.get('preset', 'standard'); depth, budget = PRESETS.get(preset, PRESETS['standard'])
@@ -654,7 +707,7 @@ def build(opts):
             flags.update(nf)
         tuples.sort(key=lambda t: t[9] or 0); lgames.sort(key=lambda g: g.get('lastMoveAt') or g['createdAt'])
         rep_dir = os.path.join(REPORTS_DIR, key)
-        if not added and os.path.exists(os.path.join(rep_dir, 'app_data.json')) and not opts.get('force') and not manual_changed(src):
+        if not added and data_fmt(rep_dir) == pipeline.DATA_FMT and os.path.exists(os.path.join(rep_dir, 'app_data.json')) and not opts.get('force') and not manual_changed(src):
             log('No new games since the last update.')
             return key
         log(f'{added} new game{"s" if added != 1 else ""} since the last update')
@@ -751,19 +804,30 @@ def build(opts):
             for gid in need: cache[gid]['tkv'] = pipeline.TRICKY_V
             save(); json.dump(A, open(ap, 'w'))
     games, moves_rows, events, st, cat = pipeline.run(ap, mp, work)
+    # phase 4: Trainer positions not checked yet, newest games first
+    when = {g['id']: g['end_ts'] for g in games}; app_id = lambda k: k[3:] if k.startswith('cc:') else 'li-' + k[3:]
+    todo = sorted((c for c in pipeline.ALT_CAND if str(c[1]) not in (cache[c[0]].get('alt') or {})), key=lambda c: -when.get(app_id(c[0]), 0))
+    if todo:
+        log(f'Trainer answers: {len(todo):,} of your mistakes to check for other good moves')
+        alt_pass(cache, todo, n_eng, path, save)
+        det = {g['id']: g['detail'] for g in games if g.get('detail')}
+        for k, ply in todo:
+            al = cache[k]['alt'].get(str(ply))
+            if al and app_id(k) in det: det[app_id(k)].setdefault('alt', {})[str(ply)] = ' '.join(al)
     rep = os.path.join(REPORTS_DIR, key); os.makedirs(rep, exist_ok=True)
     pipeline.write_outputs(games, moves_rows, events, st, rep)
-    ad = pipeline.app_data(games, events, st); ad['catalog'] = cat
+    ad = pipeline.app_data(games, st)
     ad['player'] = {'chesscom': cc or None, 'lichess': li or None, 'engine': f'Stockfish 19: every position at depth {depth} with the top 2 moves, then every borderline position (where a move\'s class could change) re-searched with {budget / 1e6:g} million nodes', 'built': time.strftime('%Y-%m-%d %H:%M')}
     try:
         ad['map'] = map_data()
     except Exception as e:
         log('Map data unavailable: ' + str(e))
+    det = pipeline.detail_data(games)
+    ad['months'] = pipeline.write_detail_months(ad, det, rep)
     json.dump(ad, open(os.path.join(rep, 'app_data.json'), 'w'), separators=(',', ':'))
-    json.dump(pipeline.detail_data(games), open(os.path.join(rep, 'detail.json'), 'w'), separators=(',', ':'))
+    json.dump(det, open(os.path.join(rep, 'detail.json'), 'w'), separators=(',', ':'))   # all months in one file, for the data branch
     shutil.copy(os.path.join(HERE, 'app_template.html'), os.path.join(rep, 'index.html'))
-    if os.path.exists(os.path.join(HERE, 'ux_template.html')):  # the UX version, same data
-        shutil.copy(os.path.join(HERE, 'ux_template.html'), os.path.join(rep, 'ux.html'))
+    shutil.copy(os.path.join(HERE, 'ux_redirect.html'), os.path.join(rep, 'ux.html'))   # the old UX version's address
     if os.path.isdir(os.path.join(HERE, 'sf')):  # analysis board: chess.js + Stockfish 19 for the browser
         shutil.copytree(os.path.join(HERE, 'sf'), os.path.join(rep, 'sf'), dirs_exist_ok=True)
     for f in os.listdir(rep):
@@ -1001,7 +1065,7 @@ def main():
         run_job(opts); print(JOB['state'], JOB.get('report') or JOB.get('error')); return
     url = f'http://127.0.0.1:{PORT}/'
     background = '--background' in sys.argv
-    # --open=reports/<key>/ux.html?update=1 : open that page (even in background mode); used by "Update Chess Insights.bat"
+    # --open=reports/<key>/index.html?update=1 : open that page (even in background mode); used by "Update Chess Insights.bat"
     target = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--open=')), None)
     if target:
         url = url + target.lstrip('/')
