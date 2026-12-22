@@ -23,6 +23,8 @@ One board for review and analysis, built like the analysis boards on Lichess and
 
 **Import game** (`PAGES.import`): paste a PGN or a FEN (or load a .pgn file) to open it on the same board with Stockfish. Imports are kept in the browser's localStorage only and never touch the stats. "Analyse on Lichess" posts the PGN to Lichess's `/api/import` (like the chess.com extension) and opens the imported game; if Lichess refuses, it opens the moves on Lichess's analysis board instead.
 
+d3 and topojson are served with the site from `builder/lib/`, so the page needs no other server to draw its charts.
+
 On phones and narrow windows the section list is a sliding menu on the left (the ☰ button).
 
 **Tricky moves** (chess.com's class for practical traps): a Good move or Inaccuracy that sacrifices or threatens something, where [Maia-2](https://github.com/CSSLab/maia2), a model of how people play at each rating, predicts most players at the replier's rating would answer wrongly. Stockfish judges each likely reply. Runs once per game (pass 3 in `insights_builder.tricky_pass`, rules in `pipeline.py` under `TRICKY_P`); the online updater installs Maia-2 and CPU-only PyTorch when it needs them. Without Maia-2 the builder skips the class.
@@ -31,6 +33,10 @@ On phones and narrow windows the section list is a sliding menu on the left (the
 
 - **Ratings before the game**: chess.com only publishes ratings after the game, so the builder works them back with the Elo formula (`pre_game_ratings`). Rating gaps and rating changes use them.
 - **Positions still in the balance**: accuracy by phase and move number, and mistakes by clock, count only positions with a 15–85% win chance (`CONTEST`). In a decided game almost any move scores well.
+- **Accuracy**: Lichess's per-move formula on a line fitted to the games chess.com reviewed (`ACC_SCALE`, `ACC_SHIFT`), so perfect play is 100. Half the games land within about 4 points of chess.com's number.
+- **Openings**: names and book depth come from one book for both sites, `builder/openings.tsv` (the lichess-org/chess-openings list, public domain), matched by position so move order doesn't matter.
+- **Free pieces**: a piece the opponent left en prise, not one they had just taken with (that is a trade), and the capture has to be close to the best move.
+- **Lists behind a chart** show the games the chart counted: analysed games of 10+ moves for most, every game for results and records.
 - **Pins**: a quiet move that newly pins a piece (not a pawn) to something more valuable.
 - **Trainer**: moves less than 2 points of win chance worse than Stockfish's first choice are accepted too. They are worked out once per position (`insights_builder.alt_pass`).
 

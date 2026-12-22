@@ -35,7 +35,7 @@ ALT_LOSS = 0.02          # another move is "just as good" in the Trainer when it
 CONTEST = (15, 85)       # a position still in the balance: the mover's win chance (%). Mistakes barely register outside it
 LOST, WON = 10, 90       # win chance (%) at which a position counts as lost / won, for comebacks and painful losses
 ELO_K = 16               # chess.com's usual rating step (median over 4,600 of this player's rated games: 16.2)
-DATA_FMT = 2             # bump when app_data.json or the detail files change shape, so an update rebuilds them
+DATA_FMT = 3             # bump when app_data.json or the detail files change shape, so an update rebuilds them
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
 
 
@@ -286,10 +286,11 @@ def wp(cp):
     return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * cp)) - 1)
 
 
-# Per-move accuracy is Lichess's formula. Averaged over a game it runs ~14 points above chess.com's
-# accuracy, so game, phase, piece and move-number accuracies are rescaled to chess.com's scale:
-# fitted on this player's chess.com-reviewed games from 2022 on (348 games, refit on the Stockfish 19 desktop analysis).
-ACC_SCALE, ACC_SHIFT = 1.6256, -67.53
+# Per-move accuracy is Lichess's formula. Averaged over a game it runs ~14 points above chess.com's accuracy, so game,
+# phase, piece and move-number accuracies are rescaled to chess.com's scale: a straight line through "perfect play = 100",
+# fitted on this player's chess.com-reviewed games from 2022 on (408 games, half of them within 3.6 points). A free
+# line fits those games a hair better but tops out at 95 and squeezes good and bad games towards the middle.
+ACC_SCALE, ACC_SHIFT = 1.95, -95.0
 
 
 def cal_acc(mean_acc):
@@ -326,14 +327,34 @@ def sq_index(s):
     return 'abcdefgh'.index(s[0]) + 8 * (int(s[1]) - 1)
 
 
-def norm_open(name):
-    """Group opening family names the same way on both sites."""
-    n = (name or 'Unknown').replace("'", '').replace('-', ' ')
-    n = re.sub(r'\s+', ' ', n).strip()
-    return {'Queens Pawn Game': 'Queens Pawn Opening', 'Kings Pawn Game': 'Kings Pawn Opening', 'Kings Pawn': 'Kings Pawn Opening',
-            'Queens Pawn': 'Queens Pawn Opening', 'Petrovs Defense': 'Russian Game', 'Petrov Defense': 'Russian Game',
-            'Giuoco Piano Game': 'Italian Game', 'Ruy Lopez Opening': 'Ruy Lopez', 'Bishops Opening': 'Bishops Opening',
-            'Van t Kruijs Opening': 'Van t Kruijs Opening'}.get(n, n)
+_BOOK = {}
+START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq'   # chess.com sends the starting position with every game
+# openings.tsv names a few openings twice; chess.com and most books say Petrov, not Russian Game
+FAMILY = {'Englund Gambit Complex': 'Englund Gambit', 'Englund Gambit Complex Declined': 'Englund Gambit Declined', 'Giuoco Piano': 'Italian Game',
+          "King's Pawn": "King's Pawn Game", "King's Pawn Opening": "King's Pawn Game", 'Russian Game': "Petrov's Defense"}
+
+
+def opening_book():
+    """{(position, side to move): (ECO code, name)} for every line in openings.tsv, the one book used for both sites."""
+    if not _BOOK:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'openings.tsv'), encoding='utf-8') as fh:
+            for line in fh:
+                if line.startswith('#') or not line.strip(): continue
+                eco, name, moves = line.rstrip('\n').split('\t')
+                b = Board(); ms = moves.split()
+                for u in ms: b.apply(sq_index(u[:2]), sq_index(u[2:4]), u[4:])
+                _BOOK.setdefault((tuple(b.b), len(ms) % 2), (eco, name))
+    return _BOOK
+
+
+def find_opening(mv):
+    """(ECO code, opening family, plies until the last position in the book), found by position, so move order doesn't matter."""
+    book, b, hit = opening_book(), Board(), ('', None, 0)
+    for k, (f, t, pr) in enumerate(mv[:36]):
+        b.apply(f, t, pr); x = book.get((tuple(b.b), (k + 1) % 2))
+        if x:
+            fam = re.split(r'[:,]', x[1])[0]; hit = (x[0], FAMILY.get(fam, fam), k + 1)
+    return hit
 
 
 def phase_of(k, npm):
@@ -414,11 +435,13 @@ def swing(E, W, me, n, up):
     return [cnt, mate]
 
 
-def shape_of(W):
-    """Classify a game's win% curve (White POV) into one of 7 shapes."""
+def shape_of(W, winner):
+    """Classify a game's win% curve (White POV) into one of 7 shapes. winner: 1 White, -1 Black, 0 draw."""
+    w = W[4:]
+    if w and ((max(w) >= 95 and winner != 1) or (min(w) <= 5 and winner != -1)):
+        return 'Giveaway'
     if len(W) < 12:
         return 'Sudden'
-    w = W[4:]
     drops = []
     for k in range(len(W) - 1):
         s = 1 if k % 2 == 0 else -1
@@ -434,11 +457,6 @@ def shape_of(W):
             if state != 0 and st != state:
                 changes += 1
             state = st
-    final = W[-1]
-    winner = 1 if final >= 70 else -1 if final <= 30 else 0
-    max_w, min_w = max(w), min(w)
-    if (max_w >= 95 and winner != 1) or (min_w <= 5 and winner != -1):
-        return 'Giveaway'
     if changes >= 2 or (big >= 5 and changes >= 1):
         return 'Wild'
     if changes == 1:
@@ -504,14 +522,15 @@ def run(analysis_path, meta_path, outdir, only=None):
             'id': gid, 'site': m.get('site', 'Chess.com'), 'url': url, 'end_ts': et, 'date': end.strftime('%Y-%m-%d'), 'hour': end.hour, 'weekday': end.strftime('%a'),
             'time_class': tc, 'time_control': tcs, 'rules': rules, 'rated': bool(m.get('rated', True)), 'color': 'White' if col == 'w' else 'Black',
             'result': res, 'how': how, 'my_rating': my, 'opp_rating': opp, 'opponent': m.get('opp', ''),
-            'opp_country': countries.get((m.get('opp') or '').lower()), 'opening': norm_open(fam), 'eco': m.get('eco', ''), 'eco_url': m.get('ecoUrl', ''),
+            'opp_country': countries.get((m.get('opp') or '').lower()), 'opening': fam or 'Unknown', 'eco': m.get('eco', ''), 'eco_url': m.get('ecoUrl', ''),
             'chesscom_accuracy': cc_acc, 'analyzed': False,
         }
         if gid in pre: base['my_pre'], base['opp_pre'] = pre[gid]
         if m.get('manual'): base['added'] = True   # added by hand on the site, until chess.com/Lichess sends it
+        mv = [tuple(x) for x in decode_tcn(tcn)] if tcn and rules == 'chess' else []
+        if mv and (setup or START).startswith(START): base['eco'], base['opening'], base['bk'] = find_opening(mv)
         if not rec or rules != 'chess':
             games.append(base); continue
-        mv = [tuple(x) for x in decode_tcn(tcn)] if tcn else []
         try:
             bt, inc = (tcs.split('+') + ['0'])[:2]; bt = float(bt); inc = float(inc)
         except Exception:
@@ -547,7 +566,7 @@ def run(analysis_path, meta_path, outdir, only=None):
             'my_rating': (mine.get('rating') or 0) + (mine.get('ratingDiff') or 0) if mine.get('rating') else None,
             'my_pre': mine.get('rating'), 'prov': bool(mine.get('provisional')),
             'opp_rating': theirs.get('rating'), 'opponent': (theirs.get('user') or {}).get('name', 'Anonymous'),
-            'opp_country': flag if re.match(r'^[A-Z]{2}$', flag) else None, 'opening': norm_open((op.get('name') or 'Unknown').split(':')[0]),
+            'opp_country': flag if re.match(r'^[A-Z]{2}$', flag) else None, 'opening': (op.get('name') or 'Unknown').split(':')[0],
             'eco': op.get('eco', ''), 'eco_url': f"https://lichess.org/opening/{(op.get('name') or '').replace(' ', '_')}" if op.get('name') else '',
             'chesscom_accuracy': None, 'analyzed': False,
         }
@@ -555,6 +574,7 @@ def run(analysis_path, meta_path, outdir, only=None):
         if res == 'D':   # Lichess only says "draw" (or that the time ran out, against too little material to win)
             if base['how'] == 'draw': base['how'] = draw_kind(mv)
             elif base['how'] == 'timeout': base['how'] = 'timevsinsufficient'
+        if mv: base['eco'], base['opening'], base['bk'] = find_opening(mv)
         if not rec:
             games.append(base); continue
         clocks = [c / 100 for c in (lg.get('clocks') or [])]
@@ -566,7 +586,7 @@ def run(analysis_path, meta_path, outdir, only=None):
             continue
         tk = crec.get('tk') if crec.get('tkv') == TRICKY_V else None
         r_me = base.get('my_pre') or base.get('my_rating') or 1500; r_opp = base.get('opp_rating') or 1500
-        prev_to = None
+        prev_to = prev_cap = None   # where the last move landed, and the same if it captured something
         E = [0 if v is None else v for v in Eraw]
         n = len(mv)
         if n == 0 or len(E) != n + 1:
@@ -575,7 +595,7 @@ def run(analysis_path, meta_path, outdir, only=None):
         board = Board()
         d_san, d_cls, d_best, d_tk, d_tac, d_alt = [], [], [], {}, [], {}
         stats = {s: {'acc': [], 'cpl': [], 'q': Counter(), 'piece_n': Counter(), 'piece_acc': defaultdict(float),
-                     'phase_n': Counter(), 'phase_acc': defaultdict(float), 'phase_bl': Counter(),
+                     'phase_n': Counter(), 'phase_acc': defaultdict(float),
                      't_opp': Counter(), 't_found': Counter(), 'hang': Counter(), 'free_opp': 0, 'free_taken': 0,
                      'time': [], 'castle': None, 'castle_ply': None, 'mn': [], 'phc_n': Counter(), 'phc_acc': defaultdict(float), 'phc_bl': Counter()} for s in (0, 1)}
         prev_drop = [0.0, 0.0]
@@ -633,9 +653,9 @@ def run(analysis_path, meta_path, outdir, only=None):
                 ok = e_after >= MATE - 50
                 if ok: S['t_found']['mate'] += 1
                 events.append((gid, k, s, 'mate', ok)); tac(2, ok)
-            if free_sq and best_takes_free:
+            if best_takes_free and sq_index(best[2:4]) != prev_cap:   # taking back where they just took isn't a find
                 S['t_opp']['freepiece'] += 1
-                ok = t in free_sq
+                ok = t in free_sq and drop < 5
                 if ok: S['t_found']['freepiece'] += 1
                 events.append((gid, k, s, 'freepiece', ok)); tac(3, ok)
             # my own pieces left hanging (and it cost something)
@@ -793,7 +813,7 @@ def run(analysis_path, meta_path, outdir, only=None):
                     if tr and tr[0] is not None and tr[0] < TRICKY_P:
                         q = 'Tricky'
                         d_tk[str(k)] = tr
-            prev_drop[s] = drop; prev_to = t
+            prev_drop[s] = drop; prev_to = t; prev_cap = t if info['capture'] else None
             if s == me and q in CATQ:
                 mate_after = abs(E[k + 1]) == MATE
                 try:
@@ -811,7 +831,6 @@ def run(analysis_path, meta_path, outdir, only=None):
             pc = info['piece'] or 'p'
             S['piece_n'][pc] += 1; S['piece_acc'][pc] += acc
             S['phase_n'][ph] += 1; S['phase_acc'][ph] += acc
-            if q == 'Blunder': S['phase_bl'][ph] += 1
             mn = k // 2 + 1
             contested = CONTEST[0] <= w_before <= CONTEST[1]
             S['mn'].append(acc if contested else None)
@@ -838,15 +857,15 @@ def run(analysis_path, meta_path, outdir, only=None):
             d_cls.append(QCODE[q]); d_best.append(best or '')
             board = nb
         end_phase = phase_of(n - 1, board.npm())
-        shape = shape_of(W)
+        shape = shape_of(W, 0 if base['result'] == 'D' else 1 if (base['result'] == 'W') == (me == 0) else -1)
         mineS, oppS = stats[me], stats[1 - me]
         mean = lambda a: round(sum(a) / len(a), 2) if a else None
         # first to leave book
         left_first = None; my_book = None
-        if bp and bp < n:
-            leaver = bp % 2
-            left_first = 'me' if leaver == me else 'opp'
-            my_book = sum(1 for k in range(bp) if k % 2 == me)
+        bk = base.pop('bk', 0)   # measured in the shared book; bp (the site's own line) only decides which moves are classed Book
+        if bk and bk < n:
+            left_first = 'me' if bk % 2 == me else 'opp'
+            my_book = sum(1 for k in range(bk) if k % 2 == me)
 
         def pack(S):
             return {
@@ -855,7 +874,6 @@ def run(analysis_path, meta_path, outdir, only=None):
                 'pn': [S['piece_n'][x] for x in PIECES], 'pa': [cal_sum(S['piece_acc'][x], S['piece_n'][x]) for x in PIECES],
                 'phn': [S['phase_n'][x] for x in ('Opening', 'Middlegame', 'Endgame')],
                 'pha': [cal_sum(S['phase_acc'][x], S['phase_n'][x]) for x in ('Opening', 'Middlegame', 'Endgame')],
-                'phb': [S['phase_bl'][x] for x in ('Opening', 'Middlegame', 'Endgame')],
                 'to': [S['t_opp'][x] for x in TACT], 'tf': [S['t_found'][x] for x in TACT],
                 'hang': [S['hang'][x] for x in 'pnbrq'],
                 'castle': S['castle'], 'castle_phase': S.get('castle_phase'),
@@ -874,7 +892,7 @@ def run(analysis_path, meta_path, outdir, only=None):
             base['detail']['alt'] = d_alt
         if clocks:  # remaining clock after each move, for the game review's player clocks
             base['detail'].update({'clk': [round(float(c), 1) for c in clocks[:n]], 'clk0': bt, 'inc': inc})
-        base.update({'analyzed': True, 'plies': n, 'shape': shape, 'end_phase': end_phase, 'book_plies': bp,
+        base.update({'analyzed': True, 'plies': n, 'shape': shape, 'end_phase': end_phase, 'book_plies': bk,
                      'left_book_first': left_first, 'my_book_moves': my_book, 'me': mp, 'opp': op_,
                      'best_winpct': round(max((W[k] if me == 0 else 100 - W[k]) for k in range(min(10, n), n + 1)), 1) if n > 10 else None,
                      'worst_winpct': round(min((W[k] if me == 0 else 100 - W[k]) for k in range(min(10, n), n + 1)), 1) if n > 10 else None})

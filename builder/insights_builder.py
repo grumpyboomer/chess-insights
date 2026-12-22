@@ -830,6 +830,7 @@ def build(opts):
     shutil.copy(os.path.join(HERE, 'ux_redirect.html'), os.path.join(rep, 'ux.html'))   # the old UX version's address
     if os.path.isdir(os.path.join(HERE, 'sf')):  # analysis board: chess.js + Stockfish 19 for the browser
         shutil.copytree(os.path.join(HERE, 'sf'), os.path.join(rep, 'sf'), dirs_exist_ok=True)
+    shutil.copytree(os.path.join(HERE, 'lib'), os.path.join(rep, 'lib'), dirs_exist_ok=True)   # d3 and topojson, served with the page
     for f in os.listdir(rep):
         if f.startswith('abdh2005_'):
             os.replace(os.path.join(rep, f), os.path.join(rep, f.replace('abdh2005', key)))

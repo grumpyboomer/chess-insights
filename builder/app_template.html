@@ -6,8 +6,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson.min.js"></script>
 <style>
 /* Layout: left section rail + main column (filter row, section header, card grids). Warm charcoal with green, teal accuracy. */
 :root {
@@ -16,7 +16,7 @@
   --win: #5d8f2e; --draw: #8b8987; --loss: #c0322f; --grid: #ebe9e5; --up: #5d8f2e; --down: #c0322f; --cmp: #77746f;
   --sq-l: #ecdab9; --sq-d: #ae8a68; --land: #e8e6e1; --seq0: #e6f0da; --seq1: #b5d58f; --seq2: #81b64c; --seq3: #4a7524;
   --q-brilliant: #1a9e98; --q-great: #4f7fa8; --q-best: #6fa23c; --q-excellent: #86a93f; --q-good: #85a07a; --q-book: #9b7b58;
-  --q-inaccuracy: #d4a60f; --q-mistake: #d97f1e; --q-miss: #e05a44; --q-blunder: #c0322f; --inset: #f7f6f3; --gold: #c99a06;
+  --q-inaccuracy: #d4a60f; --q-mistake: #d97f1e; --q-miss: #e05a44; --q-blunder: #c0322f; --inset: #f7f6f3; --gold: #8f6b00;
   --font: "Figtree", "Segoe UI", system-ui, sans-serif;
   --r: 12px; --shadow: 0 1px 2px rgb(30 29 26 / .06), 0 1px 3px rgb(30 29 26 / .08);
 }
@@ -36,7 +36,7 @@
   --q-brilliant: #1baca6; --q-great: #5b8bb5; --q-best: #81b64c; --q-excellent: #96bc4b; --q-good: #96af8b; --q-book: #a88865;
   --q-inaccuracy: #f7c631; --q-mistake: #e6912c; --q-miss: #ee6b55; --q-blunder: #ca3431; --inset: #1e1d1a; --gold: #f7c631;
   --shadow: none; color-scheme: dark; }
-html, body { background: var(--bg); color: var(--fg); }
+html, body { background: var(--bg); color: var(--fg); margin: 0; }
 body { font-family: var(--font); font-size: 15px; line-height: 1.45; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--rail); }
 button { font-family: inherit; }
@@ -152,7 +152,7 @@ details.drill ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid;
 .tile .foot2 { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13.5px; color: var(--muted); }
 .tile .foot2 b { color: var(--fg); font-variant-numeric: tabular-nums; }
 .wdlbar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; gap: 2px; }
-.wdlbar button { border: 0; padding: 0 8px; font: 800 12.5px var(--font); color: #fff; text-align: left; cursor: pointer; min-width: 0; overflow: hidden; white-space: nowrap; }
+.wdlbar button { border: 0; padding: 0; font: 800 12.5px/26px var(--font); color: #fff; text-align: left; cursor: pointer; min-width: 0; overflow: hidden; white-space: nowrap; }
 .wdlbar button:hover { filter: brightness(1.1); }
 .inset { background: var(--inset); border-radius: 10px; padding: 10px 8px 6px; }
 .cols2 { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
@@ -163,7 +163,7 @@ details.drill ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid;
 .restiles button:hover { border-color: var(--accent); }
 .restiles span { font-size: 12.5px; color: var(--muted); font-weight: 600; } .restiles b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .subh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 6px 0 0; font-size: 14.5px; font-weight: 700; }
-.ch .weak { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--down); }
+.ch .weak { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--loss-t); }
 .subh em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--down); }
 .streak { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .lnkbig { all: unset; cursor: pointer; border-radius: 6px; transition: filter .15s, transform .15s; }
@@ -171,10 +171,14 @@ details.drill ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid;
 .lnkbig:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .streak .big2 { font-size: 36px; font-weight: 800; color: var(--gold); line-height: 1.05; font-variant-numeric: tabular-nums; }
 .streak .cur { font: 700 13px var(--font); padding: 3px 9px; border-radius: 6px; }
-.streak .cur.W { color: var(--up); background: color-mix(in srgb, var(--up) 18%, transparent); } .streak .cur.L { color: var(--down); background: color-mix(in srgb, var(--down) 18%, transparent); } .streak .cur.D { color: var(--muted); background: var(--panel-2); }
+.streak .cur.W { color: var(--win-t); background: color-mix(in srgb, var(--up) 12%, transparent); } .streak .cur.L { color: var(--loss-t); background: color-mix(in srgb, var(--down) 12%, transparent); } .streak .cur.D { color: var(--muted); background: var(--panel-2); }
 
 .wdlmini { display: flex; height: 18px; border-radius: 4px; overflow: hidden; gap: 1px; font: 800 11px/18px var(--font); color: #fff; }
-.wdlmini i { font-style: normal; text-align: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+.wdlmini i { font-style: normal; min-width: 0; overflow: hidden; white-space: nowrap; }
+/* a label that doesn't fit its bar wraps under it, out of sight, instead of being cut in half */
+.wdlmini i, .wdlbar button { display: flex; flex-wrap: wrap; justify-content: center; }
+.wdlmini i::before, .wdlbar button::before { content: ""; width: 0; height: 100%; }
+.chart .pickable:focus { outline: none; } .chart .pickable:focus-visible { stroke: var(--focus); stroke-width: 2.5; }
 .blist { display: grid; gap: 9px; font-size: 13.5px; }
 .blist button { all: unset; display: grid; gap: 4px; cursor: pointer; }
 .blist button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
@@ -302,7 +306,7 @@ button.qrow { cursor: pointer; } button.qrow:hover { background: var(--panel-2);
 tr.sel td { background: var(--accent-bg); }
 .drillhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .gtable td.op { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-.res-W { color: var(--win-t); font-weight: 700; } .res-L { color: var(--loss); font-weight: 700; } .res-D { color: var(--draw); font-weight: 700; }
+.res-W { color: var(--win-t); font-weight: 700; } .res-L { color: var(--loss); font-weight: 700; } .res-D { color: var(--muted); font-weight: 700; }
 .hint { font-size: 12px; color: var(--muted); }
 /* key takeaways */
 .takeaways { display: grid; gap: 4px; }
@@ -347,7 +351,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 1120px) { .gtable .c-op { display: none; } }
 @media (max-width: 720px) { .gtable .c-game, .gtable .c-li { display: none; } .gtable td.c-opp { max-width: 130px; } }
 .gtable td.c-res { white-space: normal; max-width: 150px; }
-.gtable td.c-opp, .gtable td.op { max-width: 170px; }
+.gtable td.c-opp, .gtable td.op { max-width: 190px; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 1500px) { .gtable .c-shape { display: none; } }
 @media (max-width: 720px) {
   th, td { padding: 7px 5px; }
@@ -367,6 +371,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 .otable td:first-child { white-space: normal; min-width: 120px; }
 .otable .omini { min-width: 84px !important; }
 @media (max-width: 720px) { .tbl td:first-child { white-space: normal; } .rivals td:first-child { max-width: none; } .rivals td:first-child .hint { display: block; } .otable .omini { min-width: 70px !important; } .rivals .wdlmini { min-width: 56px; } .rivals th:nth-child(3), .rivals td:nth-child(3) { display: none; } }
+@media (max-width: 380px) { #page .tbl th, #page .tbl td { padding-inline: 2px; } }
 .pillrow { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 
 .rlist { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 10px; align-items: baseline; font-size: 14px; }
@@ -384,7 +389,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 .rivals td:first-child { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .ms { display: flex; flex-wrap: wrap; gap: 8px; }
 .msrow { all: unset; cursor: pointer; display: grid; gap: 1px; padding: 8px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); min-width: 92px; }
-.msrow b { font-size: 18px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.msrow b { font-size: 18px; font-weight: 800; color: var(--win-t); font-variant-numeric: tabular-nums; }
 .msrow span { font-size: 12.5px; } .msrow em { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .msrow:hover { border-color: var(--accent); } .msrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .tr-grid { display: grid; grid-template-columns: minmax(0, min(560px, calc(100vh - 220px))) minmax(260px, 380px); gap: 24px; justify-content: center; align-items: start; }
@@ -630,6 +635,10 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 .res-L, .d-down, .dchip.down { color: var(--loss-t); }
 .wdlmini i[style*="--win"], .wdlbar button[style*="--win"] { color: var(--on-win); }
 .wdlmini i[style*="--draw"], .wdlbar button[style*="--draw"] { color: #17200c; }
+@media (max-width: 860px) {
+  details.drill ul { gap: 0; max-height: 330px; } details.drill summary { padding: 8px 0; }
+  details.drill li .lnk { display: inline-block; padding: 11px 0; } details.drill li a.lnk { padding-inline: 12px; }
+}
 .dchip.up { background: color-mix(in srgb, var(--up) 11%, transparent); } .dchip.down { background: color-mix(in srgb, var(--down) 11%, transparent); }
 
 /* ---- design review ---- */
@@ -706,10 +715,11 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <span id="chips"></span>
     </div>
     <div id="page"><div class="loading">Loading your games…</div></div>
-    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 3 points of chess.com's number in a typical game). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow chess.com's documented system: expected points on a logistic curve (k = 0.0035), with Excellent / Good / Inaccuracy / Mistake / Blunder at 2 / 5 / 10 / 20 points of win chance lost against Stockfish's best move. A Blunder must also lose material or allow a forced mate (otherwise it's a Mistake); a Miss is letting your opponent's error go while you were winning; Book, forced moves and Great follow WintrChess's replica of chess.com's rules, and Brilliant is WintrChess's rule exactly (only moves it rates Best can be brilliant). Tricky (chess.com's practical-trap class) is a Good move or Inaccuracy that sacrifices material or makes a threat (not a retreat or a recapture) where Maia-2, a model of human moves trained by rating, predicts that under half of players at the replier's rating would find a reply that holds (one losing under 10 points of win chance against Stockfish's best reply). Lichess opponents' countries come from their optional profile flag.</p>
+    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 4 points of chess.com's number in a typical game; perfect play is 100). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow chess.com's documented system: expected points on a logistic curve (k = 0.0035), with Excellent / Good / Inaccuracy / Mistake / Blunder at 2 / 5 / 10 / 20 points of win chance lost against Stockfish's best move. A Blunder must also lose material or allow a forced mate (otherwise it's a Mistake); a Miss is letting your opponent's error go while you were winning; Book, forced moves and Great follow WintrChess's replica of chess.com's rules, and Brilliant is WintrChess's rule exactly (only moves it rates Best can be brilliant). Tricky (chess.com's practical-trap class) is a Good move or Inaccuracy that sacrifices material or makes a threat (not a retreat or a recapture) where Maia-2, a model of human moves trained by rating, predicts that under half of players at the replier's rating would find a reply that holds (one losing under 10 points of win chance against Stockfish's best reply). Lichess opponents' countries come from their optional profile flag.</p>
   </main>
 </div>
 
+<script>if (!window.d3 || !window.topojson) document.querySelector('.loading').textContent = 'Part of this page didn\'t load. Check your connection and reload the page.';</script>
 <script>
 (() => {
 const QUAL = ['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder','Superbrilliant','Tricky']; // data order (Superbrilliant and Tricky added last)
@@ -748,12 +758,15 @@ let DATA = null, ALL = [], BYID = new Map(), CURALL = [];
 const myPre = (g) => g.my_pre ?? g.my_rating, oppPre = (g) => g.opp_pre ?? g.opp_rating, gapOf = (g) => oppPre(g) - myPre(g);
 // Positions still in the balance: accuracy and mistakes are compared on these, because once a game is decided almost any move scores well
 const CONTEST = [15, 85], CONTEST_TXT = 'positions still in the balance (15–85% win chance)';
+const cl100 = (v) => (v == null ? v : Math.max(0, Math.min(100, v)));   // a bad stretch can fall below 0 on the rescaled line
+const plain = (t) => (t || '').toLowerCase().replace(/['’]/g, '').replace(/-/g, ' ');
+const N = (n, w) => `${fmt(n)} ${n === 1 ? w : w + 's'}`;
 const contested = (w) => w >= CONTEST[0] && w <= CONTEST[1];
 // accuracy of each of a side's moves, packed one character per move by pipeline.pack_acc (a space = position already decided)
 function eachMn(s, fn) { const [k, b] = DATA.acc_fit, t = (s && s.mn) || ''; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if (c === 32) continue; fn(i + 1, ((c - 35 - (c > 92 ? 1 : 0)) / 0.9) * k + b); } }
 // phase i (0 opening, 1 middlegame, 2 endgame) over a set of games, contested positions only
 const phN = (a, who, i) => sum(a, (x) => side(who)(x).phc[3 * i]);
-const phAcc = (a, who, i) => { const m = phN(a, who, i); return m ? sum(a, (x) => side(who)(x).phc[3 * i + 1]) / m : null; };
+const phAcc = (a, who, i) => { const m = phN(a, who, i); return m ? cl100(sum(a, (x) => side(who)(x).phc[3 * i + 1]) / m) : null; };
 const phBl = (a, who, i) => { const m = phN(a, who, i); return m ? (100 * sum(a, (x) => side(who)(x).phc[3 * i + 2])) / m : null; };
 
 // ---------- filters ----------
@@ -822,7 +835,8 @@ function sbBurst(boardEl, sqName, flip) {
   }
   setTimeout(() => box.remove(), 2000);
 }
-function badge(q) { return h('span', { class: 'badge' + (q === 'Superbrilliant' ? ' sb' : ''), style: 'background:' + qcol(q), text: QSYM[q], 'aria-label': q === 'Superbrilliant' ? 'Super brilliant' : q }); }
+const onQ = (q) => (q === 'Inaccuracy' ? '#1e1d1a' : '#fff');   // white is too faint on the yellow
+function badge(q) { return h('span', { class: 'badge' + (q === 'Superbrilliant' ? ' sb' : ''), style: `background:${qcol(q)};color:${onQ(q)}`, text: QSYM[q], 'aria-label': q === 'Superbrilliant' ? 'Super brilliant' : q }); }
 function tipper(box) {
   const t = h('div', { class: 'tip' }); t.hidden = true; box.append(t);
   return { show(x, y, title, rows) { t.replaceChildren(h('div', { class: 't', text: title })); for (const r of rows) { const d = h('div'); if (r[1]) d.append(h('span', { class: 'sw', style: 'background:' + r[1] })); d.append(document.createTextNode(r[0])); t.append(d); } t.hidden = false; const W = box.clientWidth; t.style.left = Math.max(0, Math.min(W - t.offsetWidth, x + 12)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px'; }, hide() { t.hidden = true; } };
@@ -834,11 +848,11 @@ const empty = (box) => box.replaceChildren(h('div', { class: 'empty', text: 'No 
 // donut: parts [{label, v, color}], center text
 function donut(box, parts, center, sub) {
   box.replaceChildren(); const tot = d3.sum(parts, (p) => p.v); if (!tot) return empty(box);
-  const S0 = 160, r = S0 / 2, svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${S0} ${S0}`).attr('role', 'img').attr('aria-label', parts.map((p) => `${p.label} ${pct(p.v / tot)}`).join(', '));
+  const S0 = 160, r = S0 / 2, svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${S0} ${S0}`).attr('role', parts.some((p) => p.pick) ? 'group' : 'img').attr('aria-label', parts.map((p) => `${p.label} ${pct(p.v / tot)}`).join(', '));
   const arcs = d3.pie().sort(null).value((p) => p.v).padAngle(0.02)(parts.filter((p) => p.v > 0));
   const arc = d3.arc().innerRadius(r * 0.66).outerRadius(r - 2).cornerRadius(3); const tt = tipper(box);
   svg.append('g').attr('transform', `translate(${r},${r})`).selectAll('path').data(arcs).join('path').attr('d', arc).attr('fill', (d) => d.data.color)
-    .attr('class', (d) => (d.data.pick ? 'pickable' : null)).on('click', (ev, d) => openGames(d.data.pick))
+    .each(function (d) { tap(d3.select(this), d.data.pick, `${d.data.label} ${pct(d.data.v / tot)}`); })
     .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, box); tt.show(px, py, d.data.label, [[`${fmt(d.data.v)} · ${pct1(d.data.v / tot)}`, d.data.color]].concat(d.data.pick ? [['Click to see these games']] : [])); }).on('pointerleave', () => tt.hide());
   svg.append('text').attr('x', r).attr('y', r - 2).attr('text-anchor', 'middle').style('fill', css('--fg')).style('font', '800 26px ' + css('--font')).text(center);
   if (sub) svg.append('text').attr('x', r).attr('y', r + 18).attr('text-anchor', 'middle').style('font-size', '12px').text(sub);
@@ -861,11 +875,10 @@ function stackH(box, rows) {
   rows.forEach((r, i) => {
     const g = svg.append('g').attr('transform', `translate(0,${i * (bh + gap + lh) + lh})`);
     (top ? g.append('text').attr('x', 0).attr('y', -6) : g.append('text').attr('x', lw - 12).attr('y', bh / 2).attr('dy', '.35em').attr('text-anchor', 'end')).style('fill', css('--fg')).style('font-size', '13px').text(r.label);
-    let a0 = 0; [r.W, r.D, r.L].forEach((v, k) => { const sh = r.n ? v / r.n : 0; if (sh > 0) g.append('rect').attr('x', x(a0) + (a0 > 0 ? 1 : 0)).attr('width', Math.max(0, x(a0 + sh) - x(a0) - (a0 > 0 ? 1 : 0))).attr('height', bh).attr('rx', 4).attr('fill', cols[k][1]); if (sh >= 0.12 && x(a0 + sh) - x(a0) >= 38) g.append('text').attr('x', x(a0) + 7).attr('y', bh / 2).attr('dy', '.35em').style('fill', '#fff').style('font', '700 11.5px ' + css('--font')).text(pct(sh)); a0 += sh; });
+    let a0 = 0; [r.W, r.D, r.L].forEach((v, k) => { const sh = r.n ? v / r.n : 0; if (sh > 0) g.append('rect').attr('x', x(a0) + (a0 > 0 ? 1 : 0)).attr('width', Math.max(0, x(a0 + sh) - x(a0) - (a0 > 0 ? 1 : 0))).attr('height', bh).attr('rx', 4).attr('fill', cols[k][1]); if (sh >= 0.12 && x(a0 + sh) - x(a0) >= 38) g.append('text').attr('x', x(a0) + 7).attr('y', bh / 2).attr('dy', '.35em').style('fill', k === 1 ? '#17200c' : k ? '#fff' : css('--on-win')).style('font', '700 11.5px ' + css('--font')).text(pct(sh)); a0 += sh; });
     g.append('text').attr('x', W - nw + 8).attr('y', bh / 2).attr('dy', '.35em').text(fmt(r.n));
-    g.append('rect').attr('y', -gap / 2 - lh).attr('width', W).attr('height', bh + gap + lh).attr('fill', 'transparent')
-      .attr('class', r.pick ? 'pickable' : null).on('click', () => openGames(r.pick))
-      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, box); tt.show(px, py, `${r.label} · ${fmt(r.n)} games`, [[`Win ${pct1(r.W / r.n || 0)} (${fmt(r.W)})`, cols[0][1]], [`Draw ${pct1(r.D / r.n || 0)} (${fmt(r.D)})`, cols[1][1]], [`Loss ${pct1(r.L / r.n || 0)} (${fmt(r.L)})`, cols[2][1]]].concat(r.pick ? [['Click to see these games']] : [])); }).on('pointerleave', () => tt.hide());
+    g.append('rect').attr('y', -gap / 2 - lh).attr('width', W).attr('height', bh + gap + lh).attr('fill', 'transparent').call(tap, r.pick, r.label)
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, box); tt.show(px, py, `${r.label} · ${N(r.n, 'game')}`, [[`Win ${pct1(r.W / r.n || 0)} (${fmt(r.W)})`, cols[0][1]], [`Draw ${pct1(r.D / r.n || 0)} (${fmt(r.D)})`, cols[1][1]], [`Loss ${pct1(r.L / r.n || 0)} (${fmt(r.L)})`, cols[2][1]]].concat(r.pick ? [['Click to see these games']] : [])); }).on('pointerleave', () => tt.hide());
   });
 }
 // horizontal value bars with optional comparison tick
@@ -884,9 +897,8 @@ function barsH(box, rows, opts = {}) {
     if (r.v != null) g.append('rect').attr('x', lw).attr('width', Math.max(2, x(r.v) - lw)).attr('height', bh).attr('rx', 4).attr('fill', r.color || color);
     if (r.c != null && showCmp) g.append('line').attr('x1', x(r.c)).attr('x2', x(r.c)).attr('y1', -4).attr('y2', bh + 4).attr('stroke', css('--fg')).attr('stroke-width', 2.5).attr('stroke-dasharray', '3 2');
     g.append('text').attr('x', W - 60).attr('y', bh / 2).attr('dy', '.35em').style('fill', css('--fg')).style('font-weight', '700').text(r.v == null ? '—' : opts.fmt(r.v));
-    g.append('rect').attr('y', -gap / 2).attr('width', W).attr('height', bh + gap).attr('fill', 'transparent')
-      .attr('class', r.pick ? 'pickable' : null).on('click', () => openGames(r.pick))
-      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, box); const rr = [[(opts.name || 'You') + ': ' + (r.v == null ? '—' : opts.fmt(r.v)), r.color || color]]; if (r.c != null && showCmp) rr.push([cmpName() + ': ' + opts.fmt(r.c), css('--fg')]); if (r.n != null) rr.push([fmt(r.n) + ' ' + (opts.unit || 'games')]); if (r.pick) rr.push(['Click to see these games']); tt.show(px, py, r.label, rr); }).on('pointerleave', () => tt.hide());
+    g.append('rect').attr('y', -gap / 2).attr('width', W).attr('height', bh + gap).attr('fill', 'transparent').call(tap, r.pick, r.label)
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, box); const rr = [[(opts.name || 'You') + ': ' + (r.v == null ? '—' : opts.fmt(r.v)), r.color || color]]; if (r.c != null && showCmp) rr.push([cmpName() + ': ' + opts.fmt(r.c), css('--fg')]); if (r.n != null) rr.push([N(r.n, (opts.unit || 'games').slice(0, -1))]); if (r.pick) rr.push(['Click to see these games']); tt.show(px, py, r.label, rr); }).on('pointerleave', () => tt.hide());
   });
 }
 function columns(box, data, opts = {}) {
@@ -897,17 +909,22 @@ function columns(box, data, opts = {}) {
   const keys = opts.keys; const tot = (d) => (keys ? d3.sum(keys, (k) => d[k[0]]) : d.v);
   const y = d3.scaleLinear([0, opts.max ?? (d3.max(data, tot) || 1)], [H - m.b, m.t]).nice();
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(opts.yfmt || d3.format('~s')).tickSize(-(W - m.l - m.r))).call(axisStyle);
-  const every = Math.max(1, Math.ceil(data.length / Math.floor((W - m.l) / 64)));
+  const every = Math.max(1, Math.ceil((d3.max(data, (d) => d.label.length) * 7.5 + 8) / x.step()));   // only skip labels that would touch
   svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(data.map((d) => d.key).filter((_, i) => i % every === 0)).tickFormat((k) => data.find((d) => d.key === k).label).tickSize(0).tickPadding(9)).call(axisStyle);
-  const tt = tipper(box); const bw = Math.min(30, x.bandwidth());
+  const tt = tipper(box); const bw = Math.min(30, x.bandwidth()), bx = (d) => x(d.key) + (x.bandwidth() - bw) / 2;   // bars centred over their labels
   for (const d of data) {
     const g = svg.append('g'); let y0 = 0;
-    if (keys) keys.forEach(([k, c], i) => { const v = d[k]; if (!v) return; const top = y(y0 + v), bot = y(y0); g.append('rect').attr('x', x(d.key)).attr('width', bw).attr('y', top).attr('height', Math.max(0, bot - top - (i > 0 ? 1.5 : 0))).attr('rx', 3).attr('fill', c); y0 += v; });
-    else g.append('rect').attr('x', x(d.key)).attr('width', bw).attr('y', y(d.v || 0)).attr('height', y(0) - y(d.v || 0)).attr('rx', 3).attr('fill', opts.color || css('--accent-2'));
-    g.append('rect').attr('x', x(d.key) - (x.step() * x.paddingInner()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-      .attr('class', d.pick ? 'pickable' : null).on('click', () => openGames(d.pick))
+    if (keys) keys.forEach(([k, c], i) => { const v = d[k]; if (!v) return; const top = y(y0 + v), bot = y(y0); g.append('rect').attr('x', bx(d)).attr('width', bw).attr('y', top).attr('height', Math.max(0, bot - top - (i > 0 ? 1.5 : 0))).attr('rx', 3).attr('fill', c); y0 += v; });
+    else g.append('rect').attr('x', bx(d)).attr('width', bw).attr('y', y(d.v || 0)).attr('height', y(0) - y(d.v || 0)).attr('rx', 3).attr('fill', opts.color || css('--accent-2'));
+    g.append('rect').attr('x', x(d.key) - (x.step() * x.paddingInner()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent').call(tap, d.pick, d.title || d.label)
       .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, box); tt.show(px, py, d.title || d.label, opts.tip(d).concat(d.pick ? [['Click to see these games']] : [])); }).on('pointerleave', () => tt.hide());
   }
+}
+// one date format per axis, with room for every label; monthly charts put a label under a month they have
+function dateAxis(x, w, months) {
+  const max = Math.max(2, Math.floor(w / 84)); let t = months || x.ticks(max); if (t.length > max) { const k = Math.ceil(t.length / max); t = t.filter((_, i) => i % k === 0); }
+  const days = t.length > 1 ? (t[1] - t[0]) / 864e5 : 0;
+  return d3.axisBottom(x).tickValues(t).tickFormat(d3.utcFormat(months || days >= 27 ? '%b %Y' : '%b %-d')).tickSize(0).tickPadding(9);
 }
 function lines(box, series, opts = {}) {
   box.replaceChildren(); const all = series.flatMap((s) => s.pts); if (!all.length) return empty(box);
@@ -917,7 +934,7 @@ function lines(box, series, opts = {}) {
   const x = (isDate ? d3.scaleUtc : d3.scaleLinear)(d3.extent(all, (p) => p.x), [m.l, W - m.r]);
   const y = d3.scaleLinear(opts.ydomain || d3.extent(all, (p) => p.y), [H - m.b, m.t]).nice();
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(opts.yfmt || d3.format('~s')).tickSize(-(W - m.l - m.r))).call(axisStyle);
-  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickFormat(opts.xfmt || null).tickSize(0).tickPadding(9)).call(axisStyle);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(isDate ? dateAxis(x, W - m.l - m.r, opts.monthly && series[0].pts.map((p) => p.x)) : d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickSize(0).tickPadding(9)).call(axisStyle);
   const ln = d3.line().x((p) => x(p.x)).y((p) => y(p.y)).defined((p) => p.y != null); const ends = [];
   if (opts.area && series[0]?.pts.length) { const grad = 'g' + Math.random().toString(36).slice(2); const lg = svg.append('defs').append('linearGradient').attr('id', grad).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1); [[0, .28], [1, 0]].forEach(([o, a]) => lg.append('stop').attr('offset', o).style('stop-color', series[0].color).style('stop-opacity', a)); svg.append('path').attr('d', d3.area().x((p) => x(p.x)).y0(H - m.b).y1((p) => y(p.y))(series[0].pts)).attr('fill', `url(#${grad})`); }
   for (const s of series) {
@@ -944,8 +961,12 @@ function ring(box, value, label, color) {
   g.append('text').attr('text-anchor', 'middle').attr('dy', '1.9em').style('font-size', '11.5px').text(label);
 }
 const hasQ = (q, who = 'me') => (g) => g[who === 'me' ? 'me' : 'op'] && g[who === 'me' ? 'me' : 'op'].q[QUAL.indexOf(q)] > 0;
-function openGames(pick) { if (!pick) return; S.drill = pick; go('games'); }
-const P = (label, fn) => ({ label, fn });
+// 15, 16: a list opens on its own: no game left open above it, no old search text
+function openGames(pick) { if (!pick) return; S.drill = pick; S.view = null; S.gq = ''; go('games'); }
+// P: the games most charts count (analysed, 10+ moves). PA: every game in the filters, for charts that count the short ones too.
+const P = (label, fn) => ({ label, fn }), PA = (label, fn) => ({ label, fn, all: true });
+// charts are buttons too: reachable and pressed with the keyboard
+const tap = (el, pick, label) => { el.attr('class', pick ? 'pickable' : null).on('click', () => openGames(pick)); if (pick) el.attr('tabindex', 0).attr('role', 'button').attr('aria-label', label + ': see these games').on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openGames(pick); } }); return el; };
 function gameLink(g, ply, text) { const href = gameUrl(g, ply); return h('a', { class: 'lnk', href, target: '_blank', rel: 'noopener', text }); }
 // Open the whole game on Lichess's analysis board, at a given move, from your side of the board
 function lichessUrl(g, ply) {
@@ -1002,7 +1023,7 @@ function boardSvg(fen, flip, arrows = [], hi = [], opts = {}) {
       if (motion) later.push(() => { ring.style.transformOrigin = `${cx}px ${cy}px`; ring.style.transformBox = 'view-box'; ring.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 1300, iterations: Infinity, easing: 'ease-out' }); sqg.animate([{ fillOpacity: .12 }, { fillOpacity: .38 }, { fillOpacity: .12 }], { duration: 1600, iterations: Infinity }); });
     }
     g.append(el('circle', { cx, cy, r, fill, stroke: '#fff', 'stroke-width': 1.6 }));
-    const sym = QSYM[q]; const t = el('text', { x: cx, y: cy + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-size': sym.length > 2 ? r * 0.8 : sym.length > 1 ? r * 0.95 : r * 1.2, 'font-weight': 800, 'font-family': 'Figtree, "Segoe UI", sans-serif' }); t.textContent = sym; g.append(t);
+    const sym = QSYM[q]; const t = el('text', { x: cx, y: cy + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: onQ(q), 'font-size': sym.length > 2 ? r * 0.8 : sym.length > 1 ? r * 0.95 : r * 1.2, 'font-weight': 800, 'font-family': 'Figtree, "Segoe UI", sans-serif' }); t.textContent = sym; g.append(t);
     svg.append(g);
     if (motion && slides.size) later.push(() => g.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 180, delay: DUR - 30, easing: 'ease-out', fill: 'backwards' }));
     g.style.transformOrigin = `${cx}px ${cy}px`; g.style.transformBox = 'view-box';
@@ -1020,7 +1041,7 @@ const PAGES = {};
 function comboChart(box, buckets, opts) {
   box.replaceChildren(); if (!buckets.length) return empty(box);
   const W = Math.max(320, box.clientWidth || 640), H = opts.h || 300, m = { t: 14, r: 46, b: 26, l: 48 }, volH = 58, lb = H - m.b - volH - 14;
-  const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Rating, accuracy and games per period');
+  const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'group').attr('aria-label', 'Rating, accuracy and games per period');
   const x = d3.scaleBand(buckets.map((d) => d.key), [m.l, W - m.r]).padding(0.28), cx = (d) => x(d.key) + x.bandwidth() / 2;
   const rp = buckets.filter((d) => d.rating != null), ap = buckets.filter((d) => d.acc != null);
   const yR = d3.scaleLinear(rp.length ? d3.extent(rp, (d) => d.rating) : [0, 1], [lb, m.t]).nice();
@@ -1041,9 +1062,9 @@ function comboChart(box, buckets, opts) {
   }
   if (ap.length) svg.append('path').attr('d', d3.line().x(cx).y((d) => yA(d.acc)).curve(d3.curveMonotoneX)(ap)).attr('fill', 'none').attr('stroke', css('--acc')).attr('stroke-width', 2.2).attr('stroke-dasharray', '6 4');
   const tt = tipper(box); const hl = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--muted')).attr('stroke-dasharray', '2 3').attr('opacity', 0);
-  for (const d of buckets) svg.append('rect').attr('x', x(d.key) - (x.step() * x.paddingInner()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent').attr('class', 'pickable')
-    .on('click', () => openGames(d.pick))
-    .on('pointermove', (ev) => { hl.attr('x1', cx(d)).attr('x2', cx(d)).attr('opacity', 1); const [px, py] = d3.pointer(ev, box); tt.show(px, py, d.title, [[`Rating ${d.rating == null ? '—' : fmt(d.rating)}${opts.ratingName ? ' (' + opts.ratingName + ')' : ''}`, css('--accent')], [`Accuracy ${d.acc == null ? '—' : f1(d.acc)}`, css('--acc')], [`${fmt(d.W + d.D + d.L)} games: ${d.W} W · ${d.D} D · ${d.L} L`], ['Click to see these games']]); })
+  for (const d of buckets) svg.append('rect').attr('x', x(d.key) - (x.step() * x.paddingInner()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent').call(tap, d.pick, `${d.title}, ${N(d.W + d.D + d.L, 'game')}`)
+    .on('blur', () => { tt.hide(); hl.attr('opacity', 0); })
+    .on('pointermove focus', (ev) => { hl.attr('x1', cx(d)).attr('x2', cx(d)).attr('opacity', 1); const [px, py] = ev.type === 'focus' ? [cx(d) * box.clientWidth / W, 60] : d3.pointer(ev, box); tt.show(px, py, d.title, [[`Rating ${d.rating == null ? '—' : fmt(d.rating)}${opts.ratingName ? ' (' + opts.ratingName + ')' : ''}`, css('--accent')], [`Accuracy ${d.acc == null ? '—' : f1(d.acc)}`, css('--acc')], [`${N(d.W + d.D + d.L, 'game')}: ${d.W} W · ${d.D} D · ${d.L} L`], ['Click to see these games']]); })
     .on('pointerleave', () => { tt.hide(); hl.attr('opacity', 0); });
 }
 // stalemate: whoever made the last move delivered it
@@ -1065,6 +1086,7 @@ function barList(rows, color) {
   for (const r of rows) box.append(h('button', { onclick: () => r.pick && openGames(r.pick), title: r.pick ? 'See these games' : '' }, h('div', { class: 'top' }, h('span', { text: r.label }), h('b', { text: `${pct(r.v / tot)} · ${fmt(r.v)}` })), h('div', { class: 'trk' }, h('i', { style: `width:${(100 * r.v) / tot}%;background:${color}` }))));
   return box;
 }
+const PROV = 'Provisional: Lichess isn\'t sure of this rating yet';
 const cmpDelta = (cur, prev, f) => (S.cmp === 'opp' ? f(cur, 'opp') : S.cmp === 'past' && prev ? f(prev, 'me') : null);
 const cmpWord = () => (S.cmp === 'opp' ? 'vs opponents' : 'vs previous period');
 function deltaChip(v, f, suffix = '') { if (v == null || Number.isNaN(v)) return null; const cls = Math.abs(v) < 0.05 ? 'flat' : v > 0 ? 'up' : 'down'; return h('span', { class: 'dchip ' + cls, text: (v > 0 ? '+' : v < 0 ? '−' : '±') + f(Math.abs(v)) + suffix }); }
@@ -1080,10 +1102,10 @@ PAGES.overview = (cur, prev, root) => {
     const phs = PHASES.map((p, i) => [p, phAcc(cur, 'me', i)]).filter(([, v]) => v != null);
     if (phs.length === 3) { const wk = phs.reduce((a, b) => (b[1] < a[1] ? b : a)), st = phs.reduce((a, b) => (b[1] > a[1] ? b : a)); if (st[1] - wk[1] >= 3) items.push(['neg', '▼', [`Your `, h('b', { text: wk[0].toLowerCase() }), ` is your weakest phase (${f1(wk[1])} accuracy), your `, h('b', { text: st[0].toLowerCase() }), ` your strongest (${f1(st[1])}), counting positions still in the balance.`], () => go('phases'), 'Phases']); }
     const L = CURALL.filter((g) => g.result === 'L'), Lm = L.filter((g) => g.how === 'checkmated').length, Lt = L.filter((g) => g.how === 'timeout');
-    if (L.length >= 20 && Lt.length / L.length >= 0.3) items.push(['neg', '⏱', [h('b', { text: pct(Lt.length / L.length) }), ` of your losses are on time.${Lt.length > Lm ? ' The clock costs you more games than checkmate does.' : ''}`], () => openGames(P('Losses on time', (g) => g.result === 'L' && g.how === 'timeout')), 'See games']);
+    if (L.length >= 20 && Lt.length / L.length >= 0.3) items.push(['neg', '⏱', [h('b', { text: pct(Lt.length / L.length) }), ` of your losses are on time.${Lt.length > Lm ? ' The clock costs you more games than checkmate does.' : ''}`], () => openGames(PA('Losses on time', (g) => g.result === 'L' && g.how === 'timeout')), 'See games']);
     const ops = d3.groups(CURALL.filter((g) => g.opening), (g) => g.color + '|' + g.opening).map(([k, a]) => ({ k, a, r: wdl(a) })).filter((o) => o.r.n >= 25).sort((x, z) => z.r.w - x.r.w);
-    if (ops.length >= 3) { const b = ops[0], [c, o] = b.k.split('|'); items.push(['pos', '▲', [`Your best opening is the `, h('b', { text: o }), ` as ${c}: ${pct(b.r.w)} wins in ${fmt(b.r.n)} games.`], () => openGames(P(`${o} as ${c}`, (g) => g.color === c && g.opening === o)), 'See games']);
-      const w = ops[ops.length - 1], [c2, o2] = w.k.split('|'); if (b.r.w - w.r.w >= 0.1) items.push(['neg', '▼', [`The `, h('b', { text: o2 }), ` as ${c2} is your weakest: ${pct(w.r.w)} wins in ${fmt(w.r.n)} games.`], () => openGames(P(`${o2} as ${c2}`, (g) => g.color === c2 && g.opening === o2)), 'See games']); }
+    if (ops.length >= 3) { const b = ops[0], [c, o] = b.k.split('|'); items.push(['pos', '▲', [`Your best opening is the `, h('b', { text: o }), ` as ${c}: ${pct(b.r.w)} wins in ${fmt(b.r.n)} games.`], () => openGames(PA(`${o} as ${c}`, (g) => g.color === c && g.opening === o)), 'See games']);
+      const w = ops[ops.length - 1], [c2, o2] = w.k.split('|'); if (b.r.w - w.r.w >= 0.1) items.push(['neg', '▼', [`The `, h('b', { text: o2 }), ` as ${c2} is your weakest: ${pct(w.r.w)} wins in ${fmt(w.r.n)} games.`], () => openGames(PA(`${o2} as ${c2}`, (g) => g.color === c2 && g.opening === o2)), 'See games']); }
     const nb = cur.filter((g) => !g.me.q[QUAL.indexOf('Blunder')]), wb = cur.filter((g) => g.me.q[QUAL.indexOf('Blunder')] > 0);
     if (nb.length >= 20 && wb.length >= 20) items.push(['neu', '!', [`Games without a blunder: `, h('b', { text: pct(wdl(nb).w) + ' won' }), `. With one: ${pct(wdl(wb).w)} won. Cutting blunders is your biggest lever.`], () => go('moves'), 'Moves']);
     if (items.length) { const tc = h('div', { class: 'card' }, h('div', { class: 'ch' }, h('h3', { text: 'Key takeaways' }), h('span', { class: 'note', text: 'Click one to see the evidence' }))); const tl = h('div', { class: 'takeaways' });
@@ -1104,34 +1126,34 @@ PAGES.overview = (cur, prev, root) => {
   if (pools.length > 1) {
     const rl = h('div', { class: 'rlist' });
     for (const k of pools) { const [st, tc] = k.split('|'); const a = CURALL.filter((g) => g.site === st && g.time_class === tc && g.my_rating).sort((x, y) => x.end_ts - y.end_ts); const now = a[a.length - 1].my_rating, dd = now - myPre(a[0]);
-      rl.append(h('span', { text: TCNAME[tc] || tc }), h('span', { class: 's', text: st }), h('b', { text: fmt(now) }), h('span', { class: dd >= 0 ? 'd-up' : 'd-down', title: 'Change over the games in this view', text: (dd >= 0 ? '+' : '−') + fmt(Math.abs(dd)) })); }
-    tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Current ratings' }), h('span', { text: 'change' })), rl));
+      rl.append(h('span', { text: TCNAME[tc] || tc }), h('span', { class: 's', text: st }), h('b', { text: fmt(now) + (a[a.length - 1].prov ? '?' : ''), title: a[a.length - 1].prov ? PROV : null }), h('span', { class: dd >= 0 ? 'd-up' : 'd-down', title: 'Change over the games in this view', text: (dd >= 0 ? '+' : '−') + fmt(Math.abs(dd)) })); }
+    tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Current ratings' }), h('span', { text: 'change' })), rl, rl.textContent.includes('?') ? h('div', { class: 'note', style: 'font-size:12px;color:var(--muted)', text: '? = provisional: Lichess isn\'t sure of this rating yet' }) : null));
   } else
   tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Current rating' }), h('span', { text: cSite ? `${cSite} ${TCNAME[cTc] || cTc}` : '' })),
-    h('div', { class: 'val' }, document.createTextNode(rNow == null ? '—' : fmt(rNow)), ra.length > 1 ? deltaChip(rNow - rStart, d3.format('d')) : null, ra.length > 1 ? h('small', { text: 'in this view' }) : null),
-    h('div', { class: 'foot2' }, h('span', {}, document.createTextNode('Peak: '), h('b', { text: peak ? fmt(peak.my_rating) : '—' })),
+    h('div', { class: 'val' }, document.createTextNode(rNow == null ? '—' : fmt(rNow) + (ra[ra.length - 1].prov ? '?' : '')), ra.length > 1 ? deltaChip(rNow - rStart, d3.format('d')) : null, ra.length > 1 ? h('small', { text: 'in this view' }) : null),
+    h('div', { class: 'foot2' }, h('span', {}, document.createTextNode(raP.length && raP.length < ra.length ? 'Peak (without provisional): ' : 'Peak: '), h('b', { text: peak ? fmt(peak.my_rating) : '—' })),
       h('span', {}, document.createTextNode('Best win: '), bestWin ? h('button', { class: 'lnk', style: 'color:var(--up);font-weight:800', text: fmt(bestWin.opp_rating), title: `vs ${bestWin.opponent}, ${bestWin.date}`, onclick: () => openGame(bestWin.id, 0) }) : h('b', { text: '—' })))));
   // 2 accuracy
-  const vsV = S.cmp === 'past' ? (AP == null || A == null ? null : A - AP) : (AO == null || A == null ? null : A - AO);
+  const vsV = A == null ? null : S.cmp === 'past' ? (AP == null ? null : A - AP) : S.cmp === 'opp' ? (AO == null ? null : A - AO) : null;
   const accW = acc(cur.filter((g) => g.color === 'White')), accB = acc(cur.filter((g) => g.color === 'Black'));
   tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Average accuracy' })),
     h('div', { class: 'val', style: 'color:var(--acc)' }, document.createTextNode(A == null ? '—' : f1(A)), deltaChip(vsV, f1), vsV != null ? h('small', { text: S.cmp === 'past' ? 'vs previous period' : 'vs opponents' }) : null),
     h('div', { class: 'foot2' }, h('span', {}, document.createTextNode('♔ White: '), h('b', { text: accW == null ? '—' : f1(accW) })), h('span', {}, document.createTextNode('♚ Black: '), h('b', { text: accB == null ? '—' : f1(accB) })))));
   // 3 results
   const bar = h('div', { class: 'wdlbar' });
-  for (const [k, n, c, l] of [['W', R.W, '--win', 'Wins'], ['D', R.D, '--draw', 'Draws'], ['L', R.L, '--loss', 'Losses']]) if (n) bar.append(h('button', { style: `flex:${n};background:var(${c})`, title: `${l}: ${fmt(n)} (${pct1(n / R.n)})`, text: n / R.n >= 0.07 ? `${pct(n / R.n)} ${k}` : '', onclick: () => openGames(P(l, (g) => g.result === k)) }));
-  tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Overall W / D / L' }), h('b', { text: `${fmt(R.n)} games` })), bar,
+  for (const [k, n, c, l] of [['W', R.W, '--win', 'Wins'], ['D', R.D, '--draw', 'Draws'], ['L', R.L, '--loss', 'Losses']]) if (n) bar.append(h('button', { style: `flex:${n};background:var(${c})`, title: `${l}: ${fmt(n)} (${pct1(n / R.n)})`, text: n / R.n >= 0.07 ? `${pct(n / R.n)} ${k}` : '', onclick: () => openGames(PA(l, (g) => g.result === k)) }));
+  tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Overall W / D / L' }), h('b', { text: N(R.n, 'game') })), bar,
     h('div', { class: 'foot2' }, h('span', { text: `${fmt(R.W)} won · ${fmt(R.D)} drawn · ${fmt(R.L)} lost` }), h('span', { title: 'A win counts 1 and a draw ½' }, document.createTextNode('Score: '), h('b', { text: R.n ? pct1((R.W + R.D / 2) / R.n) : '—' })))));
   // 4 streaks & pace
   const chron = CURALL.slice().sort((a, b) => a.end_ts - b.end_ts); let best = 0, run = 0, bestEnd = -1; chron.forEach((g, i) => { run = g.result === 'W' ? run + 1 : 0; if (run > best) { best = run; bestEnd = i; } });
   let cs = 0, ct = null; for (let i = chron.length - 1; i >= 0; i--) { const r = chron[i].result; if (ct == null) ct = r; if (r !== ct) break; cs++; }
   const bestIds = new Set(best ? chron.slice(bestEnd - best + 1, bestEnd + 1).map((g) => g.id) : []), curIds = new Set(chron.slice(chron.length - cs).map((g) => g.id));
-  const span = (ids) => { const a = chron.filter((g) => ids.has(g.id)); return a.length ? `${a[0].date} to ${a[a.length - 1].date}` : ''; };
+  const span = (ids) => { const a = chron.filter((g) => ids.has(g.id)); return a.length ? (a[0].date === a[a.length - 1].date ? a[0].date : `${a[0].date} to ${a[a.length - 1].date}`) : ''; };
   const avgLen = mean(CURALL.filter((g) => g.plies), (g) => g.plies / 2), tpm = mean(cur, (g) => g.me && g.me.tpm);
   tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Streaks & pace' })),
-    h('div', { class: 'streak' }, best ? h('button', { class: 'big2 lnkbig', title: `See all ${best} games (${span(bestIds)})`, text: fmt(best), onclick: () => openGames(P(`Best win streak: ${best} wins, ${span(bestIds)}`, (g) => bestIds.has(g.id))) }) : h('span', { class: 'big2', text: '0' }),
+    h('div', { class: 'streak' }, best ? h('button', { class: 'big2 lnkbig', title: `See all ${best} games (${span(bestIds)})`, text: fmt(best), onclick: () => openGames(PA(`Best win streak: ${best} wins, ${span(bestIds)}`, (g) => bestIds.has(g.id))) }) : h('span', { class: 'big2', text: '0' }),
       h('span', { style: 'color:var(--muted);font-size:13.5px', text: 'best win streak' }),
-      ct ? h('button', { class: 'cur ' + ct + ' lnkbig', title: 'See these games', text: `Current: ${ct}${cs}`, onclick: () => openGames(P(`Current streak: ${cs} ${ct === 'W' ? 'win' : ct === 'L' ? 'loss' : 'draw'}${cs === 1 ? '' : ct === 'L' ? 'es' : 's'}, ${span(curIds)}`, (g) => curIds.has(g.id))) }) : null),
+      ct ? h('button', { class: 'cur ' + ct + ' lnkbig', title: 'See these games', text: `Current: ${ct}${cs}`, onclick: () => openGames(PA(`Current streak: ${cs} ${ct === 'W' ? 'win' : ct === 'L' ? 'loss' : 'draw'}${cs === 1 ? '' : ct === 'L' ? 'es' : 's'}, ${span(curIds)}`, (g) => curIds.has(g.id))) }) : null),
     best ? h('div', { class: 'note', style: 'font-size:12.5px', text: `${span(bestIds)} · click the number to see the games` }) : null,
     h('div', { class: 'foot2' }, h('span', {}, document.createTextNode('Avg length: '), h('b', { text: avgLen == null ? '—' : f1(avgLen) + ' moves' })), h('span', {}, document.createTextNode('Avg/move: '), h('b', { text: tpm == null ? '—' : f1(tpm) + 's' })))));
 
@@ -1149,9 +1171,9 @@ PAGES.overview = (cur, prev, root) => {
   const TERM = { W: [['Resignation', 'resigned'], ['Checkmate', 'checkmated'], ['Timeout', 'timeout'], ['Abandonment', 'abandoned']], D: [['Agreement', 'agreed'], ['Repetition', 'repetition'], ['Stalemate: you stalemated them', 'stalemate-me'], ['Stalemate: they stalemated you', 'stalemate-opp'], ['Insufficient material', 'insufficient'], ['50-move rule', '50move'], ['Timeout vs insufficient', 'timevsinsufficient']], L: [['Resignation', 'resigned'], ['Checkmate', 'checkmated'], ['Timeout', 'timeout'], ['Abandonment', 'abandoned']] };
   const g3 = h('div', { class: 'grid' }); root.append(g3);
   for (const [res, label, col] of [['W', 'How you win games', '--win'], ['D', 'How your games are drawn', '--draw'], ['L', 'How you lose games', '--loss']]) {
-    const a = CURALL.filter((g) => g.result === res); const c = h('div', { class: 'card' }, h('div', { class: 'ch' }, h('h3', { style: `color:var(${col})`, text: label }), h('span', { class: 'note', text: `${fmt(a.length)} games` })));
-    const rows = TERM[res].map(([l, k]) => ({ label: l, v: a.filter((g) => howKey(g) === k).length, pick: P(`${res === 'W' ? 'Wins' : res === 'D' ? 'Draws' : 'Losses'} by ${l.toLowerCase()}`, (g) => g.result === res && howKey(g) === k) })).filter((r) => r.v > 0).sort((x, z) => z.v - x.v);
-    const other = a.length - d3.sum(rows, (r) => r.v); if (other > 0) rows.push({ label: 'Other', v: other, pick: P(`${res === 'W' ? 'Wins' : res === 'D' ? 'Draws' : 'Losses'}: other endings`, (g) => g.result === res && !TERM[res].some(([, k]) => howKey(g) === k)) });
+    const a = CURALL.filter((g) => g.result === res); const c = h('div', { class: 'card' }, h('div', { class: 'ch' }, h('h3', { style: `color:var(${res === 'D' ? '--muted' : col + '-t'})`, text: label }), h('span', { class: 'note', text: N(a.length, 'game') })));
+    const rows = TERM[res].map(([l, k]) => ({ label: l, v: a.filter((g) => howKey(g) === k).length, pick: PA(`${res === 'W' ? 'Wins' : res === 'D' ? 'Draws' : 'Losses'} by ${l.toLowerCase()}`, (g) => g.result === res && howKey(g) === k) })).filter((r) => r.v > 0).sort((x, z) => z.v - x.v);
+    const other = a.length - d3.sum(rows, (r) => r.v); if (other > 0) rows.push({ label: 'Other', v: other, pick: PA(`${res === 'W' ? 'Wins' : res === 'D' ? 'Draws' : 'Losses'}: other endings`, (g) => g.result === res && !TERM[res].some(([, k]) => howKey(g) === k)) });
     c.append(rows.length ? barList(rows, css(col)) : h('div', { class: 'empty', text: 'None in this filter' })); g3.append(c);
   }
   sec(root, 'Accuracy');
@@ -1165,8 +1187,8 @@ PAGES.overview = (cur, prev, root) => {
   requestAnimationFrame(() => {
     const ratingAt = (a) => { const r = a.filter((g) => g.site === cSite && g.time_class === cTc && g.my_rating).sort((x, z) => x.end_ts - z.end_ts); return r.length ? r[r.length - 1].my_rating : null; };
     comboChart(ccBox, groups.map(([k, a]) => { const r = wdl(a); return { key: k, label: b === 'month' ? k.slice(2) : k.slice(5), title: b === 'week' ? 'Week of ' + k : k, rating: ratingAt(a), acc: a.length >= 3 ? acc(a) : null, W: r.W, D: r.D, L: r.L, pick: P(`Games in ${b === 'week' ? 'the week of ' : ''}${k}`, (g) => bkey(g, b) === k) }; }), { ratingName: cSite ? `${cSite} ${cTc}` : '' });
-    stackH(box5, ['White', 'Black'].map((c) => ({ label: c, ...wdl(CURALL.filter((g) => g.color === c)), pick: P(`Games as ${c}`, (g) => g.color === c) })));
-    stackH(box6, [['200+ lower', (x) => x < -200], ['50–200 lower', (x) => x >= -200 && x < -50], ['Within 50', (x) => Math.abs(x) <= 50], ['50–200 higher', (x) => x > 50 && x <= 200], ['200+ higher', (x) => x > 200]].map(([l, f]) => ({ label: l, ...wdl(CURALL.filter((g) => g.opp_rating && myPre(g) && f(gapOf(g)))), pick: P(`Opponents rated ${l}`, (g) => g.opp_rating && myPre(g) && f(gapOf(g))) })));
+    stackH(box5, ['White', 'Black'].map((c) => ({ label: c, ...wdl(CURALL.filter((g) => g.color === c)), pick: PA(`Games as ${c}`, (g) => g.color === c) })));
+    stackH(box6, [['200+ lower', (x) => x < -200], ['50–200 lower', (x) => x >= -200 && x < -50], ['Within 50', (x) => Math.abs(x) <= 50], ['50–200 higher', (x) => x > 50 && x <= 200], ['200+ higher', (x) => x > 200]].map(([l, f]) => ({ label: l, ...wdl(CURALL.filter((g) => g.opp_rating && myPre(g) && f(gapOf(g)))), pick: PA(`Opponents rated ${l}`, (g) => g.opp_rating && myPre(g) && f(gapOf(g))) })));
     const subsets = [['All games', (g) => true], ['As White', (g) => g.color === 'White'], ['As Black', (g) => g.color === 'Black'], ['In wins', (g) => g.result === 'W'], ['In draws', (g) => g.result === 'D'], ['In losses', (g) => g.result === 'L']];
     barsH(box7, subsets.map(([l, f]) => { const a = cur.filter(f); return { label: l, v: acc(a), n: a.length, pick: P(l === 'All games' ? 'All games' : `Games ${l.toLowerCase()}`, f), c: S.cmp === 'opp' ? acc(a, 'opp') : S.cmp === 'past' && prev ? acc(prev.filter(f)) : null }; }), { fmt: f1, max: 100, color: css('--acc') });
     const mnS = (a, who) => { const s = new Map(); let tot = 0; for (const g of a) eachMn(side(who)(g), (k0, v) => { const k = Math.min(60, k0), o = s.get(k) || [0, 0]; o[0] += v; o[1]++; tot++; s.set(k, o); }); const min = tot > 5000 ? 40 : 10; return [...s.entries()].sort((p, z) => p[0] - z[0]).filter(([, [, n]]) => n >= min).map(([k, [as, n]]) => ({ x: k, y: as / n, n })); };
@@ -1211,7 +1233,7 @@ PAGES.catalog = (cur, prev, root) => {
     for (const [i, it] of list.slice(shown, shown + PAGE).entries()) {
       const idx = shown + i; const c = moveInfo(it); const g = BYID.get(it[0]);
       const b = h('div', { class: 'board' }); b.append(boardSvg(c.fenAfter, g.color === 'Black', [], [[c.uci.slice(0, 2), qcol(c.q)], [c.uci.slice(2, 4), qcol(c.q)]], { badge: [c.uci.slice(2, 4), c.q], coords: false, badgeScale: 0.36 }));
-      grid.append(h('button', { class: 'mcard', style: '--q:' + qcol(c.q), onclick: () => { S.ci = idx; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 'aria-label': `${c.q} ${c.san} on ${g.date}` }, b,
+      grid.append(h('button', { class: 'mcard', style: '--q:' + qcol(c.q), onclick: () => showMove(idx), 'aria-label': `${c.q} ${c.san} on ${g.date}` }, b,
         h('div', { class: 'mv' }, badge(c.q), document.createTextNode(`${c.mn}${c.turn === 'w' ? '.' : '…'} ${c.san}`), h('small', { text: `${evalTxt(c.eb)} → ${evalTxt(c.ea)}` })),
         h('div', { class: 'meta', text: `${g.date} · ${g.site} ${g.time_class} · vs ${g.opponent || '?'} (${g.opp_rating}) · ${g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew'}` })));
     }
@@ -1235,6 +1257,7 @@ function trickyNote(c, g) {
   const san = after ? sanFromBoard(after, rep) : rep;
   return [h('p', { class: 'note', style: 'margin:0', text: `Maia-2 expects only ${Math.round(pg * 100)}% of players rated about ${g.opp_rating} to answer this well. Their most likely reply, ${san} (${Math.round(pr * 100)}%), ${ok ? 'holds' : 'goes wrong'}.` })];
 }
+function showMove(i) { S.ci = i; render(); document.getElementById('cviewer')?.scrollIntoView({ block: 'start' }); }
 function viewer(list, i) {
   const c = moveInfo(list[i]), g = BYID.get(c.g); const flip = g.color === 'Black';
   const arrows = []; if (c.best) arrows.push([c.best, BEST_ARROW]);
@@ -1254,14 +1277,14 @@ function viewer(list, i) {
       h('dt', { text: 'Opening' }), h('dd', { text: g.opening }),
       h('dt', { text: 'Result' }), h('dd', { text: (g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew') + endTxt(g) })),
     h('div', { class: 'btnrow' },
-      h('button', { class: 'btn', text: '← Previous', disabled: i === 0 ? '' : null, onclick: () => { S.ci = i - 1; render(); } }),
-      h('button', { class: 'btn', text: 'Next →', disabled: i === list.length - 1 ? '' : null, onclick: () => { S.ci = i + 1; render(); } }),
+      h('button', { class: 'btn', text: '← Previous', disabled: i === 0 ? '' : null, onclick: () => showMove(i - 1) }),
+      h('button', { class: 'btn', text: 'Next →', disabled: i === list.length - 1 ? '' : null, onclick: () => showMove(i + 1) }),
       h('button', { class: 'btn primary', text: 'Full game analysis', onclick: () => openGame(g.id, c.ply) }),
       h('a', { class: 'btn', href: lichessUrl(g, c.ply), target: '_blank', rel: 'noopener', text: 'Analyse on Lichess ↗' }),
       h('a', { class: 'btn', href: gameUrl(g, c.ply), target: '_blank', rel: 'noopener', text: `Open on ${g.site} ↗` }),
       h('button', { class: 'btn', text: 'Close', onclick: () => { S.ci = null; render(); } })),
     h('p', { class: 'note', style: 'margin:0', text: `${i + 1} of ${fmt(list.length)}` }));
-  const cd = h('div', { class: 'card' }); cd.append(h('div', { class: 'viewer' }, board, info)); return cd;
+  const cd = h('div', { class: 'card', id: 'cviewer', style: 'scroll-margin-top:128px' }); cd.append(h('div', { class: 'viewer' }, board, info)); return cd;
 }
 
 const SHAPE_SVG = { Smooth: 'M0,25 Q30,22 60,12 T120,3', Balanced: 'M0,15 L30,14 L60,16 L90,15 L120,15', Sudden: 'M0,15 L75,15 L85,3 L120,3', Sharp: 'M0,15 L35,5 L60,20 L80,26 L120,27', Intense: 'M0,17 L25,12 L50,19 L85,10 L120,8', Wild: 'M0,15 L20,3 L45,27 L70,3 L95,26 L120,5', Giveaway: 'M0,22 L60,3 L85,3 L95,27 L120,27' };
@@ -1322,17 +1345,17 @@ PAGES.phases = (cur, prev, root) => {
 PAGES.openings = (cur, prev, root) => {
   // results count every game in the filters; accuracy comes from the analysed ones
   const orows = (col) => d3.groups(CURALL.filter((x) => x.color === col && x.opening), (x) => x.opening).map(([k, v]) => ({ k, eco: d3.greatest(d3.rollups(v.filter((x) => x.eco), (z) => z.length, (x) => x.eco), (e) => e[1])?.[0] || '', ...wdl(v), acc: acc(v.filter((x) => x.me)), last: d3.max(v, (x) => x.date) }));
-  const gamesOf = (col, name) => () => openGames(P(`${name} as ${col}`, (g) => g.color === col && g.opening === name));
+  const gamesOf = (col, name) => () => openGames(PA(`${name} as ${col}`, (g) => g.color === col && g.opening === name));
   if (S.oall) return openingsAll(root, orows, gamesOf);
   const g = h('div', { class: 'grid two' }); root.append(g);
   for (const col of ['White', 'Black']) {
     const allRows = orows(col); const rows = allRows.slice().sort((p, q) => q.n - p.n).slice(0, 10);
-    const c = card('Top 10 openings as ' + col, 'Tap an opening or Games → to see those games; ⧩ filters every section to it.');
+    const c = card('Top 10 openings as ' + col, 'Pick an opening to see its games; ⧩ filters every section to it.');
     const t = h('table', { class: 'otable' }); t.append(h('thead', {}, h('tr', {}, ...['Opening', 'Games', 'Results', 'Win', 'Acc', ''].map((x) => h('th', { text: x })))));
     const tb = h('tbody');
     for (const r of rows) {
       const mini = h('div', { class: 'omini', style: 'min-width:150px' }, wdlMini(r));
-      tb.append(h('tr', {}, h('td', {}, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, title: 'See these games', onclick: gamesOf(col, r.k) }), document.createTextNode(' '), h('button', { class: 'lnk', text: '⧩', title: 'Filter every section to this opening', 'aria-label': 'Filter every section to ' + r.k, onclick: () => { S.opening = col + '|' + r.k; render(); } })), h('td', { text: fmt(r.n) }), h('td', {}, mini), h('td', { text: pct(r.w) }), h('td', { text: r.acc == null ? '—' : f1(r.acc) }), h('td', { style: 'white-space:nowrap' }, h('button', { class: 'lnk', text: 'Games', title: 'Your games with this opening', 'aria-label': 'Your games with ' + r.k + ' as ' + col, onclick: gamesOf(col, r.k) }))));
+      tb.append(h('tr', {}, h('td', {}, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, title: 'See these games', onclick: gamesOf(col, r.k) }), document.createTextNode(' '), h('button', { class: 'lnk', text: '⧩', title: 'Filter every section to this opening', 'aria-label': 'Filter every section to ' + r.k, onclick: () => { nav(() => { S.opening = col + '|' + r.k; }); } })), h('td', { text: fmt(r.n) }), h('td', {}, mini), h('td', { text: pct(r.w) }), h('td', { text: r.acc == null ? '—' : f1(r.acc) }), h('td', { style: 'white-space:nowrap' }, h('button', { class: 'lnk', text: 'Games', title: 'Your games with this opening', 'aria-label': 'Your games with ' + r.k + ' as ' + col, onclick: gamesOf(col, r.k) }))));
     }
     if (!rows.length) tb.append(h('tr', {}, h('td', { colspan: '6', class: 'empty', text: 'No games in this filter' })));
     t.append(tb); c.append(h('div', { class: 'tbl' }, t));
@@ -1341,17 +1364,17 @@ PAGES.openings = (cur, prev, root) => {
   }
   const sel = cur.filter((x) => x.left_book_first === 'me' && x.my_book_moves != null), selP = prev ? prev.filter((x) => x.left_book_first === 'me' && x.my_book_moves != null) : null;
   const v = mean(sel, (x) => x.my_book_moves), vp = selP ? mean(selP, (x) => x.my_book_moves) : null;
-  const c2 = card('Opening mastery: book depth', 'In games where you were first to leave the named opening line, how many of your own moves were still in it.');
-  const cl = h('span', { class: 'cmpline' }); cmpLine(cl, v, vp, mean(cur.filter((x) => x.left_book_first === 'opp' && x.my_book_moves != null), (x) => x.book_plies / 2), f2, true, 'Line depth when your opponent left first (moves)');
+  const c2 = card('Opening mastery: book depth', 'In games where you were first to leave the opening book, how many of your own moves were still in it. Both sites are measured against the same book, Lichess\'s list of named openings.');
+  const cl = h('span', { class: 'cmpline' }); cmpLine(cl, v, vp, mean(cur.filter((x) => x.left_book_first === 'opp' && x.my_book_moves != null), (x) => x.book_plies / 2), f2, true, 'Book depth when your opponent left first (moves)');
   c2.append(h('div', { class: 'bigpair' }, h('span', { class: 'big' }, document.createTextNode(v == null ? '—' : f2(v)), h('small', { text: 'book moves' })), h('span', { class: 'big' }, document.createTextNode(cur.length ? pct(sel.length / cur.length) : '—'), h('small', { text: 'of games you left book first' }))), cl);
   const bx = chartBox(210); c2.append(bx); root.append(c2);
-  requestAnimationFrame(() => { const mg = d3.groups(sel, (x) => x.date.slice(0, 7)).sort((a, z) => a[0].localeCompare(z[0])).filter(([, a]) => a.length >= 5); lines(bx, [{ name: 'Book moves', color: css('--accent'), pts: mg.map(([k, a]) => ({ x: new Date(k + '-15'), y: mean(a, (x) => x.my_book_moves), n: a.length })) }], { yfmt: f2, h: 210, area: true }); });
+  requestAnimationFrame(() => { const mg = d3.groups(sel, (x) => x.date.slice(0, 7)).sort((a, z) => a[0].localeCompare(z[0])).filter(([, a]) => a.length >= 5); lines(bx, [{ name: 'Book moves', color: css('--accent'), pts: mg.map(([k, a]) => ({ x: new Date(k + '-15'), y: mean(a, (x) => x.my_book_moves), n: a.length })) }], { yfmt: f2, h: 210, area: true, monthly: true, xtitle: d3.utcFormat('%B %Y') }); });
 };
 
 // every opening you've played with one colour, sortable by any column
 function openingsAll(root, orows, gamesOf) {
   const col = S.oall; const all = orows(col); const min = S.omin || 1; const q = (S.oq || '').trim().toLowerCase();
-  const rows = all.filter((r) => r.n >= min && (!q || r.k.toLowerCase().includes(q) || (r.eco || '').toLowerCase() === q));
+  const rows = all.filter((r) => r.n >= min && (!q || plain(r.k).includes(plain(q)) || (r.eco || '').toLowerCase() === q));
   const head = h('div', { class: 'drillhead' }, h('button', { class: 'chip', text: '← Top 10 openings', onclick: () => nav(() => { S.oall = null; }) }), h('h2', { style: 'margin:0;font-size:18px', text: `All your openings as ${col}` }),
     h('span', { class: 'hint', text: `${fmt(rows.length)} of ${fmt(all.length)} openings · ${fmt(d3.sum(rows, (r) => r.n))} games` }));
   root.append(head);
@@ -1371,7 +1394,7 @@ function openingsAll(root, orows, gamesOf) {
   for (const [k, l, cl] of cols) hd.append(h('th', { class: cl, 'aria-sort': k && sk === k ? (dir < 0 ? 'descending' : 'ascending') : null }, k ? h('button', { text: l + (sk === k ? (dir < 0 ? ' ↓' : ' ↑') : ''), title: 'Sort by ' + l.toLowerCase(), onclick: () => { S.od = sk === k ? -dir : (k === 'name' ? 1 : -1); S.os = k; render(); } }) : document.createTextNode(l)));
   t.append(h('thead', {}, hd)); const tb = h('tbody'); t.append(tb);
   for (const r of rows) tb.append(h('tr', { onclick: (e) => { if (!e.target.closest('a,button')) gamesOf(col, r.k)(); }, title: 'See these games' },
-    h('td', { class: 'c-name' }, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, onclick: gamesOf(col, r.k) }), document.createTextNode(' '), h('button', { class: 'lnk', text: '⧩', title: 'Filter every section to this opening', 'aria-label': 'Filter every section to ' + r.k, onclick: () => { S.opening = col + '|' + r.k; S.oall = null; render(); } })),
+    h('td', { class: 'c-name' }, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, onclick: gamesOf(col, r.k) }), document.createTextNode(' '), h('button', { class: 'lnk', text: '⧩', title: 'Filter every section to this opening', 'aria-label': 'Filter every section to ' + r.k, onclick: () => { nav(() => { S.opening = col + '|' + r.k; S.oall = null; }); } })),
     h('td', { class: 'c-n', text: fmt(r.n) }), h('td', { class: 'c-bar' }, h('div', { style: 'min-width:110px' }, wdlMini(r))),
     h('td', { class: 'c-W', text: fmt(r.W) }), h('td', { class: 'c-D', text: fmt(r.D) }), h('td', { class: 'c-L', text: fmt(r.L) }),
     h('td', { class: 'c-w res-W', text: pct(r.w) }), h('td', { class: 'c-d', text: pct(r.d) }), h('td', { class: 'c-l res-L', text: pct(r.l) }),
@@ -1381,7 +1404,7 @@ function openingsAll(root, orows, gamesOf) {
 }
 
 PAGES.tactics = (cur, prev, root) => {
-  root.append(h('p', { class: 'note', style: 'margin:0', text: 'An opportunity is a position where Stockfish\'s best move was a fork, a pin, a forced mate, or taking an undefended piece. Found means your move kept it (under 5 points of win chance lost). A pin counts when a quiet move newly pins a piece (not a pawn) to something more valuable. Open a list to jump to the position.' }));
+  root.append(h('p', { class: 'note', style: 'margin:0', text: 'An opportunity is a position where Stockfish\'s best move was a fork, a pin, a forced mate, or taking an undefended piece. Found means your move kept it (under 5 points of win chance lost). A pin counts when a quiet move newly pins a piece (not a pawn) to something more valuable. Taking back a piece they just traded doesn\'t count as a free one. Open a list to jump to the position.' }));
   const g = h('div', { class: 'grid two' }); root.append(g);
   for (const [k, label] of Object.entries(TACT)) {
     const i = TACT_I[k]; const opp = sum(cur, (x) => x.me.to[i]), fnd = sum(cur, (x) => x.me.tf[i]); const r = opp ? fnd / opp : null;
@@ -1457,7 +1480,7 @@ PAGES.moves = (cur, prev, root) => {
   const c7 = card('Kingside vs queenside', 'Including opposite-side castling battles.'); const b7 = chartBox(150); c7.append(legend(WDLC()), b7); g3.append(c7);
   requestAnimationFrame(() => {
     const mg = d3.groups(cur, (x) => x.date.slice(0, 7)).sort((a, z) => a[0].localeCompare(z[0])).filter(([, a]) => a.length >= 5);
-    columns(b2, mg.map(([k, a]) => { const qq = qsum(a), t = d3.sum(qq) || 1; const o = { key: k, label: k.slice(2), title: `${k} · ${fmt(a.length)} games`, pick: P(`Games in ${k}`, (g) => g.date.slice(0, 7) === k) }; grpQ.forEach(([n, idx]) => (o[n] = d3.sum(idx, (i) => qq[i]) / t)); return o; }), { keys: grpQ.map(([n, , c]) => [n, c]), max: 1, yfmt: d3.format('.0%'), tip: (d) => grpQ.map(([n, , c]) => [`${n} ${pct1(d[n])}`, c]) });
+    columns(b2, mg.map(([k, a]) => { const qq = qsum(a), t = d3.sum(qq) || 1; const o = { key: k, label: k.slice(2), title: `${k} · ${N(a.length, 'game')}`, pick: P(`Games in ${k}`, (g) => g.date.slice(0, 7) === k) }; grpQ.forEach(([n, idx]) => (o[n] = d3.sum(idx, (i) => qq[i]) / t)); return o; }), { keys: grpQ.map(([n, , c]) => [n, c]), max: 1, yfmt: d3.format('.0%'), tip: (d) => grpQ.map(([n, , c]) => [`${n} ${pct1(d[n])}`, c]) });
     const pn = (a, who, i) => sum(a, (x) => side(who)(x).pn[i]), pa = (a, who, i) => sum(a, (x) => side(who)(x).pa[i]); const totM = sum(cur, (x) => x.me.n);
     barsH(b3, PIECES.map((p, i) => ({ label: p, v: totM ? pn(cur, 'me', i) / totM : 0, n: pn(cur, 'me', i), c: S.cmp === 'opp' ? pn(cur, 'opp', i) / (sum(cur, (x) => x.op.n) || 1) : S.cmp === 'past' && prev ? pn(prev, 'me', i) / (sum(prev, (x) => x.me.n) || 1) : null })), { fmt: pct1, unit: 'moves' });
     barsH(b4, PIECES.map((p, i) => { const n = pn(cur, 'me', i); return { label: p, v: n ? pa(cur, 'me', i) / n : null, n, color: css('--acc'), c: S.cmp === 'opp' ? pa(cur, 'opp', i) / (pn(cur, 'opp', i) || 1) : S.cmp === 'past' && prev ? pa(prev, 'me', i) / (pn(prev, 'me', i) || 1) : null }; }), { fmt: f1, max: 100, unit: 'moves' });
@@ -1473,7 +1496,7 @@ PAGES.calendar = (cur, prev, root) => {
   { const ICO = { Morning: '🌅', Afternoon: '☀️', Evening: '🌆', Night: '🌙' }; const tg = h('div', { class: 'minis' }); root.append(tg);
     for (const [l, a0, b0] of slots) { const f = (x) => slotOf(x) === l, a = cur.filter(f), A = acc(a);
       tg.append(h('button', { class: 'mini2', onclick: () => openGames(P(`${l} games`, f)) }, h('div', { class: 'hd' }, h('b', { text: `${ICO[l]} ${l}` }), h('span', { class: 'accchip', text: A == null ? '—' : f1(A) + ' acc' })),
-        h('div', { class: 'ds', text: `${String(a0).padStart(2, '0')}:00–${String(b0 % 24).padStart(2, '0')}:00 · ${fmt(a.length)} games` }), wdlMini(wdl(a)))); } }
+        h('div', { class: 'ds', text: `${String(a0).padStart(2, '0')}:00–${String(b0 % 24).padStart(2, '0')}:00 · ${N(a.length, 'game')}` }), wdlMini(wdl(a)))); } }
   const g = h('div', { class: 'grid' }); root.append(g);
   const spal = [css('--accent'), css('--accent-2'), css('--q-miss'), css('--muted')];
   const c1 = card('Games per time slot', 'Morning 6–12 · Afternoon 12–18 · Evening 18–24 · Night 0–6'); donutCard(c1, slots.map(([l], i) => ({ label: l, v: cur.filter((x) => slotOf(x) === l).length, color: spal[i], pick: P(`${l} games`, (x) => slotOf(x) === l) })), fmt(cur.length), 'games'); g.append(c1);
@@ -1485,19 +1508,19 @@ PAGES.calendar = (cur, prev, root) => {
   const c5 = card('Results by day'); const b5 = chartBox(250); c5.append(legend(WDLC()), b5); g2.append(c5);
   const c6 = card('Accuracy by day'); const b6 = chartBox(250); c6.append(b6); g2.append(c6);
   sec(root, 'Opponent geography');
-  const c7 = card('Where your opponents are from', 'Hover a country for your record. The list sorts by any column.'); const b7 = chartBox(260); c7.append(b7); const tw = h('div', { class: 'tbl', style: 'max-height:340px;overflow:auto' }); c7.append(tw); root.append(c7);
+  const c7 = card('Where your opponents are from', 'Hover or tap a country for your record. The list sorts by any column.'); const b7 = chartBox(260); c7.append(b7); const tw = h('div', { class: 'tbl', style: 'max-height:340px;overflow:auto' }); c7.append(tw); root.append(c7);
   requestAnimationFrame(() => {
     const accCmp = (f) => (S.cmp === 'opp' ? acc(cur.filter(f), 'opp') : S.cmp === 'past' && prev ? acc(prev.filter(f)) : null);
     stackH(b2, slots.map(([l]) => ({ label: l, ...wdl(cur.filter((x) => slotOf(x) === l)), pick: P(`${l} games`, (x) => slotOf(x) === l) })));
     barsH(b3, slots.map(([l], i) => { const f = (x) => slotOf(x) === l; const a = cur.filter(f); return { label: l, v: acc(a), n: a.length, c: accCmp(f), color: css('--acc'), pick: P(`${l} games`, f) }; }), { fmt: f1, max: 100 });
-    columns(b4, days.map((d) => ({ key: d, label: d, v: cur.filter((x) => x.weekday === d).length, pick: P(`Games on ${d}`, (x) => x.weekday === d) })), { tip: (d) => [[`${fmt(d.v)} games`]], h: 200 });
+    columns(b4, days.map((d) => ({ key: d, label: d, v: cur.filter((x) => x.weekday === d).length, pick: P(`Games on ${d}`, (x) => x.weekday === d) })), { tip: (d) => [[N(d.v, 'game')]], h: 200 });
     stackH(b5, days.map((d) => ({ label: d, ...wdl(cur.filter((x) => x.weekday === d)), pick: P(`Games on ${d}`, (x) => x.weekday === d) })));
     barsH(b6, days.map((d) => { const f = (x) => x.weekday === d; const a = cur.filter(f); return { label: d, v: acc(a), n: a.length, c: accCmp(f), color: css('--acc'), pick: P(`Games on ${d}`, f) }; }), { fmt: f1, max: 100 });
     const byC = d3.rollup(cur.filter((x) => x.opp_country), (a) => wdl(a), (x) => x.opp_country);
     const n2a = new Map(DATA.map.codes.map((c) => [c[2], c[0]]));
     const feats = topojson.feature(DATA.map.topo, DATA.map.topo.objects.countries).features.filter((f) => f.properties.name !== 'Antarctica');
     const W = Math.max(300, b7.clientWidth || 700), H = Math.round(W * 0.48);
-    b7.replaceChildren(); const svg = d3.select(b7).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+    b7.replaceChildren(); b7.style.minHeight = 0; const svg = d3.select(b7).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
     const proj = d3.geoNaturalEarth1().fitSize([W, H], { type: 'FeatureCollection', features: feats }); const path = d3.geoPath(proj);
     const maxN = d3.max([...byC.values()], (r) => r.n) || 1;
     const col = d3.scaleSequentialLog([1, Math.max(2, maxN)], d3.interpolateRgbBasis([css('--seq0'), css('--seq1'), css('--seq2'), css('--seq3')]));
@@ -1505,12 +1528,16 @@ PAGES.calendar = (cur, prev, root) => {
     svg.append('g').selectAll('path').data(feats).join('path').attr('d', path).attr('stroke', css('--panel')).attr('stroke-width', 0.6)
       .attr('fill', (f) => { const r = byC.get(code(f)); return r ? col(r.n) : css('--land'); })
       .attr('class', (f) => (byC.get(code(f)) ? 'pickable' : null)).on('click', (ev, f) => { const c = code(f); if (byC.get(c)) openGames(P('Opponents from ' + f.properties.name, (g) => g.opp_country === c)); })
-      .on('pointermove', (ev, f) => { const r = byC.get(code(f)); const [px, py] = d3.pointer(ev, b7); tt.show(px, py, f.properties.name, r ? [[`${fmt(r.n)} games`], [`Win ${pct(r.w)} · Draw ${pct(r.d)} · Loss ${pct(r.l)}`], ['Click to see these games']] : [['No games']]); }).on('pointerleave', () => tt.hide());
+      .on('pointermove', (ev, f) => { const r = byC.get(code(f)); const [px, py] = d3.pointer(ev, b7); tt.show(px, py, f.properties.name, r ? [[N(r.n, 'game')], [`Win ${pct(r.w)} · Draw ${pct(r.d)} · Loss ${pct(r.l)}`], ['Click to see these games']] : [['No games']]); }).on('pointerleave', () => tt.hide());
     const names = new Map(feats.map((f) => [code(f), f.properties.name]));
-    const rows = [...byC.entries()].map(([c, r]) => ({ c, name: names.get(c) || ({ XE: 'England', XS: 'Scotland', XW: 'Wales', XB: 'Basque Country', XX: 'International' }[c] || c), ...r }));
+    const noC = cur.filter((x) => !x.opp_country), liN = noC.filter((x) => x.site === 'Lichess').length;
+    if (noC.length) c7.append(h('p', { class: 'note', text: `${fmt(noC.length)} of ${N(cur.length, 'game')} ${noC.length === 1 ? 'has' : 'have'} no country${liN ? `, ${liN === noC.length ? (liN === 1 ? 'on' : 'all on') : fmt(liN) + ' of them on'} Lichess, where most players don't show one` : ''}.` }));
+    let region = null; try { region = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+    const rname = (c) => { try { return region && /^[A-Z]{2}$/.test(c) ? region.of(c) : c; } catch (e) { return c; } };   // places too small for the map
+    const rows = [...byC.entries()].map(([c, r]) => ({ c, name: names.get(c) || ({ XE: 'England', XS: 'Scotland', XW: 'Wales', XB: 'Basque Country', XX: 'International' }[c] || rname(c)), ...r }));
     let sortK = 'n', dir = -1;
     const draw = () => { rows.sort((p, z) => (typeof p[sortK] === 'string' ? p[sortK].localeCompare(z[sortK]) : p[sortK] - z[sortK]) * dir);
-      const t = h('table'); const hd = h('tr'); for (const [k, l] of [['name', 'Country'], ['n', 'Games'], ['w', 'Win'], ['d', 'Draw'], ['l', 'Loss']]) hd.append(h('th', { 'aria-sort': sortK === k ? (dir < 0 ? 'descending' : 'ascending') : 'none' }, h('button', { text: l + (sortK === k ? (dir < 0 ? ' ↓' : ' ↑') : ''), onclick: () => { dir = sortK === k ? -dir : -1; sortK = k; draw(); } })));
+      const t = h('table'); const hd = h('tr'); for (const [k, l] of [['name', 'Country'], ['n', 'Games'], ['w', 'Win'], ['d', 'Draw'], ['l', 'Loss']]) hd.append(h('th', { 'aria-sort': sortK === k ? (dir < 0 ? 'descending' : 'ascending') : 'none' }, h('button', { text: l + (sortK === k ? (dir < 0 ? ' ↓' : ' ↑') : ''), onclick: () => { dir = sortK === k ? -dir : k === 'name' ? 1 : -1; sortK = k; draw(); } })));
       t.append(h('thead', {}, hd)); const tb = h('tbody'); for (const r of rows) tb.append(h('tr', {}, h('td', {}, h('button', { class: 'lnk', text: r.name, onclick: () => openGames(P('Opponents from ' + r.name, (g) => g.opp_country === r.c)) })), h('td', { text: fmt(r.n) }), h('td', { text: pct(r.w) }), h('td', { text: pct(r.d) }), h('td', { text: pct(r.l) }))); t.append(tb); tw.replaceChildren(t); };
     draw();
   });
@@ -1518,7 +1545,7 @@ PAGES.calendar = (cur, prev, root) => {
 
 PAGES.stats = (cur, prev, root) => {
   const [f, t] = window_();
-  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && (S.tc === 'all' || g.time_class === S.tc) && (S.color === 'all' || g.color === S.color) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
+  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && (S.tc === 'all' || g.time_class === S.tc) && (S.color === 'all' || g.color === S.color) && (!S.opening || (g.color + '|' + g.opening) === S.opening) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
   const c1 = card('Rating history', 'Your rating after each game. Chess.com solid, Lichess dashed. The two sites use different rating pools, so compare trends, not levels.'); const b1 = chartBox(260); root.append(c1);
   const tcs = ['rapid', 'blitz', 'bullet', 'daily'].filter((tc) => S.tc === 'all' || S.tc === tc); const cols = { rapid: css('--accent'), blitz: css('--accent-2'), bullet: css('--q-brilliant'), daily: css('--q-miss') };
   const sites = ['Chess.com', 'Lichess'].filter((st) => S.site === 'all' || S.site === st);
@@ -1528,7 +1555,7 @@ PAGES.stats = (cur, prev, root) => {
   const bwPills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Rank wins by' });
   for (const [k, l] of [['opp', 'Highest-rated opponent'], ['gap', 'Biggest upset']]) bwPills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(S.bw === k), onclick: () => { S.bw = k; render(); } }, document.createTextNode(l)));
   sec(root, 'Highest-rated wins', 'Rated games, top 10 per site'); root.append(bwPills);
-  const gw = h('div', { class: 'grid' }); root.append(gw);
+  const gw = h('div', { class: 'grid', style: 'grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))' }); root.append(gw);
   for (const st of sites) {
     const wins = base.filter((x) => x.site === st && x.result === 'W' && x.rated && x.opp_rating && x.my_rating);
     const key = S.bw === 'gap' ? gapOf : (x) => x.opp_rating;
@@ -1548,7 +1575,7 @@ PAGES.stats = (cur, prev, root) => {
             x.analyzed ? lichessA(x, undefined, 'margin-left:8px') : null)));
       });
       c.append(h('div', { class: 'tbl' }, t));
-      c.append(h('div', { class: 'btnrow' }, h('button', { class: 'lnk', text: 'See every win against a higher-rated player', onclick: () => openGames(P(`${st} wins against higher-rated players`, (x) => x.site === st && x.result === 'W' && x.opp_rating && gapOf(x) > 0)) })));
+      c.append(h('div', { class: 'btnrow' }, h('button', { class: 'lnk', text: 'See every rated win against a higher-rated player', onclick: () => openGames(PA(`${st} rated wins against higher-rated players`, (x) => x.site === st && x.result === 'W' && x.rated && x.opp_rating && x.my_rating && gapOf(x) > 0)) })));
     }
     gw.append(c);
   }
@@ -1561,11 +1588,12 @@ PAGES.stats = (cur, prev, root) => {
     const bIds = new Set(best ? a.slice(bEnd - best + 1, bEnd + 1).map((x) => x.id) : []);
     let curS = 0, curT = null; for (let i = a.length - 1; i >= 0; i--) { const r = a[i].result; if (curT == null) curT = r; if (r !== curT) break; curS++; }
     const avgOpp = (res) => mean(a.filter((x) => !res || x.result === res), (x) => x.opp_rating);
-    const c = card(`${st} · ${tc[0].toUpperCase() + tc.slice(1)}`, `${fmt(a.length)} games`);
-    c.append(h('div', { class: 'bigpair' }, h('div', { class: 'kpi' }, h('span', { class: 'k', text: 'Current' }), h('span', { class: 'v', text: fmt(a[a.length - 1].my_rating) })), h('div', { class: 'kpi' }, h('span', { class: 'k', text: 'Highest' }), h('span', { class: 'v' }, document.createTextNode(fmt(peak.my_rating)), h('small', { text: peak.date })))));
+    const c = card(`${st} · ${tc[0].toUpperCase() + tc.slice(1)}`, N(a.length, 'game'));
+    c.append(h('div', { class: 'bigpair' }, h('div', { class: 'kpi' }, h('span', { class: 'k', text: 'Current' }), h('span', { class: 'v' }, document.createTextNode(fmt(a[a.length - 1].my_rating)), a[a.length - 1].prov ? h('small', { text: 'provisional', title: PROV }) : null)), h('div', { class: 'kpi' }, h('span', { class: 'k', text: 'Highest' }), h('span', { class: 'v' }, document.createTextNode(fmt(peak.my_rating)), h('small', { text: peak.date + (aP.length ? '' : ' · provisional') })))));
+    if (aP.length && a.some((x) => x.prov && x.my_rating > peak.my_rating)) c.append(h('p', { class: 'note', text: 'Highest leaves out provisional ratings, the ones Lichess isn\'t sure of yet.' }));
     const tb = h('tbody'); const row = (k, v) => tb.append(h('tr', {}, h('td', { text: k }), h('td', {}, v)));
     row('Best rated win', bestWin ? h('a', { class: 'lnk', href: bestWin.url || `https://www.chess.com/game/live/${bestWin.id}`, target: '_blank', rel: 'noopener', text: `${fmt(bestWin.opp_rating)} · ${bestWin.opponent}` }) : document.createTextNode('—'));
-    row('Longest win streak', best ? h('button', { class: 'lnk', text: `${fmt(best)} · see games`, onclick: () => openGames(P(`${st} ${tc}: longest win streak (${best})`, (x) => bIds.has(x.id))) }) : document.createTextNode('0'));
+    row('Longest win streak', best ? h('button', { class: 'lnk', text: `${fmt(best)} · see games`, onclick: () => openGames(PA(`${st} ${tc}: longest win streak (${best})`, (x) => bIds.has(x.id))) }) : document.createTextNode('0'));
     row('Current streak', document.createTextNode(`${curS} ${curT === 'W' ? 'win' : curT === 'L' ? 'loss' : 'draw'}${curS === 1 ? '' : curT === 'L' ? 'es' : 's'}`));
     row('Avg opponent rating', document.createTextNode(fmt(Math.round(avgOpp()))));
     row('… in wins / draws / losses', document.createTextNode([avgOpp('W'), avgOpp('D'), avgOpp('L')].map((v) => (v == null ? '—' : fmt(Math.round(v)))).join(' / ')));
@@ -1626,7 +1654,7 @@ PAGES.highlights = (cur, prev, root) => {
     c.append(h('div', { class: 'rec-top' }, h('span', { class: 'rec-ic', 'aria-hidden': 'true', text: r.ic }), h('h3', { text: r.t })));
     const g = r.list[0];
     if (!g) { c.append(h('p', { class: 'note', text: 'None in these filters.' })); continue; }
-    c.append(h('div', { class: 'rec-val' }, document.createTextNode(r.v(g)), h('small', { text: r.u })));
+    c.append(h('div', { class: 'rec-val' }, document.createTextNode(r.v(g)), h('small', { text: r.v(g) === '1' ? r.u.replace(/^(brilliant )?moves/, '$1move') : r.u })));
     c.append(h('div', { class: 'rec-g' }, h('b', { class: 'res-' + g.result, text: resWord(g) }), document.createTextNode(' ' + gameLine(g))));
     if (r.x && r.x(g)) c.append(h('p', { class: 'note', text: r.x(g) }));
     c.append(h('div', { class: 'btnrow', style: 'align-items:center' }, h('button', { class: 'btn primary', text: 'Replay ▸', onclick: () => openAt(g, r.at) }), lichessA(g)));
@@ -1647,7 +1675,7 @@ PAGES.highlights = (cur, prev, root) => {
     c.append(h('div', { class: 'rec-top' }, h('span', { class: 'rec-ic', 'aria-hidden': 'true', text: '🏳️' }), h('h3', { text: 'Resigned while winning' })));
     c.append(h('div', { class: 'rec-val' }, document.createTextNode(fmt(rw.length)), h('small', { text: `of your ${fmt(nRes)} resignations` })));
     if (rw.length) {
-      c.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', text: 'See these games', onclick: () => { const ids = new Set(rw.map((x) => x.g.id)); openGames(P('Resigned while 3+ pawns up', (g) => ids.has(g.id))); } })));
+      c.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', text: 'See these games', onclick: () => { const ids = new Set(rw.map((x) => x.g.id)); openGames(PA('Resigned while 3+ pawns up', (g) => ids.has(g.id))); } })));
       const ol = h('div', { class: 'runners' }, h('span', { class: 'hint', text: 'Biggest' }));
       for (const x of rw.slice(0, 3)) ol.append(h('button', { class: 'lnk', onclick: () => openAt(x.g, (d) => d.ev.length - 1), title: gameLine(x.g) }, h('b', { text: evalTxt(x.e) }), document.createTextNode(` · ${x.g.opponent || '?'} · ${x.g.date}`)));
       c.append(ol);
@@ -1698,7 +1726,7 @@ PAGES.highlights = (cur, prev, root) => {
         }
         sec(root, 'Checkmate gallery', `How you finished your ${fmt(mates.length)} checkmates in these filters. Click a board to replay the finish.`);
         const byPc = d3.rollups(mates, (a) => a.length, (m) => m.pc).sort((a, b) => b[1] - a[1]);
-        const pills = h('div', { class: 'mate-pills' }); for (const [pc, nn] of byPc) pills.append(h('button', { class: 'btn', title: `See your ${fmt(nn)} checkmates with a ${PN[pc].toLowerCase()}`, onclick: () => { const ids = new Set(mates.filter((m) => m.pc === pc).map((m) => m.g.id)); openGames(P(`Checkmates with a ${PN[pc].toLowerCase()}`, (g) => ids.has(g.id))); } }, h('b', { text: fmt(nn) }), document.createTextNode(` with a ${PN[pc].toLowerCase()} · ${pct(nn / mates.length)}`)));
+        const pills = h('div', { class: 'mate-pills' }); for (const [pc, nn] of byPc) pills.append(h('button', { class: 'btn', title: `See your ${fmt(nn)} checkmates with a ${PN[pc].toLowerCase()}`, onclick: () => { const ids = new Set(mates.filter((m) => m.pc === pc).map((m) => m.g.id)); openGames(PA(`Checkmates with a ${PN[pc].toLowerCase()}`, (g) => ids.has(g.id))); } }, h('b', { text: fmt(nn) }), document.createTextNode(` with a ${PN[pc].toLowerCase()} · ${pct(nn / mates.length)}`)));
         root.append(pills);
         const KINDS = [['smothered', 'Smothered mate', 'A knight mates a king boxed in by its own pieces.'], ['castle', 'Castled into mate', 'Castling was the mating move.'], ['under', 'Underpromotion mate', 'A pawn promoted to something other than a queen, with mate.'], ['king', 'Mate with a king move', 'The king stepped aside and uncovered the mate.'],
           ['pawn', 'Pawn mate', 'A pawn delivered the mate.'], ['backrank', 'Back-rank mate', 'The king was trapped behind its own pawns.'], ['bishop', 'Bishop mate', 'A bishop delivered the mate.'], ['knight', 'Knight mate', 'A knight delivered the mate.'], ['promo', 'Promotion mate', 'A pawn queened with mate.']];
@@ -1707,7 +1735,7 @@ PAGES.highlights = (cur, prev, root) => {
           const a = mates.filter((m) => m.tags.includes(key)).sort((x, y) => y.g.end_ts - x.g.end_ts); if (!a.length || shown >= 8) continue; shown++;
           const m = a[0], u = m.d.uci.split(' ').pop(), flip = m.g.color !== 'White', col = qcol('Best');
           const bd = h('button', { class: 'mate-bd', 'aria-label': `Replay ${title.toLowerCase()} against ${m.g.opponent || 'your opponent'}`, onclick: () => openGame(m.g.id, m.n) }, boardSvg(toFen(final(m)), flip, [], [[u.slice(0, 2), col], [u.slice(2, 4), col]], { label: title }));
-          gal.append(h('div', { class: 'card mate-card' }, h('div', { class: 'mate-h' }, h('h3', { text: title }), h('button', { class: 'lnk', title: `See all ${fmt(a.length)}`, text: '×' + fmt(a.length), onclick: () => { const ids = new Set(a.map((x) => x.g.id)); openGames(P(title + 's', (g) => ids.has(g.id))); } })), bd,
+          gal.append(h('div', { class: 'card mate-card' }, h('div', { class: 'mate-h' }, h('h3', { text: title }), h('button', { class: 'lnk', title: `See all ${fmt(a.length)}`, text: '×' + fmt(a.length), onclick: () => { const ids = new Set(a.map((x) => x.g.id)); openGames(PA(title + 's', (g) => ids.has(g.id))); } })), bd,
             h('div', { class: 'mate-g' }, h('b', { text: m.last }), document.createTextNode(` vs ${m.g.opponent || '?'} · ${m.g.date}`)), h('p', { class: 'note', text: why })));
         }
         if (shown) root.append(gal);
@@ -1722,13 +1750,13 @@ PAGES.highlights = (cur, prev, root) => {
   sec(root, 'Rivals', opp.length ? `${fmt(opp.length)} opponents you have played 3+ times in these filters` : null);
   if (!opp.length) root.append(h('div', { class: 'empty', text: 'No opponent you\'ve played 3 or more times in these filters.' }));
   else {
-    const pickOf = (o) => P(`vs ${o.name} (${o.site})`, (g) => g.site === o.site && (g.opponent || '').toLowerCase() === o.name.toLowerCase());
+    const pickOf = (o) => PA(`vs ${o.name} (${o.site})`, (g) => g.site === o.site && (g.opponent || '').toLowerCase() === o.name.toLowerCase());
     const most = opp.slice().sort((a, b) => b.a.length - a.a.length || b.score - a.score)[0];
     const pool4 = opp.filter((o) => o.a.length >= 4);
     const nem = (pool4.length ? pool4 : opp).slice().sort((a, b) => a.score - b.score || b.r.L - a.r.L)[0];
     const pool5 = opp.filter((o) => o.a.length >= 5 && o !== most); const fav = (pool5.length ? pool5 : opp).slice().sort((a, b) => b.score - a.score || b.a.length - a.a.length)[0];
     const tiles = h('div', { class: 'tiles' }); root.append(tiles);
-    for (const [lbl, o, txt] of [['Most played', most, `${fmt(most.a.length)} games`], ['Nemesis', nem, `you score ${pct(nem.score)}`], ['Favourite opponent', fav, `you score ${pct(fav.score)}`]]) {
+    for (const [lbl, o, txt] of [['Most played', most, N(most.a.length, 'game')], ['Nemesis', nem, `you score ${pct(nem.score)}`], ['Favourite opponent', fav, `you score ${pct(fav.score)}`]]) {
       tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: lbl }), h('span', { text: o.site })),
         h('div', { class: 'val', style: 'font-size:26px' }, h('button', { class: 'lnkbig', style: 'max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: o.name, title: 'See these games', onclick: () => openGames(pickOf(o)) })),
         h('div', { class: 'note', style: 'margin:0;font-size:13.5px;color:var(--muted)', text: `${txt} · ${o.r.W}W ${o.r.D}D ${o.r.L}L` }), wdlMini(o.r)));
@@ -1763,7 +1791,8 @@ PAGES.highlights = (cur, prev, root) => {
 
 // ---- clock & time trouble ----
 PAGES.clock = (cur, prev, root) => {
-  if (!needDetail(root, cur, 'Loading every move\'s clock…')) return;
+  const past = S.cmp === 'past' && prev && prev.length ? prev : null;
+  if (!needDetail(root, past ? cur.concat(past) : cur, 'Loading every move\'s clock…')) return;
   const LEFT = [[60, 1e9, '1 min or more'], [30, 60, '30–60 s left'], [10, 30, '10–30 s left'], [5, 10, '5–10 s left'], [0, 5, 'Under 5 s left']];
   const SPENT = [[0, 1, 'Under 1 s'], [1, 3, '1–3 s'], [3, 10, '3–10 s'], [10, 30, '10–30 s'], [30, 1e9, '30 s or more']];
   const MB = [[1, 10, 'Moves 1–10'], [11, 20, 'Moves 11–20'], [21, 30, 'Moves 21–30'], [31, 40, 'Moves 31–40'], [41, 1e9, 'Moves 41+']];
@@ -1771,9 +1800,10 @@ PAGES.clock = (cur, prev, root) => {
   const left = { me: mk(5), op: mk(5) }, spent = { me: mk(5), op: mk(5) }, tm = { me: mk(5), op: mk(5) };
   const idx = (B, v) => B.findIndex(([a, b]) => v >= a && v < b);
   const flagLose = new Set(), flagWin = new Set(), lowGames = new Set(); let nClock = 0, onTime = 0, decisive = 0;
-  for (const g of cur) {
-    const d = DETAIL[g.id]; if (g.result !== 'D') { decisive++; if (g.how === 'timeout') onTime++; }
-    if (!d || !d.clk || !d.clk.length || d.clk0 == null) continue; nClock++;
+  const old = { left: mk(5), spent: mk(5), tm: mk(5) };   // your own earlier games, for "vs. Past"
+  for (const [games, L, Sp, T, now] of [[cur, left, spent, tm, true], [past || [], { me: old.left, op: mk(5) }, { me: old.spent, op: mk(5) }, { me: old.tm, op: mk(5) }, false]]) for (const g of games) {
+    const d = DETAIL[g.id]; if (now && g.result !== 'D') { decisive++; if (g.how === 'timeout') onTime++; }
+    if (!d || !d.clk || !d.clk.length || d.clk0 == null) continue; if (now) nClock++;
     const meS = g.color === 'White' ? 0 : 1, clk = d.clk, inc = d.inc || 0;
     for (let j = 0; j < d.cls.length; j++) {
       const c = d.cls[j]; if (c === 'K') continue;
@@ -1781,15 +1811,15 @@ PAGES.clock = (cur, prev, root) => {
       const who = j % 2 === meS ? 'me' : 'op', sp = Math.max(0, before - clk[j] + inc), err = c === 'M' || c === 'U' || c === 'X';
       const a = idx(LEFT, before), b = idx(SPENT, sp), m = idx(MB, Math.floor(j / 2) + 1);
       const open = contested(wpj((j % 2 ? -1 : 1) * d.ev[j]));   // in a decided game mistakes barely register, which would hide the time trouble
-      if (open && a >= 0) { left[who][a].n++; left[who][a].bad += err; } if (open && b >= 0) { spent[who][b].n++; spent[who][b].bad += err; } if (m >= 0) { tm[who][m].n++; tm[who][m].bad += sp; }
-      if (who === 'me' && before < 10) lowGames.add(g.id);
+      if (open && a >= 0) { L[who][a].n++; L[who][a].bad += err; } if (open && b >= 0) { Sp[who][b].n++; Sp[who][b].bad += err; } if (m >= 0) { T[who][m].n++; T[who][m].bad += sp; }
+      if (now && who === 'me' && before < 10) lowGames.add(g.id);
     }
-    if (g.how === 'timeout') { const e = d.ev[d.ev.length - 1] * (meS === 0 ? 1 : -1); if (g.result === 'L' && e >= 200) flagLose.add(g.id); if (g.result === 'W' && e <= -200) flagWin.add(g.id); }
+    if (now && g.how === 'timeout') { const e = d.ev[d.ev.length - 1] * (meS === 0 ? 1 : -1); if (g.result === 'L' && e >= 200) flagLose.add(g.id); if (g.result === 'W' && e <= -200) flagWin.add(g.id); }
   }
   if (!nClock) { root.append(h('div', { class: 'empty', text: 'No clock data for the games in these filters.' })); return; }
   const rate = (x) => (x.n >= 30 ? (100 * x.bad) / x.n : null);
-  const loR = (() => { const a = left.me.slice(2).reduce((s, x) => ({ n: s.n + x.n, bad: s.bad + x.bad }), { n: 0, bad: 0 }), b = left.me[0]; return a.n >= 30 && b.n >= 30 ? [(100 * a.bad) / a.n, (100 * b.bad) / b.n] : null; })();
-  sec(root, 'Clock & time trouble', `${fmt(nClock)} games with clock data in these filters`);
+  const loR = (() => { const a = left.me.slice(3).reduce((s, x) => ({ n: s.n + x.n, bad: s.bad + x.bad }), { n: 0, bad: 0 }), b = left.me[0]; return a.n >= 30 && b.n >= 30 ? [(100 * a.bad) / a.n, (100 * b.bad) / b.n] : null; })();
+  sec(root, 'Clock & time trouble', `${N(nClock, 'game')} with clock data in these filters`);
   const tiles = h('div', { class: 'tiles' }); root.append(tiles);
   const tileBtn = (n, ids, label) => (n ? h('button', { class: 'lnkbig big2', style: 'color:var(--fg)', text: fmt(n), onclick: () => openGames(P(label, (g) => ids.has(g.id))) }) : h('span', { class: 'big2', text: '0' }));
   tiles.append(
@@ -1799,16 +1829,17 @@ PAGES.clock = (cur, prev, root) => {
     h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Under 10 seconds' })), h('div', { class: 'val' }, document.createTextNode(loR ? (loR[1] ? f1(loR[0] / loR[1]) + '×' : '—') : '—'), h('small', { text: 'the mistakes per move' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: loR ? `${f1(loR[0])} mistakes or blunders per 100 moves with under 10 s left, ${f1(loR[1])} with a minute or more, in positions still in the balance.` : 'Not enough moves under 10 seconds.' }))
   );
   const g2 = h('div', { class: 'grid two' }); root.append(g2);
-  const cmpNote = S.cmp === 'opp' ? ' The dashed line is your opponents.' : ' Pick "vs. Similar players" to compare with your opponents.';
+  const cmpNote = S.cmp === 'opp' ? ' The dashed line is your opponents.' : past ? ' The dashed line is your previous period.' : S.cmp === 'past' ? ' There is no previous period to compare with.' : ' Pick "vs. Similar players" to compare with your opponents.';
   const c1 = card('Mistakes & blunders by time left', `Per 100 of your moves in ${CONTEST_TXT}, by the time on your clock when you played them.` + cmpNote); const b1 = chartBox(200); c1.append(b1); g2.append(c1);
   const c2 = card('…by time spent on the move', 'Per 100 of your moves, same positions. Long thinks usually mean hard positions, so some rise there is normal.' + cmpNote); const b2 = chartBox(200); c2.append(b2); g2.append(c2);
   const c3 = card('Where your clock goes', 'Average seconds you spent per move, by move number (book moves left out).' + cmpNote); const b3 = chartBox(200); c3.append(b3); g2.append(c3);
   const lowW = wdl(cur.filter((g) => lowGames.has(g.id))), hiW = wdl(cur.filter((g) => DETAIL[g.id] && DETAIL[g.id].clk && !lowGames.has(g.id)));
   const c4 = card('Games where you got low', 'Results when your clock dropped under 10 seconds at some point, and when it never did.'); const b4 = chartBox(80); c4.append(legend(WDLC()), b4); g2.append(c4);
+  const ref = S.cmp === 'opp' ? { left: left.op, spent: spent.op, tm: tm.op } : past ? old : null, secs = (x) => (x.n >= 30 ? x.bad / x.n : null);
   requestAnimationFrame(() => {
-    barsH(b1, LEFT.map(([, , l], i) => ({ label: l, v: rate(left.me[i]), c: rate(left.op[i]), color: i >= 3 ? css('--loss') : css('--accent-2') })), { fmt: f1 });
-    barsH(b2, SPENT.map(([, , l], i) => ({ label: l, v: rate(spent.me[i]), c: rate(spent.op[i]) })), { fmt: f1 });
-    barsH(b3, MB.map(([, , l], i) => ({ label: l, v: tm.me[i].n >= 30 ? tm.me[i].bad / tm.me[i].n : null, c: tm.op[i].n >= 30 ? tm.op[i].bad / tm.op[i].n : null, color: css('--acc') })), { fmt: (v) => f1(v) + 's' });
+    barsH(b1, LEFT.map(([, , l], i) => ({ label: l, v: rate(left.me[i]), c: ref && rate(ref.left[i]), color: i >= 3 ? css('--loss') : css('--accent-2') })), { fmt: f1 });
+    barsH(b2, SPENT.map(([, , l], i) => ({ label: l, v: rate(spent.me[i]), c: ref && rate(ref.spent[i]) })), { fmt: f1 });
+    barsH(b3, MB.map(([, , l], i) => ({ label: l, v: secs(tm.me[i]), c: ref && secs(ref.tm[i]), color: css('--acc') })), { fmt: (v) => f1(v) + 's' });
     stackH(b4, [{ label: 'Got under 10 s', ...lowW, pick: P('Games where your clock got under 10 seconds', (g) => lowGames.has(g.id)) }, { label: 'Never under 10 s', ...hiW, pick: P('Games where your clock never got under 10 seconds', (g) => DETAIL[g.id] && DETAIL[g.id].clk && !lowGames.has(g.id)) }]);
   });
 };
@@ -1851,6 +1882,7 @@ function trainerCard(pz, i) {
   const sqAt = (svg, ev) => { const r = svg.getBoundingClientRect(); const col = Math.floor(((ev.clientX - r.left) / r.width) * 8), row = Math.floor(((ev.clientY - r.top) / r.height) * 8); if (col < 0 || col > 7 || row < 0 || row > 7) return null; return 'abcdefgh'[flip ? 7 - col : col] + ((flip ? row : 7 - row) + 1); };
   // moves that are just as good as Stockfish's first choice (under 2 points of win chance worse; insights_builder.alt_pass)
   const alts = ((d.alt || {})[j] || '').split(' ').filter((u) => u && u !== uci[j]), pk = g.id + ':' + j + ':';
+  if (TR.pos !== pk) Object.assign(TR, { pos: pk, sel: null, wrong: null, done: false, shown: false, tries: 0, anim: false, alt: null });   // another position (a filter changed): start it unanswered
   const at = (sq) => b['abcdefgh'.indexOf(sq[0]) + 8 * (+sq[1] - 1)];
   const mine = (pc) => !!pc && (pc === pc.toUpperCase()) === meW;
   const redraw = () => { const n = trainerCard(pz, i); c.replaceWith(n); return n; };
@@ -1986,7 +2018,7 @@ const QVERB = { Superbrilliant: 'is SUPER BRILLIANT', Brilliant: 'is brilliant',
 // the two ratings predict. Fitted per time control on every analysed game (Nov 2026, 5,833 games), so that the gap between the
 // two game ratings predicts who won the way a real rating gap does:
 //   [rating points per accuracy point of lead, moves at which a game counts half, expected accuracy lead per rating point]
-const PERF_K = { bullet: [36, 8, 0.0277], blitz: [96, 20, 0.0207], rapid: [128, 20, 0.0158] };
+const PERF_K = { bullet: [30, 8, 0.0332], blitz: [80, 20, 0.0248], rapid: [106.7, 20, 0.019] };
 const PERF_TIP = 'Game rating: the rating each of you played like in this game. It starts from your own rating and moves up or down with how much more accurately you played than your opponent, compared with what your two ratings predict. Short games move it less.';
 const PERF_MEMO = new WeakMap();
 function gamePerf(g) {
@@ -2014,7 +2046,7 @@ function perfBlock(g, d, step, openByDefault) {
   if (P) grid.append(h('span', { class: 'n big', 'data-perf': 'me' }, document.createTextNode(String(P.me)), dl(P.me - myPre(g))), lab('Played like', PERF_TIP), h('span', { class: 'n big', 'data-perf': 'op' }, document.createTextNode(String(P.op)), dl(P.op - oppPre(g))));
   const num = (a) => h('span', { class: 'n', style: accTone(a), text: a == null ? '—' : f1(a) });
   grid.append(num(me.acc), lab('Accuracy'), num(op.acc));
-  PHASES.forEach((p, i) => { if (!me.phn[i] && !op.phn[i]) return; grid.append(num(me.phn[i] ? me.pha[i] / me.phn[i] : null), lab(p), num(op.phn[i] ? op.pha[i] / op.phn[i] : null)); });
+  PHASES.forEach((p, i) => { if (!me.phn[i] && !op.phn[i]) return; grid.append(num(me.phn[i] ? cl100(me.pha[i] / me.phn[i]) : null), lab(p), num(op.phn[i] ? cl100(op.pha[i] / op.phn[i]) : null)); });
   wrap.append(grid);
   // where this game ranks among your own games of the same speed
   const pool = ALL.filter((x) => x.time_class === g.time_class && x.me && x.me.acc != null && x.me.n >= 10);
@@ -2653,14 +2685,14 @@ function viewerCard(g) {
 
 PAGES.games = (cur, prev, root) => {
   if (S.view) { const g = BYID.get(S.view); if (g) root.append(viewerCard(g)); }
-  let list = S.drill ? CURALL.filter((g) => { try { return !!S.drill.fn(g); } catch (e) { return false; } }) : CURALL.slice();
+  let list = S.drill ? (S.drill.all ? CURALL : cur).filter((g) => { try { return !!S.drill.fn(g); } catch (e) { return false; } }) : CURALL.slice();
   const q = (S.gq || '').trim().toLowerCase();
-  if (q) list = list.filter((g) => (g.opponent || '').toLowerCase().includes(q) || (g.opening || '').toLowerCase().includes(q) || (g.eco || '').toLowerCase() === q);
+  if (q) list = list.filter((g) => (g.opponent || '').toLowerCase().includes(q) || plain(g.opening).includes(plain(q)) || (g.eco || '').toLowerCase() === q);
   const R = wdl(list); const A = acc(list);
   const head = h('div', { class: 'drillhead' });
   head.append(h('h2', { style: 'margin:0;font-size:18px', text: S.drill ? S.drill.label : 'All games' }));
   if (S.drill) head.append(h('button', { class: 'chip', text: 'Show all games  ✕', onclick: () => nav(() => { S.drill = null; }) }));
-  head.append(h('span', { class: 'hint', text: `${fmt(R.n)} games · ${pct(R.w || 0)} won · ${pct(R.d || 0)} drawn · ${pct(R.l || 0)} lost · accuracy ${A == null ? '—' : f1(A)}` }));
+  head.append(h('span', { class: 'hint', text: `${N(R.n, 'game')}${S.drill && !S.drill.all ? ' of 10+ moves' : ''} · ${pct(R.w || 0)} won · ${pct(R.d || 0)} drawn · ${pct(R.l || 0)} lost · accuracy ${A == null ? '—' : f1(A)}` }));
   const search = h('input', { type: 'search', placeholder: 'Search opponent or opening', 'aria-label': 'Search games', value: S.gq || '', style: 'font:600 14px var(--font);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:220px' });
   let tmr; search.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { S.gq = search.value; render(); setTimeout(() => { const el = document.querySelector('input[type=search]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); }, 250); });
   head.append(search);
@@ -2680,7 +2712,7 @@ PAGES.games = (cur, prev, root) => {
         h('td', { class: 'c-date' }, h('button', { class: 'lnk', text: g.date, 'aria-label': `Review the game of ${g.date} against ${g.opponent || 'unknown'}`, onclick: () => openGame(g.id, 0) })),
         h('td', { class: 'c-game' }, h('span', { class: 'sw ' + (g.color === 'White' ? 'w' : 'b'), title: 'You had ' + g.color, role: 'img', 'aria-label': 'You had ' + g.color }), document.createTextNode(`${g.site === 'Lichess' ? 'Lichess' : 'Chess.com'} ${g.time_class}`)),
         h('td', { class: 'c-opp', text: `${g.opponent || '?'} (${g.opp_rating ?? '?'})`, title: g.opponent || '' }), h('td', { class: 'c-res res-' + g.result, text: resWord(g) + ' · ' + howShort(g) }),
-        h('td', { class: 'c-op op', text: g.opening, title: g.opening }), h('td', { class: 'c-shape', text: g.shape || '—' }), h('td', { class: 'c-acc', text: g.me ? f1(g.me.acc) : '—' }), h('td', { class: 'c-perf', title: 'Game rating: the rating you played like in this game', style: gamePerf(g) ? (gamePerf(g).me - myPre(g) >= 50 ? 'color:var(--up)' : gamePerf(g).me - myPre(g) <= -50 ? 'color:var(--down)' : null) : null, text: gamePerf(g) ? String(gamePerf(g).me) : '—' }), h('td', { class: 'c-moves', text: g.plies ? Math.ceil(g.plies / 2) : '—' }),
+        h('td', { class: 'c-op op', text: g.opening, title: g.opening }), h('td', { class: 'c-shape', text: g.shape || '—' }), h('td', { class: 'c-acc', text: g.me ? f1(g.me.acc) : '—' }), h('td', { class: 'c-perf', title: 'Game rating: the rating you played like in this game', style: gamePerf(g) ? (gamePerf(g).me - myPre(g) >= 50 ? 'color:var(--win-t)' : gamePerf(g).me - myPre(g) <= -50 ? 'color:var(--loss-t)' : null) : null, text: gamePerf(g) ? String(gamePerf(g).me) : '—' }), h('td', { class: 'c-moves', text: g.plies ? Math.ceil(g.plies / 2) : '—' }),
         h('td', { class: 'c-li', style: 'white-space:nowrap' }, lichessA(g))));
     }
     shown = Math.min(list.length, shown + PAGE); more.hidden = shown >= list.length;
@@ -2715,9 +2747,10 @@ function fenFix(txt) {
 function pgnTidy(txt) {
   txt = txt.replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/^\uFEFF/, '');
   const m = txt.match(/^(\s*\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]\s*)+/);
-  if (!m) return txt;
+  const oo = (t) => t.replace(/(^|[\s.])0-0(-0)?(?=[\s+#!?){;$]|$)/g, (_, a, q) => a + (q ? 'O-O-O' : 'O-O'));   // castling written with zeros
+  if (!m) return oo(txt);
   const tags = m[0].match(/\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]/g);
-  return tags.join('\n') + '\n\n' + txt.slice(m[0].length).trim();
+  return tags.join('\n') + '\n\n' + oo(txt.slice(m[0].length).trim());
 }
 // Reads a PGN (headers optional, sloppy notation allowed) or a FEN. Throws a readable error.
 function parseImport(raw) {
@@ -2866,16 +2899,20 @@ PAGES.import = (cur, prev, root) => {
 
 // ---------- render ----------
 function render() {
+  if (HIST.length) HIST[HI] = snapS();   // whatever changed without a new entry (search, sorting) is there when you come back
   if (!((S.tab === 'games' || S.tab === 'import') && S.view)) { GVC = null; sfIdle(); } document.querySelector('.pv-prev')?.remove();
   const { cur, prev } = sets(); const page = document.getElementById('page'); page.replaceChildren();
   document.getElementById('pagetitle').textContent = TITLES[S.tab];
   { const fl = document.querySelector('.filters'); if (fl) fl.style.display = S.tab === 'import' ? 'none' : ''; }
-  document.getElementById('scope').textContent = `${fmt(CURALL.length)} games in view` + (CURALL.length !== cur.length ? ` · ${fmt(cur.length)} analysed` : '');
+  document.getElementById('scope').textContent = `${N(CURALL.length, 'game')} in view` + (CURALL.length !== cur.length ? ` · ${fmt(cur.length)} analysed` : '');
   const chips = document.getElementById('chips'); chips.replaceChildren();
-  if (S.opening) chips.append(h('button', { class: 'chip', text: S.opening.replace('|', ': ') + '  ✕', onclick: () => { S.opening = null; render(); }, 'aria-label': 'Clear opening filter' }));
+  if (S.opening) chips.append(h('button', { class: 'chip', text: S.opening.replace('|', ': ') + '  ✕', onclick: () => nav(() => { S.opening = null; }), 'aria-label': 'Clear opening filter' }));
   SECN = 0; const secEl = h('section', { style: 'display:grid;gap:16px', id: 'p-' + S.tab }); page.append(secEl);
   if (S.tab === 'import') { document.getElementById('scope').textContent = ''; PAGES.import(cur, prev, secEl); return; }
-  if (!cur.length) { secEl.append(h('div', { class: 'empty', text: 'No games match these filters. Widen the date range or clear a filter.' })); return; }
+  if (!cur.length && !(CURALL.length && (S.tab === 'games' || S.tab === 'stats'))) {
+    secEl.append(h('div', { class: 'empty', text: CURALL.length ? `Nothing to analyse here: ${CURALL.length === 1 ? 'the only game' : `all ${fmt(CURALL.length)} games`} in these filters ended in under 10 moves.` : 'No games match these filters. Widen the date range or clear a filter.' }));
+    if (CURALL.length) secEl.append(h('div', { class: 'btnrow', style: 'justify-content:center' }, h('button', { class: 'btn primary', text: CURALL.length === 1 ? 'See the game' : 'See the games', onclick: () => openGames(PA('Games in these filters', () => true)) }))); return;
+  }
   PAGES[S.tab](cur, prev, secEl);
 }
 
@@ -2892,6 +2929,7 @@ function sync() {
   setTimeout(ftoggleSync, 0);
   for (const sel of document.querySelectorAll('select[data-f]')) sel.value = S[sel.dataset.f];
   for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(S[g.dataset.seg] === b.dataset.v));
+  for (const [id, k] of [['dDay', 'day'], ['dFrom', 'from'], ['dTo', 'to']]) { const el = document.getElementById(id); if (el.value !== (S[k] || '')) el.value = S[k] || ''; }
   document.getElementById('customDates').hidden = S.range !== 'custom'; document.getElementById('dayDate').hidden = S.range !== 'day';
   for (const b of document.querySelectorAll('.nav button[data-tab]')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
@@ -2916,9 +2954,9 @@ window.addEventListener('popstate', (e) => { clearTimeout(plyT); const i = e.sta
 function go(tab) { S.tab = tab; pushNav(); sync(); render(); window.scrollTo({ top: 0 }); }
 for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; S.ci = null; pushNav(); sync(); render(); });
 for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { S[g.dataset.seg] = b.dataset.v; S.ci = null; pushNav(); sync(); render(); });
-for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => go(b.dataset.tab));
-document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S.day = el.value || null; render(); });
-for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; render(); });
+for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => { S.view = null; if (b.dataset.tab === 'games') { S.drill = null; S.gq = ''; } go(b.dataset.tab); });
+document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; nav(() => { S.day = el.value || null; }); });
+for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; nav(() => { S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; }); });
 window.addEventListener('hashchange', () => { if (!DATA || location.hash === hashOf() || !readHash()) return; HIST.push(snapS()); HI = HIST.length - 1; try { history.replaceState({ nav: HI, s: SESS }, '', hashOf()); } catch (e) {} sync(); render(); if (S.view) toViewer(); });
 // Re-draw only when the page really gets wider or narrower (turning the phone, resizing a desktop window).
 // On phones the browser bar hiding as you scroll and the keyboard opening also fire resize, and on some
