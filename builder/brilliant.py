@@ -2,7 +2,7 @@
 
 A gradient-boosted tree model (brilliant_model.json, plain numbers) scores how likely Chess.com is to call a move
 Brilliant. It was trained on brilliants and look-alikes from streamers' and other players' games whose exact Chess.com
-labels are known. Where Chess.com's own Brilliant count for a game is known (chesscom_brilliants.json, read from the
+labels are known, and on the player's own games whose Brilliant count is known. Where Chess.com's own Brilliant count for a game is known (chesscom_brilliants.json, read from the
 panel it shows after a game, your side only), that count decides how many there are and the score only picks which moves.
 Boards are wintr.py's lists of 64 FEN characters; no chess library needed."""
 import json, math, os
