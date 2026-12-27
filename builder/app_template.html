@@ -727,17 +727,17 @@ const QORDER = ['Brilliant','Great','Best','Excellent','Good','Book','Tricky','I
 const QSYM = { Superbrilliant:'!!!', Brilliant:'!!', Great:'!', Best:'★', Excellent:'✓', Good:'✓', Book:'≡', Tricky:'!?', Inaccuracy:'?!', Mistake:'?', Miss:'✕', Blunder:'??' };
 const QDEF = {
   Superbrilliant: 'A brilliant sacrifice that is also Stockfish\'s top move and clearly the only good one: the second-best move in that position was at least 8 points of win chance worse.',
-  Brilliant: 'A sound piece sacrifice (WintrChess\'s rule): the engine\'s top move or one losing under 1 point of win chance, that leaves a piece en prise which can\'t be taken safely. You aren\'t worse afterwards and weren\'t already completely winning.',
-  Great: 'A move critical to the outcome: the best move, and every alternative was at least 10 points of win chance worse.',
+  Brilliant: 'A sound move that offers a piece, picked by a model trained on moves Chess.com itself called Brilliant. Where Chess.com\'s own count for your side of the game is known, exactly that many are marked.',
+  Great: 'The only good move: the best move, and every alternative was at least 9 points of win chance worse. Recaptures and simply taking a free piece don\'t count.',
   Best: 'Stockfish\'s top move: no expected points lost.',
   Excellent: 'Almost as good as the best move: under 2 points of win chance lost.',
   Good: 'Reasonable, but a better move existed: 2–5 points of win chance lost.',
   Book: 'Inside the named opening line for that game.',
   Tricky: 'Not the best move (a Good move or an Inaccuracy), but a sacrifice or threat that sets a hard problem: Maia-2, a model of how people play at each rating, predicts that most players at your opponent\'s rating would answer it wrongly.',
   Inaccuracy: 'A small error: 5–10 points of win chance lost.',
-  Mistake: 'A substantial error: 10–20 points of win chance lost, or a bigger drop that doesn\'t lose material or allow mate.',
-  Miss: 'Your opponent just erred and you were winning, but you let the chance go (without ending up worse than before their error).',
-  Blunder: 'A serious error: 20+ points of win chance lost, and it loses material or allows a forced mate.'
+  Mistake: 'A substantial error: 10–30 points of win chance lost, or a bigger drop that doesn\'t lose material or allow mate. Win chances depend on the player\'s rating, as on Chess.com.',
+  Miss: 'Your opponent had just erred, and you gave the chance back: 10+ points of win chance lost, without ending up much worse than before their error.',
+  Blunder: 'A serious error: 30+ points of win chance lost, and it loses material or allows a forced mate.'
 };
 const CATQ = ['Brilliant','Great','Tricky','Miss','Blunder','Mistake'];
 const SHAPES = ['Smooth','Balanced','Sudden','Sharp','Intense','Wild','Giveaway'];
@@ -1337,7 +1337,7 @@ PAGES.phases = (cur, prev, root) => {
   const c1 = card('Games that ended in each phase'); donutCard(c1, PHASES.map((p, i) => ({ label: p, v: cur.filter((x) => x.end_phase === p).length, color: pal[i], pick: P(`Games that ended in the ${p.toLowerCase()}`, (x) => x.end_phase === p) })), fmt(cur.length), 'games'); g.append(c1);
   const c2 = card('Accuracy by game phase'); const b2 = chartBox(110); c2.append(b2); g.append(c2);
   const c3 = card('Results for games ending in each phase', 'Early tactician or endgame grinder?'); const b3 = chartBox(110); c3.append(legend(WDLC()), b3); g.append(c3);
-  const c4 = card('Blunders per 100 moves by phase', 'A blunder loses 20+ points of win chance, and it loses material or allows a forced mate.'); const b4 = chartBox(110); c4.append(b4); g.append(c4);
+  const c4 = card('Blunders per 100 moves by phase', 'A blunder loses 30+ points of win chance, and it loses material or allows a forced mate.'); const b4 = chartBox(110); c4.append(b4); g.append(c4);
   requestAnimationFrame(() => {
     const phA = phAcc, phB = phBl;
     const cmpOf = (fn, i) => (S.cmp === 'opp' ? fn(cur, 'opp', i) : S.cmp === 'past' && prev ? fn(prev, 'me', i) : null);
@@ -2276,9 +2276,9 @@ function anClass(pb, pa, isBest, forced, mates) {
   }
   if (mb) return pb < 0 ? 'Best' : pa >= 800 ? 'Excellent' : pa >= 400 ? 'Good' : pa >= 200 ? 'Inaccuracy' : pa >= 0 ? 'Mistake' : 'Blunder';
   if (ma) { const n = M - Math.abs(pa); return pa > 0 ? 'Best' : n <= 2 ? 'Blunder' : n <= 5 ? 'Mistake' : 'Inaccuracy'; }
-  const ep = (cp) => 1 / (1 + Math.exp(-0.0035 * Math.max(-5000, Math.min(5000, cp))));   // chess.com's documented bands (see QDEF)
+  const ep = (cp) => 1 / (1 + Math.exp(-0.0035 * Math.max(-5000, Math.min(5000, cp))));   // chess.com's bands (see QDEF) on the middle of its rating curves (pipeline.CC_K)
   const loss = Math.max(0, ep(pb) - ep(pa));
-  return loss < 0.0005 ? 'Best' : loss < 0.02 ? 'Excellent' : loss < 0.05 ? 'Good' : loss < 0.10 ? 'Inaccuracy' : loss < 0.20 ? 'Mistake' : 'Blunder';
+  return loss < 0.0005 ? 'Best' : loss < 0.02 ? 'Excellent' : loss < 0.05 ? 'Good' : loss < 0.10 ? 'Inaccuracy' : loss < 0.30 ? 'Mistake' : 'Blunder';
 }
 const put = (el, ...kids) => el.replaceChildren(...kids.filter((k) => k != null));
 const uciMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });

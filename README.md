@@ -31,6 +31,8 @@ On phones and narrow windows the section list is a sliding menu on the left (the
 
 ## How some numbers are worked out
 
+- **Move classes** follow chess.com's Game Review labels, fitted on 177 of its reviews (constants `CC_*` in `pipeline.py`). Win chance uses a curve that gets steeper with the mover's rating (`brilliant.rating_k`). chess.com reviews with its own private engine and this site with Stockfish, so labels near a boundary will differ.
+- **Brilliant** comes from a small tree model (`builder/brilliant.py`, numbers in `brilliant_model.json`) trained on moves chess.com labelled Brilliant and similar moves it didn't. `builder/chesscom_brilliants.json` holds chess.com's own Brilliant count for some of your games; there the model only picks which moves they are. Games not in that file, and all opponents' moves, rely on the model alone.
 - **Ratings before the game**: chess.com only publishes ratings after the game, so the builder works them back with the Elo formula (`pre_game_ratings`). Rating gaps and rating changes use them.
 - **Positions still in the balance**: accuracy by phase and move number, and mistakes by clock, count only positions with a 15–85% win chance (`CONTEST`). In a decided game almost any move scores well.
 - **Accuracy**: Lichess's per-move formula on a line fitted to the games chess.com reviewed (`ACC_SCALE`, `ACC_SHIFT`), so perfect play is 100. Half the games land within about 4 points of chess.com's number.
