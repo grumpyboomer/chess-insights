@@ -220,14 +220,6 @@ button.qrow { cursor: pointer; } button.qrow:hover { background: var(--panel-2);
 .mcard .mv small { font-weight: 600; color: var(--muted); font-size: 13px; margin-left: auto; }
 .mcard .meta { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
 .board svg { display: block; width: 100%; height: auto; border-radius: 6px; }
-.viewer { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (max-width: 860px) { .viewer { grid-template-columns: 1fr; } }
-.vinfo { display: grid; gap: 12px; }
-.vinfo .mvbig { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; }
-.vinfo .mvbig .badge { width: 30px; height: 30px; font-size: 13px; }
-.evalbar { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; font-weight: 700; }
-.evalbar .track { height: 10px; border-radius: 5px; background: var(--panel-2); position: relative; overflow: hidden; }
-.evalbar .track i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 5px; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -752,7 +744,7 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const qcol = (q) => css('--q-' + q.toLowerCase());
 const TODAY = Date.now() / 1000;
 
-const S = { site:'all', tc:'all', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', ci:null, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false };
+const S = { site:'all', tc:'all', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false };
 let DATA = null, ALL = [], BYID = new Map(), CURALL = [];
 // Ratings before the game. chess.com only publishes them after it, so the builder works them back (pipeline.pre_game_ratings).
 const myPre = (g) => g.my_pre ?? g.my_rating, oppPre = (g) => g.opp_pre ?? g.opp_rating, gapOf = (g) => oppPre(g) - myPre(g);
@@ -1205,7 +1197,7 @@ PAGES.overview = (cur, prev, root) => {
 };
 
 // ---- move catalog ----
-function openCatalog(q) { S.cq = q; S.ci = null; go('catalog'); }
+function openCatalog(q) { S.cq = q; S.cn = 0; go('catalog'); }
 PAGES.catalog = (cur, prev, root) => {
   if (!needDetail(root, cur, 'Loading every move of every game…')) return;
   // every one of your moves, from the full analysis of every game in the current filters
@@ -1218,9 +1210,9 @@ PAGES.catalog = (cur, prev, root) => {
     for (let j = me; j < d.cls.length; j += 2) { const q = CODEQ[d.cls[j]]; if (q) by[q].push([g.id, j]); }
   }
   const pills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Move class' });
-  for (const q of QORDER) pills.append(h('button', { class: 'qpill', 'aria-pressed': String(S.cq === q), style: '--q:' + qcol(q), onclick: () => { S.cq = q; S.ci = null; render(); } }, badge(q), document.createTextNode(q), h('em', { text: fmt(by[q].length) })));
+  for (const q of QORDER) pills.append(h('button', { class: 'qpill', 'aria-pressed': String(S.cq === q), style: '--q:' + qcol(q), onclick: () => { S.cq = q; S.cn = 0; render(); } }, badge(q), document.createTextNode(q), h('em', { text: fmt(by[q].length) })));
   const resPills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Game result' });
-  for (const [k, l] of [['all', 'All games'], ['W', 'Games won'], ['D', 'Games drawn'], ['L', 'Games lost']]) resPills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(S.cres === k), onclick: () => { S.cres = k; S.ci = null; render(); } }, document.createTextNode(l)));
+  for (const [k, l] of [['all', 'All games'], ['W', 'Games won'], ['D', 'Games drawn'], ['L', 'Games lost']]) resPills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(S.cres === k), onclick: () => { S.cres = k; S.cn = 0; render(); } }, document.createTextNode(l)));
   // results of games that contain at least one move of this class
   const withQ = cur.filter(hasQ(S.cq)), RW = wdl(withQ), RA = wdl(cur);
   const sumBox = chartBox(30);
@@ -1230,19 +1222,18 @@ PAGES.catalog = (cur, prev, root) => {
   requestAnimationFrame(() => stackH(sumBox, [{ label: `With ${S.cq.toLowerCase()}`, ...RW, pick: P(`Games with a ${S.cq.toLowerCase()} move`, hasQ(S.cq)) }, { label: `Without`, ...wdl(cur.filter((g) => !hasQ(S.cq)(g))), pick: P(`Games without a ${S.cq.toLowerCase()} move`, (g) => !hasQ(S.cq)(g)) }]));
   const list = by[S.cq] || [];
   if (!list.length) { root.append(h('div', { class: 'empty', text: `No ${S.cq.toLowerCase()} moves in ${S.cres === 'all' ? 'this filter' : S.cres === 'W' ? 'games you won' : S.cres === 'L' ? 'games you lost' : 'games you drew'}.` })); return; }
-  if (S.ci != null && list[S.ci]) root.append(viewer(list, S.ci));
   const grid = h('div', { class: 'cgrid' }); root.append(grid);
   const PAGE = 48; let shown = 0;
-  const more = h('button', { class: 'btn', text: 'Show more', onclick: () => addMore() });
+  const more = h('button', { class: 'btn', text: 'Show more', onclick: () => { addMore(); S.cn = shown; HIST[HI] = snapS(); } });   // back from a game shows as many moves as before
   function addMore() {
-    for (const [i, it] of list.slice(shown, shown + PAGE).entries()) {
-      const idx = shown + i; const c = moveInfo(it); const g = BYID.get(it[0]);
+    for (const it of list.slice(shown, shown + (shown ? PAGE : Math.max(PAGE, S.cn || 0)))) {
+      const c = moveInfo(it); const g = BYID.get(it[0]);
       const b = h('div', { class: 'board' }); b.append(boardSvg(c.fenAfter, g.color === 'Black', [], [[c.uci.slice(0, 2), qcol(c.q)], [c.uci.slice(2, 4), qcol(c.q)]], { badge: [c.uci.slice(2, 4), c.q], coords: false, badgeScale: 0.36 }));
-      grid.append(h('button', { class: 'mcard', style: '--q:' + qcol(c.q), onclick: () => showMove(idx), 'aria-label': `${c.q} ${c.san} on ${g.date}` }, b,
+      grid.append(h('button', { class: 'mcard', style: '--q:' + qcol(c.q), onclick: () => openGame(g.id, c.ply), 'aria-label': `${c.q} ${c.san} on ${g.date}: open the game at this move` }, b,
         h('div', { class: 'mv' }, badge(c.q), document.createTextNode(`${c.mn}${c.turn === 'w' ? '.' : '…'} ${c.san}`), h('small', { text: `${evalTxt(c.eb)} → ${evalTxt(c.ea)}` })),
         h('div', { class: 'meta', text: `${g.date} · ${g.site} ${g.time_class} · vs ${g.opponent || '?'} (${g.opp_rating}) · ${g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew'}` })));
     }
-    shown = Math.min(list.length, shown + PAGE); more.hidden = shown >= list.length;
+    shown = grid.childElementCount; more.hidden = shown >= list.length;
   }
   addMore(); root.append(h('div', { class: 'btnrow', style: 'justify-content:center' }, more));
 };
@@ -1250,46 +1241,8 @@ const POSCACHE = new Map();
 function moveInfo([gid, j]) {
   const d = DETAIL[gid]; const uci = d.uci.split(' ');
   if (!POSCACHE.has(gid)) { if (POSCACHE.size > 300) POSCACHE.clear(); POSCACHE.set(gid, positions(uci)); }
-  const pos = POSCACHE.get(gid); const best = d.best.split(' ')[j];
-  const g = BYID.get(gid);
-  return { g: gid, ply: j + 1, q: CODEQ[d.cls[j]], fen: toFen(pos[j]), fenAfter: toFen(pos[j + 1]), turn: j % 2 ? 'b' : 'w', uci: uci[j], san: d.san.split(' ')[j], best: best && best !== '-' && best !== uci[j] ? best : null,
-    eb: d.ev[j], ea: d.ev[j + 1], wb: g.color === 'White' ? wpj(d.ev[j]) : 100 - wpj(d.ev[j]), wa: g.color === 'White' ? wpj(d.ev[j + 1]) : 100 - wpj(d.ev[j + 1]), mn: Math.floor(j / 2) + 1 };
-}
-// What Maia-2 expected from the reply to a Tricky move (detail.tk, saved by the updater)
-function trickyNote(c, g) {
-  const t = c.q === 'Tricky' && (DETAIL[c.g].tk || {})[String(c.ply - 1)]; if (!t) return [];
-  const [pg, rep, pr, ok] = t, after = POSCACHE.get(c.g)?.[c.ply];
-  const san = after ? sanFromBoard(after, rep) : rep;
-  return [h('p', { class: 'note', style: 'margin:0', text: `Maia-2 expects only ${Math.round(pg * 100)}% of players rated about ${g.opp_rating} to answer this well. Their most likely reply, ${san} (${Math.round(pr * 100)}%), ${ok ? 'holds' : 'goes wrong'}.` })];
-}
-function showMove(i) { S.ci = i; render(); document.getElementById('cviewer')?.scrollIntoView({ block: 'start' }); }
-function viewer(list, i) {
-  const c = moveInfo(list[i]), g = BYID.get(c.g); const flip = g.color === 'Black';
-  const arrows = []; if (c.best) arrows.push([c.best, BEST_ARROW]);
-  const board = h('div', { class: 'board' }); board.append(boardSvg(c.fenAfter, flip, arrows, [[c.uci.slice(0, 2), qcol(c.q)], [c.uci.slice(2, 4), qcol(c.q)]], { badge: [c.uci.slice(2, 4), c.q] }));
-  const bar = (w) => h('div', { class: 'track' }, h('i', { style: `width:${w}%;background:${css('--acc')}` }));
-  const info = h('div', { class: 'vinfo' },
-    h('div', { class: 'mvbig' }, badge(c.q), document.createTextNode(`${c.mn}${c.turn === 'w' ? '.' : '…'} ${c.san}`)),
-    h('p', { class: 'note', style: 'margin:0', text: QDEF[c.q] }),
-    ...trickyNote(c, g),
-    h('div', { class: 'evalbar' }, h('span', { text: 'Before' }), bar(c.wb), h('span', { text: `${f1(c.wb)}%` })),
-    h('div', { class: 'evalbar' }, h('span', { text: 'After' }), bar(c.wa), h('span', { text: `${f1(c.wa)}%` })),
-    h('dl', { class: 'kv' },
-      h('dt', { text: 'Engine eval' }), h('dd', { text: `${evalTxt(c.eb)} → ${evalTxt(c.ea)} (White's view)` }),
-      c.best ? h('dt', { text: 'Stockfish preferred' }) : null, c.best ? h('dd', { text: 'the green arrow' }) : null,
-      h('dt', { text: 'Game' }), h('dd', { text: `${g.date} · ${g.site} ${g.time_class}` }),
-      h('dt', { text: 'Opponent' }), h('dd', { text: `${g.opponent || '?'} (${g.opp_rating}) · you ${g.my_rating} as ${g.color}` }),
-      h('dt', { text: 'Opening' }), h('dd', { text: g.opening }),
-      h('dt', { text: 'Result' }), h('dd', { text: (g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew') + endTxt(g) })),
-    h('div', { class: 'btnrow' },
-      h('button', { class: 'btn', text: '← Previous', disabled: i === 0 ? '' : null, onclick: () => showMove(i - 1) }),
-      h('button', { class: 'btn', text: 'Next →', disabled: i === list.length - 1 ? '' : null, onclick: () => showMove(i + 1) }),
-      h('button', { class: 'btn primary', text: 'Full game analysis', onclick: () => openGame(g.id, c.ply) }),
-      h('a', { class: 'btn', href: lichessUrl(g, c.ply), target: '_blank', rel: 'noopener', text: 'Analyse on Lichess ↗' }),
-      h('a', { class: 'btn', href: gameUrl(g, c.ply), target: '_blank', rel: 'noopener', text: `Open on ${g.site} ↗` }),
-      h('button', { class: 'btn', text: 'Close', onclick: () => { S.ci = null; render(); } })),
-    h('p', { class: 'note', style: 'margin:0', text: `${i + 1} of ${fmt(list.length)}` }));
-  const cd = h('div', { class: 'card', id: 'cviewer', style: 'scroll-margin-top:128px' }); cd.append(h('div', { class: 'viewer' }, board, info)); return cd;
+  const pos = POSCACHE.get(gid);
+  return { ply: j + 1, q: CODEQ[d.cls[j]], fenAfter: toFen(pos[j + 1]), turn: j % 2 ? 'b' : 'w', uci: uci[j], san: d.san.split(' ')[j], eb: d.ev[j], ea: d.ev[j + 1], mn: Math.floor(j / 2) + 1 };
 }
 
 const SHAPE_SVG = { Smooth: 'M0,25 Q30,22 60,12 T120,3', Balanced: 'M0,15 L30,14 L60,16 L90,15 L120,15', Sudden: 'M0,15 L75,15 L85,3 L120,3', Sharp: 'M0,15 L35,5 L60,20 L80,26 L120,27', Intense: 'M0,17 L25,12 L50,19 L85,10 L120,8', Wild: 'M0,15 L20,3 L45,27 L70,3 L95,26 L120,5', Giveaway: 'M0,22 L60,3 L85,3 L95,27 L120,27' };
@@ -1983,7 +1936,6 @@ function toFen(b) { const rows = []; for (let r = 7; r >= 0; r--) { let row = ''
 const wpj = (cp) => { cp = Math.max(-1000, Math.min(1000, cp)); return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1); };
 function sanOf(b, m) { return m; }
 
-const BEST_ARROW = 'rgba(46,160,90,.9)';
 function sanFromBoard(b, m) {
   // short algebraic for an engine move on board b (array of 64): good enough for "best was …"
   if (!m || m.length < 4) return m || '';
@@ -2560,6 +2512,12 @@ function viewerCard(g) {
   // ----- the box that talks about the move on the board -----
   const l1 = (...k) => h('div', { class: 'l1' }, ...k), l2 = (t, ...k) => h('div', { class: 'l2' }, document.createTextNode(t), ...k), l3 = (t) => h('div', { class: 'l3', text: t });
   const pillFor = (nd) => { const cp = evalOf(nd); return cp == null ? null : h('span', { class: 'evpill ' + (cp >= 0 ? 'w' : 'b'), text: evalTxt(cp) }); };
+  // what Maia-2 expected from the reply to a Tricky move (detail.tk, saved by the updater)
+  const maiaNote = (nd, q) => {
+    const t = q === 'Tricky' && (d.tk || {})[nd.k]; if (!t) return null;
+    const [pg, rep, pr, ok] = t, r = (nd.k % 2 === 0) === meW ? g.opp_rating : g.my_rating;
+    return l3(`Maia-2 expects only ${Math.round(pg * 100)}% of players rated about ${r} to answer this well. Their most likely reply, ${sanFrom(nd.fen, rep)} (${Math.round(pr * 100)}%), ${ok ? 'holds' : 'goes wrong'}.`);
+  };
   function drawCoach() {
     const nd = T.cur; coach.className = 'rv-coach'; coach.style.removeProperty('--q');
     if (mode && modeCoach(nd)) return;
@@ -2568,7 +2526,7 @@ function viewerCard(g) {
     if (nd.main) {
       const k = nd.k, mover = ((k + P0) % 2 === 0) === meW ? meName : oppName, hasBest = arrowsFor(nd).some((a) => a.c === 'best');
       put(coach, l1(q ? badge(q) : null, h('b', { text: san[k] }), document.createTextNode(q ? ' ' + QVERB[q] : ''), pillFor(nd)),
-        l2(`${mover} · move ${no}` + (spentOn(k) != null ? ` · took ${spentTxt(spentOn(k))}` : '') + (hasBest ? ` · best was ${sanFrom(T.main[k].fen, best[k])} (green arrow)` : '')), q ? l3(QDEF[q]) : null);
+        l2(`${mover} · move ${no}` + (spentOn(k) != null ? ` · took ${spentTxt(spentOn(k))}` : '') + (hasBest ? ` · best was ${sanFrom(T.main[k].fen, best[k])} (green arrow)` : '')), q ? l3(QDEF[q]) : null, maiaNote(nd, q));
     } else {
       const gr = nd.gr;
       put(coach, l1(gr ? badge(gr.q) : null, h('b', { text: nd.san }), document.createTextNode(gr ? ' ' + QVERB[gr.q] : ''), pillFor(nd)),
@@ -2938,7 +2896,7 @@ function sync() {
   document.getElementById('customDates').hidden = S.range !== 'custom'; document.getElementById('dayDate').hidden = S.range !== 'day';
   for (const b of document.querySelectorAll('.nav button[data-tab]')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
-const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'color', 'rated', 'cmp', 'cq', 'cres', 'gq'];
+const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'color', 'rated', 'cmp', 'cq', 'cres', 'cn', 'gq'];
 // #games/<game id>/<half-move> opens that game there, so a game can be bookmarked, shared or refreshed
 const hashOf = () => '#' + S.tab + (S.view && (S.tab === 'games' || S.tab === 'import') ? '/' + encodeURIComponent(S.view) + (S.vply ? '/' + S.vply : '') : '');
 function readHash() {
@@ -2957,8 +2915,8 @@ let plyT = 0; function plyMoved() { clearTimeout(plyT); plyT = setTimeout(() => 
 function nav(fn) { fn(); pushNav(); sync(); render(); }
 window.addEventListener('popstate', (e) => { clearTimeout(plyT); const i = e.state && e.state.s === SESS ? e.state.nav : null; if (i == null || !HIST[i]) return; HI = i; Object.assign(S, HIST[i]); sync(); render(); });
 function go(tab) { S.tab = tab; pushNav(); sync(); render(); window.scrollTo({ top: 0 }); }
-for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; S.ci = null; pushNav(); sync(); render(); });
-for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { S[g.dataset.seg] = b.dataset.v; S.ci = null; pushNav(); sync(); render(); });
+for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; S.cn = 0; pushNav(); sync(); render(); });
+for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { S[g.dataset.seg] = b.dataset.v; S.cn = 0; pushNav(); sync(); render(); });
 for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => { S.view = null; if (b.dataset.tab === 'games') { S.drill = null; S.gq = ''; } go(b.dataset.tab); });
 document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; nav(() => { S.day = el.value || null; }); });
 for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; nav(() => { S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; }); });
