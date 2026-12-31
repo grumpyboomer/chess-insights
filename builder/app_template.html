@@ -698,7 +698,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
     <div class="filters" role="region" aria-label="Filters">
       <button type="button" class="ftoggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <span class="n" hidden>0</span><span class="sum">All games</span></button>
       <span class="pill"><label for="fSite">Site</label><select id="fSite" data-f="site"><option value="all">Both</option><option value="Chess.com">Chess.com</option><option value="Lichess">Lichess</option></select></span>
-      <span class="seg" role="group" aria-label="Time control" data-seg="tc"><button data-v="all">All</button><button data-v="bullet"><span class="ic" aria-hidden="true">⚡</span>Bullet</button><button data-v="blitz"><span class="ic" aria-hidden="true">🔥</span>Blitz</button><button data-v="rapid"><span class="ic" aria-hidden="true">⏱️</span>Rapid</button><button data-v="daily"><span class="ic" aria-hidden="true">☀️</span>Daily</button></span>
+      <span class="seg" role="group" aria-label="Time control" data-seg="tc"><button data-v="bullet"><span class="ic" aria-hidden="true">⚡</span>Bullet</button><button data-v="blitz"><span class="ic" aria-hidden="true">🔥</span>Blitz</button><button data-v="rapid"><span class="ic" aria-hidden="true">⏱️</span>Rapid</button><button data-v="daily"><span class="ic" aria-hidden="true">☀️</span>Daily</button></span>
       <span class="pill"><label for="fRange">Date</label><select id="fRange" data-f="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90" selected>Last 3 months</option><option value="365">Last year</option><option value="all">All time</option><option value="day">A specific day…</option><option value="custom">Custom range…</option></select></span>
       <span id="customDates" class="pill" hidden><label for="dFrom">From</label><input type="date" id="dFrom" aria-label="From date"><label for="dTo">to</label><input type="date" id="dTo" aria-label="To date"></span><span id="dayDate" class="pill" hidden><label for="dDay">Day</label><input type="date" id="dDay" aria-label="Day"></span>
       <span class="pill"><label for="fColor">Color</label><select id="fColor" data-f="color"><option value="all">Both</option><option value="White">White</option><option value="Black">Black</option></select></span>
@@ -744,7 +744,7 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const qcol = (q) => css('--q-' + q.toLowerCase());
 const TODAY = Date.now() / 1000;
 
-const S = { site:'all', tc:'all', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false };
+const S = { site:'all', tc:'rapid', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false };
 let DATA = null, ALL = [], BYID = new Map(), CURALL = [];
 // Ratings before the game. chess.com only publishes them after it, so the builder works them back (pipeline.pre_game_ratings).
 const myPre = (g) => g.my_pre ?? g.my_rating, oppPre = (g) => g.opp_pre ?? g.opp_rating, gapOf = (g) => oppPre(g) - myPre(g);
@@ -765,7 +765,7 @@ const phBl = (a, who, i) => { const m = phN(a, who, i); return m ? (100 * sum(a,
 function inScope(g, from, to, any) {
   if (!any && (!g.analyzed || g.plies < 20)) return false;
   if (S.site !== 'all' && g.site !== S.site) return false;
-  if (S.tc !== 'all' && g.time_class !== S.tc) return false;
+  if (g.time_class !== S.tc) return false;   // always exactly one time control
   if (S.color !== 'all' && g.color !== S.color) return false;
   if (S.rated === 'rated' && !g.rated) return false;
   if (S.rated === 'unrated' && g.rated) return false;
@@ -1503,9 +1503,9 @@ PAGES.calendar = (cur, prev, root) => {
 
 PAGES.stats = (cur, prev, root) => {
   const [f, t] = window_();
-  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && (S.tc === 'all' || g.time_class === S.tc) && (S.color === 'all' || g.color === S.color) && (!S.opening || (g.color + '|' + g.opening) === S.opening) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
+  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && g.time_class === S.tc && (S.color === 'all' || g.color === S.color) && (!S.opening || (g.color + '|' + g.opening) === S.opening) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
   const c1 = card('Rating history', 'Your rating after each game. Chess.com solid, Lichess dashed. The two sites use different rating pools, so compare trends, not levels.'); const b1 = chartBox(260); root.append(c1);
-  const tcs = ['rapid', 'blitz', 'bullet', 'daily'].filter((tc) => S.tc === 'all' || S.tc === tc); const cols = { rapid: css('--accent'), blitz: css('--accent-2'), bullet: css('--q-brilliant'), daily: css('--q-miss') };
+  const tcs = [S.tc]; const cols = { rapid: css('--accent'), blitz: css('--accent-2'), bullet: css('--q-brilliant'), daily: css('--q-miss') };
   const sites = ['Chess.com', 'Lichess'].filter((st) => S.site === 'all' || S.site === st);
   const combos = sites.flatMap((st) => tcs.map((tc) => [st, tc])).filter(([st, tc]) => base.filter((x) => x.site === st && x.time_class === tc).length >= 3);
   c1.append(legend(combos.map(([st, tc]) => [`${st} ${tc}`, cols[tc], st === 'Lichess'])), b1);
@@ -1808,9 +1808,8 @@ const hsh = (s) => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x 
 let TR_BEST = 0; try { TR_BEST = +localStorage.getItem('trainer-best') || 0; } catch (e) {}
 PAGES.trainer = (cur, prev, root) => {
   if (!needDetail(root, cur, 'Loading your games…')) return;
-  const want = S.trq || 'both'; const pz = []; const withBullet = !!S.trb;
+  const want = S.trq || 'both'; const pz = [];
   for (const g of cur) {
-    if (g.time_class === 'bullet' && !withBullet) continue; // bullet mistakes are mostly about the clock
     const d = DETAIL[g.id]; if (!d || !d.best) continue;
     const meS = g.color === 'White' ? 0 : 1; let uci = null, best = null;
     for (let j = meS; j < d.cls.length; j += 2) {
@@ -1825,8 +1824,6 @@ PAGES.trainer = (cur, prev, root) => {
   const prow = h('div', { class: 'pillrow' }); const pills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Which positions' }); const pills2 = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Order' }); prow.append(pills, pills2);
   for (const [k, l, q] of [['both', 'Mistakes & blunders', 'Mistake'], ['U', 'Blunders only', 'Blunder'], ['M', 'Mistakes only', 'Mistake']]) pills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + qcol(q), 'aria-pressed': String(want === k), onclick: () => { S.trq = k; S.ti = 0; Object.assign(TR, { sel: null, wrong: null, done: false, shown: false, tries: 0 }); render(); } }, document.createTextNode(l)));
   for (const [k, l] of [['mix', 'Shuffled'], ['new', 'Newest first']]) pills2.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String((S.tro || 'mix') === k), onclick: () => { S.tro = k; S.ti = 0; Object.assign(TR, { sel: null, wrong: null, done: false, shown: false, tries: 0 }); render(); } }, document.createTextNode(l)));
-  const pills3 = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Bullet games' }); prow.append(pills3);
-  pills3.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(withBullet), title: 'Bullet games are left out by default', onclick: () => { S.trb = !withBullet; S.ti = 0; Object.assign(TR, { sel: null, wrong: null, done: false, shown: false, tries: 0 }); render(); } }, document.createTextNode('Include bullet')));
   root.append(prow);
   if (!pz.length) { root.append(h('div', { class: 'empty', text: 'No positions to practise in these filters.' })); return; }
   if ((S.tro || 'mix') === 'new') pz.sort((a, b) => b.g.end_ts - a.g.end_ts || a.j - b.j); else pz.sort((a, b) => hsh(a.g.id + ':' + a.j) - hsh(b.g.id + ':' + b.j));
@@ -2882,9 +2879,9 @@ function render() {
 // ---------- phone: filters behind one button ----------
 function ftoggleSync() {
   const b = document.querySelector('.ftoggle'); if (!b) return;
-  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.tc !== 'all' && S.tc[0].toUpperCase() + S.tc.slice(1), S.range !== '90' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), S.cmp !== 'none' && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
+  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.range !== '90' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), S.cmp !== 'none' && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
   b.querySelector('.n').textContent = on.length; b.querySelector('.n').hidden = !on.length;
-  b.querySelector('.sum').textContent = on.length ? on.join(' · ') : 'Last 3 months';
+  b.querySelector('.sum').textContent = [TCNAME[S.tc] || S.tc, ...(on.length ? on : ['Last 3 months'])].join(' · ');
   b.setAttribute('aria-expanded', String(document.querySelector('.filters').classList.contains('open')));
 }
 document.querySelector('.ftoggle')?.addEventListener('click', () => { document.querySelector('.filters').classList.toggle('open'); ftoggleSync(); });
@@ -2936,7 +2933,9 @@ new MutationObserver(() => DATA && render()).observe(document.documentElement, {
 
 fetch('app_data.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => {
   DATA = d; ALL = d.games; BYID = new Map(ALL.map((g) => [g.id, g]));
-  for (const b of document.querySelectorAll('.seg[data-seg="tc"] button')) if (b.dataset.v !== 'all' && !ALL.some((g) => g.time_class === b.dataset.v && g.analyzed)) b.hidden = true;
+  const nTc = d3.rollup(ALL.filter((g) => g.analyzed), (a) => a.length, (g) => g.time_class);
+  for (const b of document.querySelectorAll('.seg[data-seg="tc"] button')) b.hidden = !nTc.has(b.dataset.v);
+  if (nTc.size && !nTc.has(S.tc)) S.tc = d3.greatest(nTc, (e) => e[1])[0];   // no rapid games: start on the most played
   for (const g of ALL) if (!g.url && g.site === 'Chess.com') g.url = 'https://www.chess.com/game/live/' + g.id;
   readHash();
   const today = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)   /* Saudi date, like every date on the site */, jan1 = today.slice(0, 4) + '-01-01';
