@@ -6,7 +6,7 @@ Analyses every chess.com (abdh2005) and Lichess (abdulrahmanhendawy20) game with
 - **Updates on time:** let an outside timer (such as cron-job.org) start the workflow: `POST https://api.github.com/repos/<username>/chess-insights/actions/workflows/update.yml/dispatches` with the body `{"ref":"main"}` and a fine-grained token that has only *Actions: read and write* on this repository.
 - **Update now:** Actions → *Update Chess Insights* → **Run workflow** (or the ↻ Update button on the site).
 - **Site:** `https://<username>.github.io/chess-insights/` `#games/<id>/<half-move>` opens one game at one move. `ux.html`, the old second version, sends its links here.
-- **Files:** `app_data.json` has every game's stats; each game's moves, evaluations and clocks are in `detail/<month>.json`, loaded only when a page needs them.
+- **Files:** `app_data.json` has every game's stats; `recent.json` is its newest part (200 days), which the page loads first so it opens quickly; each game's moves, evaluations and clocks are in `detail/<month>.json`, loaded only when a page needs them.
 - Saved engine analysis lives on the `data` branch (one commit, overwritten each run). `seed/` is the starting copy used only if that branch is missing.
 - `builder/` is the same builder that runs on the laptop (`python insights_builder.py`).
 

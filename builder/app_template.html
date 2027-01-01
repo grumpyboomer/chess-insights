@@ -185,7 +185,7 @@ details.drill ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid;
 .blist .top { display: flex; justify-content: space-between; gap: 8px; } .blist .top b { font-variant-numeric: tabular-nums; }
 .blist .trk { height: 8px; border-radius: 4px; background: var(--inset); overflow: hidden; } .blist .trk i { display: block; height: 100%; border-radius: 4px; }
 .blist button:hover .top span:first-child { text-decoration: underline; }
-.minis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.minis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .mini2 { all: unset; box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; display: grid; gap: 8px; align-content: start; cursor: pointer; min-width: 0; }
 .mini2:hover { border-color: var(--accent); } .mini2:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mini2 .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .mini2 .hd b { font-size: 15px; }
@@ -227,9 +227,9 @@ button.qrow { cursor: pointer; } button.qrow:hover { background: var(--panel-2);
 .btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
 .btn:disabled { opacity: .45; cursor: default; }
 /* game review */
-.rv { padding: 18px; scroll-margin-top: 128px; }
+.rv { padding: 18px; scroll-margin-top: 72px; }
 .rv-main { display: grid; grid-template-columns: auto minmax(300px, 400px); gap: 22px; justify-content: center; align-items: start; }
-.rv-left { --bs: min(700px, calc(100vh - 230px), calc(100vw - 760px)); display: grid; gap: 8px; width: calc(var(--bs) + 32px); min-width: 0; }
+.rv-left { --bs: min(700px, max(300px, calc(100vh - 220px)), calc(100vw - 760px)); display: grid; gap: 8px; width: calc(var(--bs) + 32px); min-width: 0; }
 .rv-bw { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
 .rv-board svg { border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 .rv-evbar { position: relative; background: #403d39; border-radius: 4px; overflow: hidden; }
@@ -617,6 +617,39 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { .nav, .app.menu-open .nav, .nav-back { transition: none !important; } }
 
+/* ---- review 4 ---- */
+[hidden] { display: none !important; }   /* .btn and friends set their own display, which used to win over hidden */
+.topbar { display: grid; gap: 12px; justify-content: stretch; } .pagehead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.pagehead #pagetitle { font-size: 26px; } #webupd, #updbtn { white-space: nowrap; }
+.pagehead #webupd, .pagehead #updbtn { margin-left: auto !important; }
+#customDates { flex-wrap: wrap; max-width: 100%; }
+#customDates::after, #dayDate::after { display: none; }
+.cmpnote { margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 14px; color: var(--muted); }
+.ecochip { color: var(--eco-t); } .gtable tr.sel .lnk { color: var(--sel-t); } .qpill[aria-pressed="true"] em { color: var(--fg); }
+:root { --eco-t: #7a5c39; --sel-t: #3f6a18; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --eco-t: #cfae87; --sel-t: #b5dc86; } }
+:root[data-theme="dark"] { --eco-t: #cfae87; --sel-t: #b5dc86; }
+.gtable:not(.rivals) :is(.c-game, .c-opp, .c-res, .c-op, .c-shape) { text-align: left; }
+.gsort, .gtable .gmeta { display: none; }
+.few { opacity: .62; }
+.qrow em small { display: block; font-size: 11.5px; white-space: nowrap; }
+.fbtn { border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); border-radius: 8px; padding: 4px 9px; font: 600 12.5px var(--font); cursor: pointer; white-space: nowrap; } .fbtn:hover { border-color: var(--accent); }
+.runners .lnk { min-height: 26px; }
+.about p { margin: 0; max-width: 95ch; font-size: 14px; } .foot .lnk { font-size: inherit; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 80; width: max-content; max-width: min(92vw, 520px); background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .4); font-size: 14px; display: flex; gap: 12px; align-items: center; }
+.pv-prev { pointer-events: none; }
+@media (max-width: 720px) {
+  .gsort { display: inline-flex; }
+  .gtable .gmeta { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+}
+@media (max-width: 860px) {
+  .filters.open #customDates { border-radius: 16px; padding: 8px; gap: 8px; } #customDates input { flex: 1 1 calc(100% - 60px); min-width: 0; }
+  .filters.open #customDates label { padding-left: 4px; flex: 0 0 42px; } .rv { scroll-margin-top: 68px; }
+  .pagehead { padding-right: 104px; position: relative; } .pagehead #updbtn, .pagehead #webupd { position: absolute; right: 0; top: 0; }
+}
+@media (max-width: 420px) { .donutrow > .chart { max-width: 170px; width: 100%; justify-self: center; } }
+@media (max-width: 1100px) { .tr-side { display: flex; flex-direction: column; } .tr-side .tr-msg { order: -2; } .tr-side .btnrow { order: -1; } }
+
 /* teal small enough to need 4.5:1: a darker teal on light, a lighter one on dark; white text gets the darker teal */
 :root { --acc-t: #0b6762; --acc-fill: #0e7571; --seg-on: #4c7a22; --loss-t: var(--loss); --on-win: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --acc-t: #4fd0c9; --seg-on: var(--accent); --loss-t: #f4a09b; --on-win: #17200c; } }
@@ -693,7 +726,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
         <span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="var(--on-accent)"><path d="M12 2.5a3 3 0 0 1 1.7 5.5c1.4.9 2.3 2.4 2.3 4.1 0 .8-.2 1.6-.6 2.3h1.1l1 3.1H6.5l1-3.1h1.1a4.7 4.7 0 0 1 1.7-6.4A3 3 0 0 1 12 2.5zM5.5 19h13v2.5h-13z"/></svg></span>
         <div><div class="nm"><b id="pname">Insights</b><span class="tag">Insights</span></div><div class="subl" id="psub">Loading your games…</div></div>
       </div>
-      <div style="display:flex;align-items:baseline;gap:12px"><h1 id="pagetitle" style="font-size:20px">Overview</h1><span class="scope" id="scope"></span></div>
+      <div class="pagehead"><h1 id="pagetitle">Overview</h1><span class="scope" id="scope"></span></div>
     </div>
     <div class="filters" role="region" aria-label="Filters">
       <button type="button" class="ftoggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <span class="n" hidden>0</span><span class="sum">All games</span></button>
@@ -707,7 +740,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <span id="chips"></span>
     </div>
     <div id="page"><div class="loading">Loading your games…</div></div>
-    <p class="foot" id="foot">Games: chess.com and Lichess accounts in this report. Excluded: copies of chess.com games imported into Lichess, games against the computer, games from a set position, and (for insights) games under 10 moves. Engine: <span id="enginetxt">Stockfish 19 on this laptop: every position at depth 14 with the top 2 moves, then every borderline position re-searched with 1 million nodes</span>. Accuracy: Lichess's per-move formula, rescaled to chess.com's scale (fitted on your chess.com-reviewed games from 2022 on, where it lands within 4 points of chess.com's number in a typical game; perfect play is 100). "Similar players" compares you with your opponents in the same games, who were matched to your rating. Move classes follow chess.com's documented system: expected points on a logistic curve (k = 0.0035), with Excellent / Good / Inaccuracy / Mistake / Blunder at 2 / 5 / 10 / 20 points of win chance lost against Stockfish's best move. A Blunder must also lose material or allow a forced mate (otherwise it's a Mistake); a Miss is letting your opponent's error go while you were winning; Book, forced moves and Great follow WintrChess's replica of chess.com's rules, and Brilliant is WintrChess's rule exactly (only moves it rates Best can be brilliant). Tricky (chess.com's practical-trap class) is a Good move or Inaccuracy that sacrifices material or makes a threat (not a retreat or a recapture) where Maia-2, a model of human moves trained by rating, predicts that under half of players at the replier's rating would find a reply that holds (one losing under 10 points of win chance against Stockfish's best reply). Lichess opponents' countries come from their optional profile flag.</p>
+    <p class="foot" id="foot">Games from chess.com and Lichess, checked with Stockfish 19. <button type="button" class="lnk" id="aboutlnk">How the numbers are worked out</button></p>
   </main>
 </div>
 
@@ -743,8 +776,23 @@ const fmt = d3.format(','), pct = d3.format('.0%'), pct1 = d3.format('.1%'), f1 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const qcol = (q) => css('--q-' + q.toLowerCase());
 const TODAY = Date.now() / 1000;
+let ENGINE_TXT = 'Stockfish 19: every position at depth 14 with the top 2 moves, then every borderline position searched again with 1 million nodes';
+// the method, in one place: a card at the end of Stats that every page's last line links to
+const ABOUT = () => [
+  ['Games', 'Your chess.com and Lichess games. Left out: copies of chess.com games imported into Lichess, games against the computer and games from a set position. Accuracy and move statistics also leave out games under 10 moves.'],
+  ['Engine', ENGINE_TXT + '.'],
+  ['Accuracy', 'Lichess\'s formula for each move, put on chess.com\'s scale. It was fitted on your chess.com-reviewed games from 2022 on, where it lands within 4 points of chess.com\'s number in a typical game. Perfect play is 100.'],
+  ['Similar players', 'Your opponents in the same games, who were matched to your rating.'],
+  ['Move classes', 'They aim to match chess.com\'s Game Review. Each move is judged by how much win chance it loses against Stockfish\'s best move, on a curve that depends on the player\'s rating: Excellent under 2 points, Good 2–5, Inaccuracy 5–10, Mistake 10–30, and Blunder 30 or more when it also loses material or allows a forced mate. The Move catalog explains every class.'],
+  ['Brilliant', 'Picked by a model trained on moves chess.com itself called Brilliant. Where chess.com\'s own count for your side of a game is known, exactly that many are marked.'],
+  ['Tricky', 'A Good move or Inaccuracy that gives up material or makes a threat, where Maia-2, a model of how people play at each rating, expects under half of players at the opponent\'s rating to find a good enough reply.'],
+  ['Countries', 'Chess.com opponents\' countries come from their profile. On Lichess it is an optional flag that most players leave out.'],
+];
 
-const S = { site:'all', tc:'rapid', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false };
+const S = { site:'all', tc:'rapid', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false, gn:0, tac:null, oall:null, ov:null, day:null, vline:null };
+let PART = null;   // while only the newest games have arrived: the time they start at
+const NOCMP = new Set(['highlights', 'catalog', 'games', 'trainer', 'stats', 'import']);   // pages where a comparison would change nothing
+const varOf = (g) => g.var || g.opening;
 let DATA = null, ALL = [], BYID = new Map(), CURALL = [];
 // Ratings before the game. chess.com only publishes them after it, so the builder works them back (pipeline.pre_game_ratings).
 const myPre = (g) => g.my_pre ?? g.my_rating, oppPre = (g) => g.opp_pre ?? g.opp_rating, gapOf = (g) => oppPre(g) - myPre(g);
@@ -762,6 +810,7 @@ const phAcc = (a, who, i) => { const m = phN(a, who, i); return m ? cl100(sum(a,
 const phBl = (a, who, i) => { const m = phN(a, who, i); return m ? (100 * sum(a, (x) => side(who)(x).phc[3 * i + 2])) / m : null; };
 
 // ---------- filters ----------
+const isOpening = (g) => S.opening === g.color + '|' + g.opening || S.opening === g.color + '|' + varOf(g);
 function inScope(g, from, to, any) {
   if (!any && (!g.analyzed || g.plies < 20)) return false;
   if (S.site !== 'all' && g.site !== S.site) return false;
@@ -769,7 +818,7 @@ function inScope(g, from, to, any) {
   if (S.color !== 'all' && g.color !== S.color) return false;
   if (S.rated === 'rated' && !g.rated) return false;
   if (S.rated === 'unrated' && g.rated) return false;
-  if (S.opening && (g.color + '|' + g.opening) !== S.opening) return false;
+  if (S.opening && !isOpening(g)) return false;
   if (from != null && g.end_ts < from) return false;
   if (to != null && g.end_ts > to) return false;
   return true;
@@ -777,7 +826,9 @@ function inScope(g, from, to, any) {
 function window_() {
   if (S.range === 'all') return [null, null, null];
   if (S.range === 'day') { if (!S.day) return [null, null, null]; const f = new Date(S.day + 'T00:00:00+03:00').getTime() / 1000; return [f, f + 86399, 86400]; }
-  if (S.range === 'custom') { const f = S.from ? new Date(S.from + 'T00:00:00+03:00').getTime() / 1000 : null; const t = S.to ? new Date(S.to + 'T23:59:59+03:00').getTime() / 1000 : null; return [f, t, (f != null && t != null) ? (t - f) : null]; }
+  if (S.range === 'custom') {
+    const [a, b] = S.from && S.to && S.from > S.to ? [S.to, S.from] : [S.from, S.to];   // dates given the wrong way round still mean the same days
+    const f = a ? new Date(a + 'T00:00:00+03:00').getTime() / 1000 : null; const t = b ? new Date(b + 'T23:59:59+03:00').getTime() / 1000 : null; return [f, t, (f != null && t != null) ? (t - f) : null]; }
   const d = +S.range * 86400; return [TODAY - d, TODAY, d];
 }
 function sets() { const [f, t, span] = window_(); const cur = ALL.filter((g) => inScope(g, f, t)); const prev = span != null && f != null ? ALL.filter((g) => inScope(g, f - span, f - 1)) : null; CURALL = ALL.filter((g) => inScope(g, f, t, true)); return { cur, prev }; }
@@ -856,7 +907,7 @@ function donutCard(c, parts, center, sub) {
 }
 // horizontal stacked W/D/L bars
 function stackH(box, rows) {
-  box.replaceChildren(); if (!rows.length || !rows.some((r) => r.n)) return empty(box);
+  box.replaceChildren(); box.style.minHeight = 0; if (!rows.length || !rows.some((r) => r.n)) return empty(box);
   const W = Math.max(280, box.clientWidth || 480), bh = 22, gap = 12;
   const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${rows.length * (bh + gap) + 4}`);
   const meas = svg.append('text').style('font', '600 13px ' + css('--font'));
@@ -875,7 +926,7 @@ function stackH(box, rows) {
 }
 // horizontal value bars with optional comparison tick
 function barsH(box, rows, opts = {}) {
-  box.replaceChildren(); if (!rows.length) return empty(box);
+  box.replaceChildren(); box.style.minHeight = 0; if (!rows.length) return empty(box);
   const W = Math.max(280, box.clientWidth || 480), bh = 20, gap = 12;
   const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${rows.length * (bh + gap) + 4}`);
   const meas = svg.append('text').style('font', '600 13px ' + css('--font'));
@@ -956,7 +1007,7 @@ const hasQ = (q, who = 'me') => (g) => g[who === 'me' ? 'me' : 'op'] && g[who ==
 // 15, 16: a list opens on its own: no game left open above it, no old search text
 function openGames(pick) { if (!pick) return; S.drill = pick; S.view = null; S.gq = ''; go('games'); }
 // P: the games most charts count (analysed, 10+ moves). PA: every game in the filters, for charts that count the short ones too.
-const P = (label, fn) => ({ label, fn }), PA = (label, fn) => ({ label, fn, all: true });
+const P = (label, fn) => ({ label, fn }), PA = (label, fn) => ({ label, fn, all: true }), PI = (label, ids) => ({ label, fn: (g) => ids.has(g.id), all: true, ids: true });   // PI: these particular games, whatever the filters become
 // charts are buttons too: reachable and pressed with the keyboard
 const tap = (el, pick, label) => { el.attr('class', pick ? 'pickable' : null).on('click', () => openGames(pick)); if (pick) el.attr('tabindex', 0).attr('role', 'button').attr('aria-label', label + ': see these games').on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openGames(pick); } }); return el; };
 function gameLink(g, ply, text) { const href = gameUrl(g, ply); return h('a', { class: 'lnk', href, target: '_blank', rel: 'noopener', text }); }
@@ -1090,7 +1141,7 @@ PAGES.overview = (cur, prev, root) => {
   { // key takeaways: the few things worth knowing, each one click from the evidence
     const items = [];
     const d90 = 90 * 86400, last = ALL.filter((g) => inScope(g, TODAY - d90, TODAY)), before = ALL.filter((g) => inScope(g, TODAY - 2 * d90, TODAY - d90 - 1));
-    if (last.length >= 20 && before.length >= 20) { const a1 = acc(last), a0 = acc(before); if (a1 != null && a0 != null && Math.abs(a1 - a0) >= 1) items.push([a1 > a0 ? 'pos' : 'neg', a1 > a0 ? '▲' : '▼', [`Your accuracy is `, h('b', { text: `${a1 > a0 ? 'up' : 'down'} ${f1(Math.abs(a1 - a0))} points` }), ` over the last 90 days (${f1(a1)} vs ${f1(a0)} before).`], () => { S.range = '90'; sync(); render(); }, 'Last 90 days']); }
+    if (last.length >= 20 && before.length >= 20) { const a1 = acc(last), a0 = acc(before); if (a1 != null && a0 != null && Math.abs(a1 - a0) >= 1) items.push([a1 > a0 ? 'pos' : 'neg', a1 > a0 ? '▲' : '▼', [`Your accuracy is `, h('b', { text: `${a1 > a0 ? 'up' : 'down'} ${f1(Math.abs(a1 - a0))} points` }), ` over the last 90 days (${f1(a1)} vs ${f1(a0)} before).`], () => { if (S.range !== '90') nav(() => { S.range = '90'; }); document.querySelector('#p-overview .cols2')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 'See the chart']); }
     const phs = PHASES.map((p, i) => [p, phAcc(cur, 'me', i)]).filter(([, v]) => v != null);
     if (phs.length === 3) { const wk = phs.reduce((a, b) => (b[1] < a[1] ? b : a)), st = phs.reduce((a, b) => (b[1] > a[1] ? b : a)); if (st[1] - wk[1] >= 3) items.push(['neg', '▼', [`Your `, h('b', { text: wk[0].toLowerCase() }), ` is your weakest phase (${f1(wk[1])} accuracy), your `, h('b', { text: st[0].toLowerCase() }), ` your strongest (${f1(st[1])}), counting positions still in the balance.`], () => go('phases'), 'Phases']); }
     const L = CURALL.filter((g) => g.result === 'L'), Lm = L.filter((g) => g.how === 'checkmated').length, Lt = L.filter((g) => g.how === 'timeout');
@@ -1099,7 +1150,7 @@ PAGES.overview = (cur, prev, root) => {
     if (ops.length >= 3) { const b = ops[0], [c, o] = b.k.split('|'); items.push(['pos', '▲', [`Your best opening is the `, h('b', { text: o }), ` as ${c}: ${pct(b.r.w)} wins in ${fmt(b.r.n)} games.`], () => openGames(PA(`${o} as ${c}`, (g) => g.color === c && g.opening === o)), 'See games']);
       const w = ops[ops.length - 1], [c2, o2] = w.k.split('|'); if (b.r.w - w.r.w >= 0.1) items.push(['neg', '▼', [`The `, h('b', { text: o2 }), ` as ${c2} is your weakest: ${pct(w.r.w)} wins in ${fmt(w.r.n)} games.`], () => openGames(PA(`${o2} as ${c2}`, (g) => g.color === c2 && g.opening === o2)), 'See games']); }
     const nb = cur.filter((g) => !g.me.q[QUAL.indexOf('Blunder')]), wb = cur.filter((g) => g.me.q[QUAL.indexOf('Blunder')] > 0);
-    if (nb.length >= 20 && wb.length >= 20) items.push(['neu', '!', [`Games without a blunder: `, h('b', { text: pct(wdl(nb).w) + ' won' }), `. With one: ${pct(wdl(wb).w)} won. Cutting blunders is your biggest lever.`], () => go('moves'), 'Moves']);
+    if (nb.length >= 20 && wb.length >= 20) items.push(['neu', '!', [`Games without a blunder: `, h('b', { text: pct(wdl(nb).w) + ' won' }), `. With one: ${pct(wdl(wb).w)} won.`], () => go('moves'), 'Moves']);
     if (items.length) { const tc = h('div', { class: 'card' }, h('div', { class: 'ch' }, h('h3', { text: 'Key takeaways' }), h('span', { class: 'note', text: 'Click one to see the evidence' }))); const tl = h('div', { class: 'takeaways' });
       for (const [t, ic, parts, act, go2] of items.slice(0, 5)) tl.append(h('button', { class: 'tk ' + t, onclick: act }, h('span', { class: 'ic', 'aria-hidden': 'true', text: ic }), h('span', { class: 'tx' }, ...parts.map((x) => (typeof x === 'string' ? document.createTextNode(x) : x))), h('span', { class: 'go', text: go2 + ' →' })));
       tc.append(tl); root.append(tc); }
@@ -1110,7 +1161,7 @@ PAGES.overview = (cur, prev, root) => {
   const ra = CURALL.filter((g) => g.site === cSite && g.time_class === cTc && g.my_rating).sort((a, b) => a.end_ts - b.end_ts);
   const rNow = ra.length ? ra[ra.length - 1].my_rating : null, rStart = ra.length ? myPre(ra[0]) : null;   // before the first game in view
   const raP = ra.filter((g) => !g.prov); const peak = (raP.length ? raP : ra).length ? (raP.length ? raP : ra).reduce((p, g) => (g.my_rating > p.my_rating ? g : p)) : null;
-  const bw = ra.filter((g) => g.result === 'W' && g.rated); const bestWin = bw.length ? bw.reduce((p, g) => (g.opp_rating > p.opp_rating ? g : p)) : null;
+  const bw = ra.filter((g) => g.result === 'W' && g.rated); const bestWin = bw.length ? bw.reduce((p, g) => (oppPre(g) > oppPre(p) ? g : p)) : null;
   const tiles = h('div', { class: 'tiles' }); root.append(tiles);
   // 1 rating: a row per site + time control when the view mixes them, else the big number
   const TCO = { rapid: 0, blitz: 1, bullet: 2, daily: 3 };
@@ -1124,7 +1175,7 @@ PAGES.overview = (cur, prev, root) => {
   tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Current rating' }), h('span', { text: cSite ? `${cSite} ${TCNAME[cTc] || cTc}` : '' })),
     h('div', { class: 'val' }, document.createTextNode(rNow == null ? '—' : fmt(rNow) + (ra[ra.length - 1].prov ? '?' : '')), ra.length > 1 ? deltaChip(rNow - rStart, d3.format('d')) : null, ra.length > 1 ? h('small', { text: 'in this view' }) : null),
     h('div', { class: 'foot2' }, h('span', {}, document.createTextNode(raP.length && raP.length < ra.length ? 'Peak (without provisional): ' : 'Peak: '), h('b', { text: peak ? fmt(peak.my_rating) : '—' })),
-      h('span', {}, document.createTextNode('Best win: '), bestWin ? h('button', { class: 'lnk', style: 'color:var(--up);font-weight:800', text: fmt(bestWin.opp_rating), title: `vs ${bestWin.opponent}, ${bestWin.date}`, onclick: () => openGame(bestWin.id, 0) }) : h('b', { text: '—' })))));
+      h('span', {}, document.createTextNode('Best win: '), bestWin ? h('button', { class: 'lnk', style: 'color:var(--up);font-weight:800', text: fmt(oppPre(bestWin)), title: `vs ${bestWin.opponent}, ${bestWin.date}`, onclick: () => openGame(bestWin.id, 0) }) : h('b', { text: '—' })))));
   // 2 accuracy
   const vsV = A == null ? null : S.cmp === 'past' ? (AP == null ? null : A - AP) : S.cmp === 'opp' ? (AO == null ? null : A - AO) : null;
   const accW = acc(cur.filter((g) => g.color === 'White')), accB = acc(cur.filter((g) => g.color === 'Black'));
@@ -1143,9 +1194,9 @@ PAGES.overview = (cur, prev, root) => {
   const span = (ids) => { const a = chron.filter((g) => ids.has(g.id)); return a.length ? (a[0].date === a[a.length - 1].date ? a[0].date : `${a[0].date} to ${a[a.length - 1].date}`) : ''; };
   const avgLen = mean(CURALL.filter((g) => g.plies), (g) => g.plies / 2), tpm = mean(cur, (g) => g.me && g.me.tpm);
   tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Streaks & pace' })),
-    h('div', { class: 'streak' }, best ? h('button', { class: 'big2 lnkbig', title: `See all ${best} games (${span(bestIds)})`, text: fmt(best), onclick: () => openGames(PA(`Best win streak: ${best} wins, ${span(bestIds)}`, (g) => bestIds.has(g.id))) }) : h('span', { class: 'big2', text: '0' }),
+    h('div', { class: 'streak' }, best ? h('button', { class: 'big2 lnkbig', title: `See all ${best} games (${span(bestIds)})`, text: fmt(best), onclick: () => openGames(PI(`Best win streak: ${best} wins, ${span(bestIds)}`, bestIds)) }) : h('span', { class: 'big2', text: '0' }),
       h('span', { style: 'color:var(--muted);font-size:13.5px', text: 'best win streak' }),
-      ct ? h('button', { class: 'cur ' + ct + ' lnkbig', title: 'See these games', text: `Current: ${ct}${cs}`, onclick: () => openGames(PA(`Current streak: ${cs} ${ct === 'W' ? 'win' : ct === 'L' ? 'loss' : 'draw'}${cs === 1 ? '' : ct === 'L' ? 'es' : 's'}, ${span(curIds)}`, (g) => curIds.has(g.id))) }) : null),
+      ct ? h('button', { class: 'cur ' + ct + ' lnkbig', title: 'See these games', text: `Current: ${ct}${cs}`, onclick: () => openGames(PI(`Current streak: ${cs} ${ct === 'W' ? 'win' : ct === 'L' ? 'loss' : 'draw'}${cs === 1 ? '' : ct === 'L' ? 'es' : 's'}, ${span(curIds)}`, curIds)) }) : null),
     best ? h('div', { class: 'note', style: 'font-size:12.5px', text: `${span(bestIds)} · click the number to see the games` }) : null,
     h('div', { class: 'foot2' }, h('span', {}, document.createTextNode('Avg length: '), h('b', { text: avgLen == null ? '—' : f1(avgLen) + ' moves' })), h('span', {}, document.createTextNode('Avg/move: '), h('b', { text: tpm == null ? '—' : f1(tpm) + 's' })))));
 
@@ -1183,7 +1234,7 @@ PAGES.overview = (cur, prev, root) => {
     stackH(box6, [['200+ lower', (x) => x < -200], ['50–200 lower', (x) => x >= -200 && x < -50], ['Within 50', (x) => Math.abs(x) <= 50], ['50–200 higher', (x) => x > 50 && x <= 200], ['200+ higher', (x) => x > 200]].map(([l, f]) => ({ label: l, ...wdl(CURALL.filter((g) => g.opp_rating && myPre(g) && f(gapOf(g)))), pick: PA(`Opponents rated ${l}`, (g) => g.opp_rating && myPre(g) && f(gapOf(g))) })));
     const subsets = [['All games', (g) => true], ['As White', (g) => g.color === 'White'], ['As Black', (g) => g.color === 'Black'], ['In wins', (g) => g.result === 'W'], ['In draws', (g) => g.result === 'D'], ['In losses', (g) => g.result === 'L']];
     barsH(box7, subsets.map(([l, f]) => { const a = cur.filter(f); return { label: l, v: acc(a), n: a.length, pick: P(l === 'All games' ? 'All games' : `Games ${l.toLowerCase()}`, f), c: S.cmp === 'opp' ? acc(a, 'opp') : S.cmp === 'past' && prev ? acc(prev.filter(f)) : null }; }), { fmt: f1, max: 100, color: css('--acc') });
-    const mnS = (a, who) => { const s = new Map(); let tot = 0; for (const g of a) eachMn(side(who)(g), (k0, v) => { const k = Math.min(60, k0), o = s.get(k) || [0, 0]; o[0] += v; o[1]++; tot++; s.set(k, o); }); const min = tot > 5000 ? 40 : 10; 
+    const mnS = (a, who) => { const s = new Map(); let tot = 0; for (const g of a) eachMn(side(who)(g), (k0, v) => { const k = Math.min(60, k0), o = s.get(k) || [0, 0]; o[0] += v; o[1]++; tot++; s.set(k, o); }); const min = Math.max(20, Math.min(80, tot / 12));
       // a move with too few positions is grouped with the next ones until there are enough, so no stretch of the game is skipped
       const out = []; let o = null;
       for (const [k, [as, n]] of [...s.entries()].sort((p, z) => p[0] - z[0])) { o = o || { a: k, kn: 0, as: 0, n: 0 }; o.b = k; o.kn += k * n; o.as += as; o.n += n; if (o.n >= min) { out.push(o); o = null; } }
@@ -1210,16 +1261,18 @@ PAGES.catalog = (cur, prev, root) => {
     for (let j = me; j < d.cls.length; j += 2) { const q = CODEQ[d.cls[j]]; if (q) by[q].push([g.id, j]); }
   }
   const pills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Move class' });
-  for (const q of QORDER) pills.append(h('button', { class: 'qpill', 'aria-pressed': String(S.cq === q), style: '--q:' + qcol(q), onclick: () => { S.cq = q; S.cn = 0; render(); } }, badge(q), document.createTextNode(q), h('em', { text: fmt(by[q].length) })));
+  for (const q of QORDER) pills.append(h('button', { class: 'qpill', 'aria-pressed': String(S.cq === q), style: '--q:' + qcol(q), onclick: () => { if (S.cq !== q) nav(() => { S.cq = q; S.cn = 0; }); } }, badge(q), document.createTextNode(q), h('em', { text: fmt(by[q].length) })));
   const resPills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Game result' });
-  for (const [k, l] of [['all', 'All games'], ['W', 'Games won'], ['D', 'Games drawn'], ['L', 'Games lost']]) resPills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(S.cres === k), onclick: () => { S.cres = k; S.cn = 0; render(); } }, document.createTextNode(l)));
+  for (const [k, l] of [['all', 'All games'], ['W', 'Games won'], ['D', 'Games drawn'], ['L', 'Games lost']]) resPills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(S.cres === k), onclick: () => { if (S.cres !== k) nav(() => { S.cres = k; S.cn = 0; }); } }, document.createTextNode(l)));
   // results of games that contain at least one move of this class
-  const withQ = cur.filter(hasQ(S.cq)), RW = wdl(withQ), RA = wdl(cur);
+  const RN = { all: 'Games', W: 'Games you won', D: 'Games you drew', L: 'Games you lost' }[S.cres], one = S.cres !== 'all';
+  const pickQ = P(`${RN} with a ${S.cq.toLowerCase()} move`, (g) => RESF[S.cres](g) && hasQ(S.cq)(g));
+  const withQ = games.filter(hasQ(S.cq)), RW = wdl(withQ), RA = wdl(cur);
   const sumBox = chartBox(30);
-  const summary = h('div', { class: 'card' }, h('div', { class: 'ch' }, h('h3', { text: `Games with at least one ${S.cq.toLowerCase()} move: ${fmt(RW.n)}` }), h('button', { class: 'lnk', text: 'See these games', onclick: () => openGames(P(`Games with a ${S.cq.toLowerCase()} move`, hasQ(S.cq))) })),
-    h('p', { class: 'note', style: 'margin:0', text: RW.n ? `You won ${pct(RW.w)}, drew ${pct(RW.d)} and lost ${pct(RW.l)} of them (all games: ${pct(RA.w)} won, ${pct(RA.l)} lost).` : 'None in these filters.' }), legend(WDLC()), sumBox);
-  root.append(pills, resPills, summary, h('p', { class: 'note', style: 'margin:0', text: QDEF[S.cq] + ' Every one of yours in the current filters, newest first.' }));
-  requestAnimationFrame(() => stackH(sumBox, [{ label: `With ${S.cq.toLowerCase()}`, ...RW, pick: P(`Games with a ${S.cq.toLowerCase()} move`, hasQ(S.cq)) }, { label: `Without`, ...wdl(cur.filter((g) => !hasQ(S.cq)(g))), pick: P(`Games without a ${S.cq.toLowerCase()} move`, (g) => !hasQ(S.cq)(g)) }]));
+  const summary = h('div', { class: 'card' }, h('div', { class: 'ch' }, h('h3', { text: `${RN} with at least one ${S.cq.toLowerCase()} move: ${fmt(RW.n)}` }), RW.n ? h('button', { class: 'lnk', text: 'See these games', onclick: () => openGames(pickQ) }) : null),
+    h('p', { class: 'note', style: 'margin:0', text: !RW.n ? 'None in these filters.' : one ? `That is ${pct(RW.n / games.length)} of the ${N(games.length, 'game')} you ${S.cres === 'W' ? 'won' : S.cres === 'L' ? 'lost' : 'drew'}.` : `You won ${pct(RW.w)}, drew ${pct(RW.d)} and lost ${pct(RW.l)} of them (all games: ${pct(RA.w)} won, ${pct(RA.l)} lost).` }), one ? null : legend(WDLC()), one ? null : sumBox);
+  root.append(pills, resPills, summary, h('p', { class: 'note', style: 'margin:0', text: QDEF[S.cq] + ' Every one of yours in the current filters, newest first. Evaluations are from your side: + is good for you.' }));
+  if (!one) requestAnimationFrame(() => stackH(sumBox, [{ label: `With ${S.cq.toLowerCase()}`, ...RW, pick: pickQ }, { label: `Without`, ...wdl(cur.filter((g) => !hasQ(S.cq)(g))), pick: P(`Games without a ${S.cq.toLowerCase()} move`, (g) => !hasQ(S.cq)(g)) }]));
   const list = by[S.cq] || [];
   if (!list.length) { root.append(h('div', { class: 'empty', text: `No ${S.cq.toLowerCase()} moves in ${S.cres === 'all' ? 'this filter' : S.cres === 'W' ? 'games you won' : S.cres === 'L' ? 'games you lost' : 'games you drew'}.` })); return; }
   const grid = h('div', { class: 'cgrid' }); root.append(grid);
@@ -1227,11 +1280,11 @@ PAGES.catalog = (cur, prev, root) => {
   const more = h('button', { class: 'btn', text: 'Show more', onclick: () => { addMore(); S.cn = shown; HIST[HI] = snapS(); } });   // back from a game shows as many moves as before
   function addMore() {
     for (const it of list.slice(shown, shown + (shown ? PAGE : Math.max(PAGE, S.cn || 0)))) {
-      const c = moveInfo(it); const g = BYID.get(it[0]);
+      const c = moveInfo(it); const g = BYID.get(it[0]), sg = g.color === 'White' ? 1 : -1;
       const b = h('div', { class: 'board' }); b.append(boardSvg(c.fenAfter, g.color === 'Black', [], [[c.uci.slice(0, 2), qcol(c.q)], [c.uci.slice(2, 4), qcol(c.q)]], { badge: [c.uci.slice(2, 4), c.q], coords: false, badgeScale: 0.36 }));
       grid.append(h('button', { class: 'mcard', style: '--q:' + qcol(c.q), onclick: () => openGame(g.id, c.ply), 'aria-label': `${c.q} ${c.san} on ${g.date}: open the game at this move` }, b,
-        h('div', { class: 'mv' }, badge(c.q), document.createTextNode(`${c.mn}${c.turn === 'w' ? '.' : '…'} ${c.san}`), h('small', { text: `${evalTxt(c.eb)} → ${evalTxt(c.ea)}` })),
-        h('div', { class: 'meta', text: `${g.date} · ${g.site} ${g.time_class} · vs ${g.opponent || '?'} (${g.opp_rating}) · ${g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew'}` })));
+        h('div', { class: 'mv' }, badge(c.q), document.createTextNode(`${c.mn}${c.turn === 'w' ? '.' : '…'} ${c.san}`), h('small', { text: `${evalTxt(c.eb * sg)} → ${evalTxt(c.ea * sg)}` })),
+        h('div', { class: 'meta', text: `${g.date} · ${g.site} ${g.time_class} · vs ${g.opponent || '?'} (${oppPre(g)}) · ${g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew'}` })));
     }
     shown = grid.childElementCount; more.hidden = shown >= list.length;
   }
@@ -1250,19 +1303,16 @@ PAGES.shapes = (cur, prev, root) => {
   sec(root, 'The seven game shapes', 'From each game\'s Stockfish win-chance graph. Click a shape for its games.');
   const mg = h('div', { class: 'minis' }); root.append(mg);
   for (const s of SHAPES) {
-    const a = cur.filter((x) => x.shape === s), r = wdl(a), A = acc(a), C = cmpDelta(a, prev ? prev.filter((x) => x.shape === s) : null, acc);
+    const a = cur.filter((x) => x.shape === s);
     const sk = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sk.setAttribute('viewBox', '0 0 120 30'); sk.setAttribute('width', '112'); sk.setAttribute('height', '28'); sk.setAttribute('aria-hidden', 'true');
     const pth = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pth.setAttribute('d', SHAPE_SVG[s]); pth.setAttribute('fill', 'none'); pth.setAttribute('stroke', css('--accent')); pth.setAttribute('stroke-width', '2.5'); pth.setAttribute('stroke-linecap', 'round'); sk.append(pth);
     mg.append(h('button', { class: 'mini2', onclick: () => openGames(P(`${s} games`, (x) => x.shape === s)), 'aria-label': `${s} games: ${fmt(a.length)}` },
-      h('div', { class: 'hd' }, h('b', { text: s }), h('span', { class: 'accchip', text: A == null ? '—' : f1(A) + ' acc' })),
+      h('div', { class: 'hd' }, h('b', { text: s }), h('span', { class: 'note', text: N(a.length, 'game') })),
       h('div', { class: 'ds', text: SHAPE_DEF[s] }),
-      h('div', { class: 'well' }, sk, h('b', {}, document.createTextNode(cur.length ? pct(a.length / cur.length) : '—'), h('small', { text: ' of games' }))),
-      wdlMini(r), C != null && A != null ? h('div', { class: 'ds' }, deltaChip(A - C, f1), document.createTextNode(' accuracy ' + cmpWord())) : null));
+      h('div', { class: 'well' }, sk, h('b', {}, document.createTextNode(cur.length ? pct(a.length / cur.length) : '—'), h('small', { text: ' of games' })))));
   }
   sec(root, 'Shapes in detail');
-  const pal = [css('--accent-2'), css('--q-good'), css('--q-mistake'), css('--q-great'), css('--accent'), css('--q-miss'), css('--q-blunder')];
-  const g = h('div', { class: 'grid' }); root.append(g);
-  const c1 = card('Games per game shape'); donutCard(c1, SHAPES.map((s, i) => ({ label: s, v: cur.filter((x) => x.shape === s).length, color: pal[i], pick: P(`${s} games`, (x) => x.shape === s) })), fmt(cur.length), 'games'); g.append(c1);
+  const g = h('div', { class: 'grid two' }); root.append(g);
   const c2 = card('Results by game shape', 'Do you thrive in wild games or choke in balanced grinds?'); const b2 = chartBox(240); c2.append(legend(WDLC()), b2); g.append(c2);
   const c3 = card('Accuracy by game shape'); const b3 = chartBox(240); c3.append(b3); g.append(c3);
   requestAnimationFrame(() => {
@@ -1275,65 +1325,68 @@ PAGES.phases = (cur, prev, root) => {
   sec(root, 'Opening, middlegame & endgame', 'Opening: first 12 moves while most pieces are on · Endgame: 26 points of pieces or less');
   root.append(h('p', { class: 'note', style: 'margin:0', text: `Accuracy and blunders here count only ${CONTEST_TXT}. Once a game is decided almost any move scores well, which would flatter the endgame.` }));
   { const pc = h('div', { class: 'minis' }); root.append(pc);
-    const phA = phAcc, phB = (a, i) => phBl(a, 'me', i);
-    PHASES.forEach((p, i) => {
-      const ended = cur.filter((x) => x.end_phase === p), A = phA(cur, 'me', i), C = S.cmp === 'opp' ? phA(cur, 'opp', i) : S.cmp === 'past' && prev ? phA(prev, 'me', i) : null, B = phB(cur, i);
+    PHASES.forEach((p) => {
+      const ended = cur.filter((x) => x.end_phase === p);
       pc.append(h('button', { class: 'mini2', onclick: () => openGames(P(`Games that ended in the ${p.toLowerCase()}`, (x) => x.end_phase === p)) },
-        h('div', { class: 'hd' }, h('b', { text: p }), h('span', { class: 'note', style: 'white-space:nowrap', text: `${cur.length ? pct(ended.length / cur.length) : '—'} ended here` })),
-        h('div', { class: 'bigacc' }, document.createTextNode(A == null ? '—' : f1(A)), C != null && A != null ? deltaChip(A - C, f1) : null, C != null && A != null ? h('span', { class: 'note', style: 'font-size:12.5px;font-weight:600', text: cmpWord() }) : null),
-        h('div', { class: 'ds', text: `Accuracy in the ${p.toLowerCase()} · ${B == null ? '—' : f2(B)} blunders per 100 moves` }),
-        wdlMini(wdl(ended)), h('div', { class: 'ds', text: 'Results of games that ended in this phase' })));
+        h('div', { class: 'hd' }, h('b', { text: p }), h('span', { class: 'note', style: 'white-space:nowrap', text: N(ended.length, 'game') })),
+        h('div', { class: 'well' }, h('b', {}, document.createTextNode(cur.length ? pct(ended.length / cur.length) : '—'), h('small', { text: ' of games ended here' }))),
+        wdlMini(wdl(ended))));
     }); }
-  sec(root, 'Phases in detail');
-  const pal = [css('--accent-2'), css('--accent'), css('--q-brilliant')];
-  const g = h('div', { class: 'grid' }); root.append(g);
-  const c1 = card('Games that ended in each phase'); donutCard(c1, PHASES.map((p, i) => ({ label: p, v: cur.filter((x) => x.end_phase === p).length, color: pal[i], pick: P(`Games that ended in the ${p.toLowerCase()}`, (x) => x.end_phase === p) })), fmt(cur.length), 'games'); g.append(c1);
+  sec(root, 'How you play each phase');
+  const g = h('div', { class: 'grid two' }); root.append(g);
   const c2 = card('Accuracy by game phase'); const b2 = chartBox(110); c2.append(b2); g.append(c2);
-  const c3 = card('Results for games ending in each phase', 'Early tactician or endgame grinder?'); const b3 = chartBox(110); c3.append(legend(WDLC()), b3); g.append(c3);
   const c4 = card('Blunders per 100 moves by phase', 'A blunder loses 30+ points of win chance, and it loses material or allows a forced mate.'); const b4 = chartBox(110); c4.append(b4); g.append(c4);
   requestAnimationFrame(() => {
     const phA = phAcc, phB = phBl;
     const cmpOf = (fn, i) => (S.cmp === 'opp' ? fn(cur, 'opp', i) : S.cmp === 'past' && prev ? fn(prev, 'me', i) : null);
     barsH(b2, PHASES.map((p, i) => ({ label: p, v: phA(cur, 'me', i), n: phN(cur, 'me', i), c: cmpOf(phA, i), color: css('--acc') })), { fmt: f1, max: 100, unit: 'moves' });
-    stackH(b3, PHASES.map((p) => ({ label: p, ...wdl(cur.filter((x) => x.end_phase === p)), pick: P(`Games that ended in the ${p.toLowerCase()}`, (x) => x.end_phase === p) })));
     barsH(b4, PHASES.map((p, i) => ({ label: p, v: phB(cur, 'me', i), n: phN(cur, 'me', i), c: cmpOf(phB, i), color: css('--loss'), pick: P(`Games with a blunder in the ${p.toLowerCase()}`, (x) => x.me.phc[3 * i + 2] > 0) })), { fmt: f2, unit: 'moves' });
   });
 };
 
 PAGES.openings = (cur, prev, root) => {
   // results count every game in the filters; accuracy comes from the analysed ones
-  const orows = (col) => d3.groups(CURALL.filter((x) => x.color === col && x.opening), (x) => x.opening).map(([k, v]) => ({ k, eco: d3.greatest(d3.rollups(v.filter((x) => x.eco), (z) => z.length, (x) => x.eco), (e) => e[1])?.[0] || '', ...wdl(v), acc: acc(v.filter((x) => x.me)), last: d3.max(v, (x) => x.date) }));
-  const gamesOf = (col, name) => () => openGames(PA(`${name} as ${col}`, (g) => g.color === col && g.opening === name));
-  if (S.oall) return openingsAll(root, orows, gamesOf);
+  const byVar = S.ov === 'var', nameOf = byVar ? varOf : (x) => x.opening;
+  const orows = (col) => d3.groups(CURALL.filter((x) => x.color === col && x.opening), nameOf).map(([k, v]) => ({ k, eco: d3.greatest(d3.rollups(v.filter((x) => x.eco), (z) => z.length, (x) => x.eco), (e) => e[1])?.[0] || '', ...wdl(v), acc: acc(v.filter((x) => x.me)), last: d3.max(v, (x) => x.date) }));
+  const gamesOf = (col, name) => () => openGames(PA(`${name} as ${col}`, (g) => g.color === col && nameOf(g) === name));
+  const vp = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Group by' });
+  for (const [k, l] of [[null, 'By opening'], ['var', 'By variation']]) vp.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String((S.ov || null) === k), onclick: () => nav(() => { S.ov = k; }) }, document.createTextNode(l)));
+  if (!S.oall) root.append(vp);
+  if (S.oall) return openingsAll(root, orows, gamesOf, vp);
   const g = h('div', { class: 'grid two' }); root.append(g);
   for (const col of ['White', 'Black']) {
     const allRows = orows(col); const rows = allRows.slice().sort((p, q) => q.n - p.n).slice(0, 10);
-    const c = card('Top 10 openings as ' + col, 'Pick an opening to see its games; ⧩ filters every section to it.');
+    const c = card(`Top 10 ${byVar ? 'variations' : 'openings'} as ` + col, `Pick one to see its games. Filter shows every page for that ${byVar ? 'variation' : 'opening'} only. Faded numbers come from under ${FEW} games.`);
     const t = h('table', { class: 'otable' }); t.append(h('thead', {}, h('tr', {}, ...['Opening', 'Games', 'Results', 'Win', 'Acc', ''].map((x) => h('th', { text: x })))));
     const tb = h('tbody');
     for (const r of rows) {
       const mini = h('div', { class: 'omini', style: 'min-width:150px' }, wdlMini(r));
-      tb.append(h('tr', {}, h('td', {}, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, title: 'See these games', onclick: gamesOf(col, r.k) }), document.createTextNode(' '), h('button', { class: 'lnk', text: '⧩', title: 'Filter every section to this opening', 'aria-label': 'Filter every section to ' + r.k, onclick: () => { nav(() => { S.opening = col + '|' + r.k; }); } })), h('td', { text: fmt(r.n) }), h('td', {}, mini), h('td', { text: pct(r.w) }), h('td', { text: r.acc == null ? '—' : f1(r.acc) }), h('td', { style: 'white-space:nowrap' }, h('button', { class: 'lnk', text: 'Games', title: 'Your games with this opening', 'aria-label': 'Your games with ' + r.k + ' as ' + col, onclick: gamesOf(col, r.k) }))));
+      tb.append(h('tr', {}, h('td', {}, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, title: 'See these games', onclick: gamesOf(col, r.k) })), h('td', { text: fmt(r.n) }), h('td', {}, mini), h('td', { class: r.n < FEW ? 'few' : null, text: pct(r.w) }), h('td', { class: r.n < FEW ? 'few' : null, text: r.acc == null ? '—' : f1(r.acc) }), h('td', {}, h('button', { class: 'fbtn', text: 'Filter', title: 'Show every page for this opening only', 'aria-label': 'Show every page for ' + r.k + ' as ' + col + ' only', onclick: () => nav(() => { S.opening = col + '|' + r.k; }) }))));
     }
     if (!rows.length) tb.append(h('tr', {}, h('td', { colspan: '6', class: 'empty', text: 'No games in this filter' })));
     t.append(tb); c.append(h('div', { class: 'tbl' }, t));
-    if (allRows.length > rows.length) c.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn', text: `See all ${fmt(allRows.length)} openings as ${col} →`, onclick: () => { nav(() => { S.oall = col; }); window.scrollTo({ top: 0 }); } })));
+    if (allRows.length > rows.length) c.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn', text: `See all ${fmt(allRows.length)} ${byVar ? 'variations' : 'openings'} as ${col} →`, onclick: () => { nav(() => { S.oall = col; }); window.scrollTo({ top: 0 }); } })));
     g.append(c);
   }
   const sel = cur.filter((x) => x.left_book_first === 'me' && x.my_book_moves != null), selP = prev ? prev.filter((x) => x.left_book_first === 'me' && x.my_book_moves != null) : null;
-  const v = mean(sel, (x) => x.my_book_moves), vp = selP ? mean(selP, (x) => x.my_book_moves) : null;
+  const v = mean(sel, (x) => x.my_book_moves), vPrev = selP ? mean(selP, (x) => x.my_book_moves) : null;
   const c2 = card('Opening mastery: book depth', 'In games where you were first to leave the opening book, how many of your own moves were still in it. Both sites are measured against the same book, Lichess\'s list of named openings.');
-  const cl = h('span', { class: 'cmpline' }); cmpLine(cl, v, vp, mean(cur.filter((x) => x.left_book_first === 'opp' && x.my_book_moves != null), (x) => x.book_plies / 2), f2, true, 'Book depth when your opponent left first (moves)');
+  const cl = h('span', { class: 'cmpline' }); cmpLine(cl, v, vPrev, mean(cur.filter((x) => x.left_book_first === 'opp' && x.my_book_moves != null), (x) => x.book_plies / 2), f2, true, 'Book depth when your opponent left first (moves)');
   c2.append(h('div', { class: 'bigpair' }, h('span', { class: 'big' }, document.createTextNode(v == null ? '—' : f2(v)), h('small', { text: 'book moves' })), h('span', { class: 'big' }, document.createTextNode(cur.length ? pct(sel.length / cur.length) : '—'), h('small', { text: 'of games you left book first' }))), cl);
   const bx = chartBox(210); c2.append(bx); root.append(c2);
-  requestAnimationFrame(() => { const mg = d3.groups(sel, (x) => x.date.slice(0, 7)).sort((a, z) => a[0].localeCompare(z[0])).filter(([, a]) => a.length >= 5); lines(bx, [{ name: 'Book moves', color: css('--accent'), pts: mg.map(([k, a]) => ({ x: new Date(k + '-15'), y: mean(a, (x) => x.my_book_moves), n: a.length })) }], { yfmt: f2, h: 210, area: true, monthly: true, xtitle: d3.utcFormat('%B %Y') }); });
+  requestAnimationFrame(() => {
+    const b = bucketOf() === 'month' ? 'month' : 'week', mg = d3.groups(sel, (x) => bkey(x, b)).sort((a, z) => a[0].localeCompare(z[0])).filter(([, a]) => a.length >= (b === 'month' ? 5 : 3));
+    if (mg.length < 4) { bx.style.minHeight = 0; bx.replaceChildren(h('p', { class: 'note', text: 'Not enough games in these filters to draw a trend. Pick a longer date range.' })); return; }
+    lines(bx, [{ name: 'Book moves', color: css('--accent'), pts: mg.map(([k, a]) => ({ x: new Date(b === 'month' ? k + '-15' : k), y: mean(a, (x) => x.my_book_moves), n: a.length })) }], { yfmt: f2, h: 210, area: true, monthly: b === 'month', xtitle: b === 'month' ? d3.utcFormat('%B %Y') : (v) => 'Week of ' + d3.utcFormat('%b %-d')(mg.map(([k]) => new Date(k)).reduce((p, x) => (Math.abs(x - v) < Math.abs(p - v) ? x : p))) });
+  });
 };
 
 // every opening you've played with one colour, sortable by any column
-function openingsAll(root, orows, gamesOf) {
+const FEW = 5;   // fewer games than this say little about an opening
+function openingsAll(root, orows, gamesOf, vp) {
   const col = S.oall; const all = orows(col); const min = S.omin || 1; const q = (S.oq || '').trim().toLowerCase();
   const rows = all.filter((r) => r.n >= min && (!q || plain(r.k).includes(plain(q)) || (r.eco || '').toLowerCase() === q));
-  const head = h('div', { class: 'drillhead' }, h('button', { class: 'chip', text: '← Top 10 openings', onclick: () => nav(() => { S.oall = null; }) }), h('h2', { style: 'margin:0;font-size:18px', text: `All your openings as ${col}` }),
+  const head = h('div', { class: 'drillhead' }, h('button', { class: 'chip', text: '← Top 10', onclick: () => nav(() => { S.oall = null; }) }), h('h2', { style: 'margin:0;font-size:18px', text: `All your ${S.ov === 'var' ? 'variations' : 'openings'} as ${col}` }),
     h('span', { class: 'hint', text: `${fmt(rows.length)} of ${fmt(all.length)} openings · ${fmt(d3.sum(rows, (r) => r.n))} games` }));
   root.append(head);
   const bar = h('div', { class: 'pillrow' });
@@ -1343,20 +1396,22 @@ function openingsAll(root, orows, gamesOf) {
   for (const m of [1, 3, 5, 10]) p2.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(min === m), onclick: () => { S.omin = m; render(); } }, document.createTextNode(m === 1 ? 'All' : `${m}+ games`)));
   const search = h('input', { type: 'search', placeholder: 'Search openings or ECO', 'aria-label': 'Search openings', value: S.oq || '', style: 'font:600 14px var(--font);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:200px' });
   let tmr; search.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { S.oq = search.value; render(); setTimeout(() => { const el = document.querySelector('#page input[type=search]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); }, 250); });
-  bar.append(p1, p2, search); root.append(bar);
+  bar.append(p1, vp, p2, search); root.append(bar);
   const K = { name: (r) => r.k.toLowerCase(), n: (r) => r.n, W: (r) => r.W, D: (r) => r.D, L: (r) => r.L, w: (r) => r.w, d: (r) => r.d, l: (r) => r.l, acc: (r) => (r.acc == null ? -1 : r.acc), last: (r) => r.last };
   const sk = K[S.os] ? S.os : 'n', dir = S.od || -1;
-  rows.sort((a, b) => { const x = K[sk](a), y = K[sk](b); return (x < y ? -1 : x > y ? 1 : 0) * dir || b.n - a.n; });
-  const cols = [['name', 'Opening', 'c-name'], ['n', 'Games', 'c-n'], [null, 'Results', 'c-bar'], ['W', 'Wins', 'c-W'], ['D', 'Draws', 'c-D'], ['L', 'Losses', 'c-L'], ['w', 'Win %', 'c-w'], ['d', 'Draw %', 'c-d'], ['l', 'Loss %', 'c-l'], ['acc', 'Accuracy', 'c-acc'], ['last', 'Last played', 'c-last']];
+  const rate = ['w', 'd', 'l', 'acc'].includes(sk);   // by a percentage: openings with only a few games go last
+  rows.sort((a, b) => { const x = K[sk](a), y = K[sk](b); return (rate ? (a.n < FEW) - (b.n < FEW) : 0) || (x < y ? -1 : x > y ? 1 : 0) * dir || b.n - a.n; });
+  const cols = [['name', 'Opening', 'c-name'], ['n', 'Games', 'c-n'], [null, 'Results', 'c-bar'], ['W', 'Wins', 'c-W'], ['D', 'Draws', 'c-D'], ['L', 'Losses', 'c-L'], ['w', 'Win %', 'c-w'], ['d', 'Draw %', 'c-d'], ['l', 'Loss %', 'c-l'], ['acc', 'Accuracy', 'c-acc'], ['last', 'Last played', 'c-last'], [null, '', 'c-f']];
   const t = h('table', { class: 'oall' }); const hd = h('tr');
   for (const [k, l, cl] of cols) hd.append(h('th', { class: cl, 'aria-sort': k && sk === k ? (dir < 0 ? 'descending' : 'ascending') : null }, k ? h('button', { text: l + (sk === k ? (dir < 0 ? ' ↓' : ' ↑') : ''), title: 'Sort by ' + l.toLowerCase(), onclick: () => { S.od = sk === k ? -dir : (k === 'name' ? 1 : -1); S.os = k; render(); } }) : document.createTextNode(l)));
   t.append(h('thead', {}, hd)); const tb = h('tbody'); t.append(tb);
+  const few = (r) => (r.n < FEW ? ' few' : '');
   for (const r of rows) tb.append(h('tr', { onclick: (e) => { if (!e.target.closest('a,button')) gamesOf(col, r.k)(); }, title: 'See these games' },
-    h('td', { class: 'c-name' }, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, onclick: gamesOf(col, r.k) }), document.createTextNode(' '), h('button', { class: 'lnk', text: '⧩', title: 'Filter every section to this opening', 'aria-label': 'Filter every section to ' + r.k, onclick: () => { nav(() => { S.opening = col + '|' + r.k; S.oall = null; }); } })),
+    h('td', { class: 'c-name' }, r.eco ? h('span', { class: 'ecochip', text: r.eco }) : null, h('button', { class: 'lnk', text: r.k, onclick: gamesOf(col, r.k) })),
     h('td', { class: 'c-n', text: fmt(r.n) }), h('td', { class: 'c-bar' }, h('div', { style: 'min-width:110px' }, wdlMini(r))),
     h('td', { class: 'c-W', text: fmt(r.W) }), h('td', { class: 'c-D', text: fmt(r.D) }), h('td', { class: 'c-L', text: fmt(r.L) }),
-    h('td', { class: 'c-w res-W', text: pct(r.w) }), h('td', { class: 'c-d', text: pct(r.d) }), h('td', { class: 'c-l res-L', text: pct(r.l) }),
-    h('td', { class: 'c-acc', text: r.acc == null ? '—' : f1(r.acc) }), h('td', { class: 'c-last', text: r.last })));
+    h('td', { class: 'c-w res-W' + few(r), text: pct(r.w) }), h('td', { class: 'c-d' + few(r), text: pct(r.d) }), h('td', { class: 'c-l res-L' + few(r), text: pct(r.l) }),
+    h('td', { class: 'c-acc', text: r.acc == null ? '—' : f1(r.acc) }), h('td', { class: 'c-last', text: r.last }), h('td', {}, h('button', { class: 'fbtn', text: 'Filter', title: 'Show every page for this opening only', 'aria-label': 'Show every page for ' + r.k + ' only', onclick: () => nav(() => { S.opening = col + '|' + r.k; S.oall = null; }) }))));
   if (!rows.length) tb.append(h('tr', {}, h('td', { colspan: String(cols.length), class: 'empty', text: 'No openings match.' })));
   const c = h('div', { class: 'card' }, h('div', { class: 'tbl' }, t)); root.append(c);
 }
@@ -1376,18 +1431,19 @@ PAGES.tactics = (cur, prev, root) => {
       const d = h('details', { class: 'drill' }, h('summary', { text: `${found ? 'Found' : 'Missed'}, newest first (${fmt(total)})` })), ul = h('ul'), foot = h('div', { class: 'btnrow' }); d.append(ul, foot);
       if (!total) ul.append(h('li', { class: 'note', text: 'None in this filter' }));
       // the positions come from the games' move data, loaded month by month only as far as the list goes
+      const tk = k + (found ? 1 : 0), saveOpen = () => { S.tac = { ...(S.tac || {}) }; if (d.open) S.tac[tk] = gi; else delete S.tac[tk]; HIST[HI] = snapS(); };
       const games = cur.filter((x) => nOf(x) > 0).sort((a, b) => b.end_ts - a.end_ts); let gi = 0, busy = false;
       const more = h('button', { class: 'btn', text: 'Show more', onclick: () => add() });
       const add = () => {
         if (busy || gi >= games.length) return; busy = true; more.disabled = true; more.textContent = 'Loading…';
-        const batch = []; let n = 0; while (gi < games.length && n < 40) { batch.push(games[gi]); n += nOf(games[gi++]); }
+        const batch = []; let n = 0; const back = (S.tac || {})[tk] || 0; while (gi < games.length && (n < 40 || gi < back)) { batch.push(games[gi]); n += nOf(games[gi++]); }
         loadDetail(batch).then(() => {
           for (const gm of batch) for (const v of DETAIL[gm.id]?.tac || []) { if (((v >> 1) & 3) !== i || !!(v & 1) !== found) continue; const ply = v >> 3;
             ul.append(h('li', {}, h('button', { class: 'lnk', text: `${gm.date} · ${gm.site} ${gm.time_class} · move ${Math.ceil(ply / 2)}`, onclick: () => openGame(gm.id, ply) }), document.createTextNode(` vs ${gm.opponent || '?'} (${gm.result}) `), gameLink(gm, ply, '↗'))); }
-          foot.replaceChildren(...(gi < games.length ? [more] : []));
+          foot.replaceChildren(...(gi < games.length ? [more] : [])); saveOpen();
         }).catch(() => { gi -= batch.length; foot.replaceChildren(more); }).finally(() => { busy = false; more.disabled = false; more.textContent = 'Show more'; });
       };
-      d.addEventListener('toggle', () => { if (d.open && !gi) { foot.append(more); add(); } }); c.append(d);
+      d.addEventListener('toggle', () => { if (d.open && !gi) { foot.append(more); add(); } else saveOpen(); }); c.append(d); if ((S.tac || {})[tk]) d.open = true;
     }
     g.append(c);
   }
@@ -1402,11 +1458,11 @@ PAGES.moves = (cur, prev, root) => {
   const c1 = card('Move quality', 'Every move you played, classified. Tap any class to browse those moves.'); const ql = h('div', { class: 'qlist' });
   const maxShare = d3.max(q) / (tot || 1);
   QORDER.forEach((k) => { const i = QUAL.indexOf(k); if ((k === 'Miss' || k === 'Tricky') && !q[i]) return; const share = tot ? q[i] / tot : 0; const cmpv = S.cmp === 'opp' ? (totO ? qo[i] / totO : null) : S.cmp === 'past' && totP ? qp[i] / totP : null; const isCat = true;
-    ql.append(h(isCat ? 'button' : 'div', { class: 'qrow', title: QDEF[k], onclick: isCat ? () => openCatalog(k) : null }, badge(k), h('span', {}, document.createTextNode(k + ' '), isCat ? h('span', { class: 'go', text: 'Browse →' }) : null), h('span', { class: 'bar' }, h('i', { style: `width:${(100 * share) / (maxShare || 1)}%;background:${qcol(k)}` })), h('b', { text: fmt(q[i]) }), h('em', { text: pct1(share) + (cmpv != null ? '' : '') })));
+    ql.append(h(isCat ? 'button' : 'div', { class: 'qrow', title: QDEF[k], onclick: isCat ? () => openCatalog(k) : null }, badge(k), h('span', {}, document.createTextNode(k + ' '), isCat ? h('span', { class: 'go', text: 'Browse →' }) : null), h('span', { class: 'bar' }, h('i', { style: `width:${(100 * share) / (maxShare || 1)}%;background:${qcol(k)}` })), h('b', { text: fmt(q[i]) }), h('em', {}, document.createTextNode(pct1(share)), cmpv != null ? h('small', { text: 'vs ' + pct1(cmpv) }) : null)));
     if (cmpv != null) ql.lastChild.title = `${QDEF[k]} ${cmpName()}: ${pct1(cmpv)}`; });
-  c1.append(ql); if (S.cmp !== 'none') { const cl = h('p', { class: 'note', style: 'margin:0' }); cl.textContent = `${cmpName()}: ` + QUAL.map((k, i) => `${k} ${S.cmp === 'opp' ? (totO ? pct1(qo[i] / totO) : '—') : totP ? pct1(qp[i] / totP) : '—'}`).join(' · '); c1.append(cl); } g.append(c1);
+  c1.append(ql); if (S.cmp === 'opp' || (S.cmp === 'past' && totP)) c1.append(h('p', { class: 'note', style: 'margin:0', text: `The small figure is the share for ${S.cmp === 'opp' ? 'similar players' : 'the previous period'}.` })); g.append(c1);
   const grpQ = [['Top moves', [0, 1, 2, 3], css('--q-best')], ['Good', [4, 11], css('--q-good')], ['Book', [5], css('--q-book')], ['Inaccuracy', [6], css('--q-inaccuracy')], ['Mistake / Miss', [7, 8], css('--q-mistake')], ['Blunder', [9], css('--q-blunder')]];
-  const c2 = card('Move quality over time', 'Share of your moves per month. Top moves = Brilliant, Great, Best and Excellent.'); const b2 = chartBox(240); c2.append(legend(grpQ.map(([n, , c]) => [n, c])), b2); g.append(c2);
+  const mb = S.range === '7' ? 'day' : bucketOf() === 'day' ? 'week' : bucketOf(); const c2 = card('Move quality over time', `Share of your moves per ${mb}. Top moves = Brilliant, Great, Best and Excellent.`); const b2 = chartBox(360); c2.append(legend(grpQ.map(([n, , c]) => [n, c])), b2); g.append(c2);
   const cR = card('Results when a move like this happened', 'Games with at least one of these moves. Click a row to see the games.'); const bR = chartBox(260); cR.append(legend(WDLC()), bR); root.append(cR);
   requestAnimationFrame(() => {
     const rows = [['Brilliant', 'me'], ['Great', 'me'], ['Mistake', 'me'], ['Blunder', 'me']].map(([q, w]) => ({ label: `You played a ${q.toLowerCase()}`, ...wdl(cur.filter(hasQ(q, w))), pick: P(`Games where you played a ${q.toLowerCase()} move`, hasQ(q, w)) }));
@@ -1415,17 +1471,6 @@ PAGES.moves = (cur, prev, root) => {
     stackH(bR, rows);
   });
   sec(root, 'Pieces');
-  { const PICON = { Pawn: '♙', Knight: '♘', Bishop: '♗', Rook: '♖', Queen: '♕', King: '♔' }; const pt = h('div', { class: 'minis' }); root.append(pt);
-    const totM = sum(cur, (x) => x.me.n);
-    PIECES.forEach((p, i) => {
-      const n = sum(cur, (x) => x.me.pn[i]), A = n ? sum(cur, (x) => x.me.pa[i]) / n : null;
-      const cn = S.cmp === 'opp' ? sum(cur, (x) => x.op.pn[i]) : S.cmp === 'past' && prev ? sum(prev, (x) => x.me.pn[i]) : 0;
-      const C = cn ? (S.cmp === 'opp' ? sum(cur, (x) => x.op.pa[i]) : sum(prev, (x) => x.me.pa[i])) / cn : null;
-      pt.append(h('div', { class: 'mini2', style: 'cursor:default' }, h('div', { class: 'ptile' }, h('span', { class: 'ic', 'aria-hidden': 'true', text: PICON[p] }),
-        h('div', {}, h('div', {}, h('b', { text: p + ' ' }), h('span', { class: 'note', text: `${totM ? pct1(n / totM) : '—'} of moves` })),
-          h('div', { class: 'bigacc', style: 'font-size:22px' }, document.createTextNode(A == null ? '—' : f1(A)), C != null && A != null ? deltaChip(A - C, f1) : null),
-          C != null && A != null ? h('div', { class: 'ds', text: 'accuracy ' + cmpWord() }) : h('div', { class: 'ds', text: 'accuracy' })))));
-    }); }
   const g2 = h('div', { class: 'grid two' }); root.append(g2);
   const c3 = card('How often you move each piece'); const b3 = chartBox(190); c3.append(b3); g2.append(c3);
   const c4 = card('Accuracy by piece'); const b4 = chartBox(190); c4.append(b4); g2.append(c4);
@@ -1437,8 +1482,8 @@ PAGES.moves = (cur, prev, root) => {
   const c6 = card('Results by castling timing'); const b6 = chartBox(150); c6.append(legend(WDLC()), b6); g3.append(c6);
   const c7 = card('Kingside vs queenside', 'Including opposite-side castling battles.'); const b7 = chartBox(150); c7.append(legend(WDLC()), b7); g3.append(c7);
   requestAnimationFrame(() => {
-    const mg = d3.groups(cur, (x) => x.date.slice(0, 7)).sort((a, z) => a[0].localeCompare(z[0])).filter(([, a]) => a.length >= 5);
-    columns(b2, mg.map(([k, a]) => { const qq = qsum(a), t = d3.sum(qq) || 1; const o = { key: k, label: k.slice(2), title: `${k} · ${N(a.length, 'game')}`, pick: P(`Games in ${k}`, (g) => g.date.slice(0, 7) === k) }; grpQ.forEach(([n, idx]) => (o[n] = d3.sum(idx, (i) => qq[i]) / t)); return o; }), { keys: grpQ.map(([n, , c]) => [n, c]), max: 1, yfmt: d3.format('.0%'), tip: (d) => grpQ.map(([n, , c]) => [`${n} ${pct1(d[n])}`, c]) });
+    const mg = d3.groups(cur, (x) => bkey(x, mb)).sort((a, z) => a[0].localeCompare(z[0]));
+    columns(b2, mg.map(([k, a]) => { const qq = qsum(a), t = d3.sum(qq) || 1; const o = { key: k, label: mb === 'month' ? k.slice(2) : k.slice(5), title: `${mb === 'week' ? 'Week of ' : ''}${k} · ${N(a.length, 'game')}`, pick: P(`Games in ${mb === 'week' ? 'the week of ' : ''}${k}`, (g) => bkey(g, mb) === k) }; grpQ.forEach(([n, idx]) => (o[n] = d3.sum(idx, (i) => qq[i]) / t)); return o; }), { keys: grpQ.map(([n, , c]) => [n, c]), max: 1, h: 360, yfmt: d3.format('.0%'), tip: (d) => grpQ.map(([n, , c]) => [`${n} ${pct1(d[n])}`, c]) });
     const pn = (a, who, i) => sum(a, (x) => side(who)(x).pn[i]), pa = (a, who, i) => sum(a, (x) => side(who)(x).pa[i]); const totM = sum(cur, (x) => x.me.n);
     barsH(b3, PIECES.map((p, i) => ({ label: p, v: totM ? pn(cur, 'me', i) / totM : 0, n: pn(cur, 'me', i), c: S.cmp === 'opp' ? pn(cur, 'opp', i) / (sum(cur, (x) => x.op.n) || 1) : S.cmp === 'past' && prev ? pn(prev, 'me', i) / (sum(prev, (x) => x.me.n) || 1) : null })), { fmt: pct1, unit: 'moves' });
     barsH(b4, PIECES.map((p, i) => { const n = pn(cur, 'me', i); return { label: p, v: n ? pa(cur, 'me', i) / n : null, n, color: css('--acc'), c: S.cmp === 'opp' ? pa(cur, 'opp', i) / (pn(cur, 'opp', i) || 1) : S.cmp === 'past' && prev ? pa(prev, 'me', i) / (pn(prev, 'me', i) || 1) : null }; }), { fmt: f1, max: 100, unit: 'moves' });
@@ -1452,21 +1497,19 @@ PAGES.calendar = (cur, prev, root) => {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   sec(root, 'Time of day', 'Saudi time, by when the game ended');
   { const ICO = { Morning: '🌅', Afternoon: '☀️', Evening: '🌆', Night: '🌙' }; const tg = h('div', { class: 'minis' }); root.append(tg);
-    for (const [l, a0, b0] of slots) { const f = (x) => slotOf(x) === l, a = cur.filter(f), A = acc(a);
-      tg.append(h('button', { class: 'mini2', onclick: () => openGames(P(`${l} games`, f)) }, h('div', { class: 'hd' }, h('b', { text: `${ICO[l]} ${l}` }), h('span', { class: 'accchip', text: A == null ? '—' : f1(A) + ' acc' })),
-        h('div', { class: 'ds', text: `${String(a0).padStart(2, '0')}:00–${String(b0 % 24).padStart(2, '0')}:00 · ${N(a.length, 'game')}` }), wdlMini(wdl(a)))); } }
-  const g = h('div', { class: 'grid' }); root.append(g);
-  const spal = [css('--accent'), css('--accent-2'), css('--q-miss'), css('--muted')];
-  const c1 = card('Games per time slot', 'Morning 6–12 · Afternoon 12–18 · Evening 18–24 · Night 0–6'); donutCard(c1, slots.map(([l], i) => ({ label: l, v: cur.filter((x) => slotOf(x) === l).length, color: spal[i], pick: P(`${l} games`, (x) => slotOf(x) === l) })), fmt(cur.length), 'games'); g.append(c1);
+    for (const [l, a0, b0] of slots) { const f = (x) => slotOf(x) === l, a = cur.filter(f);
+      tg.append(h('button', { class: 'mini2', onclick: () => openGames(P(`${l} games`, f)) }, h('div', { class: 'hd' }, h('b', { text: `${ICO[l]} ${l}` }), h('span', { class: 'note', text: cur.length ? pct(a.length / cur.length) : '—' })),
+        h('div', { class: 'ds', text: `${String(a0).padStart(2, '0')}:00–${String(b0 % 24).padStart(2, '0')}:00 · ${N(a.length, 'game')}` }))); } }
+  const g = h('div', { class: 'grid two' }); root.append(g);
   const c2 = card('Results by time slot'); const b2 = chartBox(150); c2.append(legend(WDLC()), b2); g.append(c2);
   const c3 = card('Accuracy by time slot'); const b3 = chartBox(150); c3.append(b3); g.append(c3);
   sec(root, 'Day of the week');
   const g2 = h('div', { class: 'grid' }); root.append(g2);
-  const c4 = card('Games per day'); const b4 = chartBox(200); c4.append(b4); g2.append(c4);
+  const c4 = card('Games by weekday', 'All your games in these filters, added up by day of the week.'); const b4 = chartBox(200); c4.append(b4); g2.append(c4);
   const c5 = card('Results by day'); const b5 = chartBox(250); c5.append(legend(WDLC()), b5); g2.append(c5);
   const c6 = card('Accuracy by day'); const b6 = chartBox(250); c6.append(b6); g2.append(c6);
   sec(root, 'Opponent geography');
-  const c7 = card('Where your opponents are from', 'Hover or tap a country for your record. The list sorts by any column.'); const b7 = chartBox(260); c7.append(b7); const tw = h('div', { class: 'tbl', style: 'max-height:340px;overflow:auto' }); c7.append(tw); root.append(c7);
+  const c7 = card('Where your opponents are from', 'Point at a country for your record and click it for the games. On a touch screen, tap once for the record and again for the games. The list sorts by any column.'); const b7 = chartBox(260); c7.append(b7); const tw = h('div', { class: 'tbl', style: 'max-height:340px;overflow:auto' }); c7.append(tw); root.append(c7);
   requestAnimationFrame(() => {
     const accCmp = (f) => (S.cmp === 'opp' ? acc(cur.filter(f), 'opp') : S.cmp === 'past' && prev ? acc(prev.filter(f)) : null);
     stackH(b2, slots.map(([l]) => ({ label: l, ...wdl(cur.filter((x) => slotOf(x) === l)), pick: P(`${l} games`, (x) => slotOf(x) === l) })));
@@ -1482,11 +1525,18 @@ PAGES.calendar = (cur, prev, root) => {
     const proj = d3.geoNaturalEarth1().fitSize([W, H], { type: 'FeatureCollection', features: feats }); const path = d3.geoPath(proj);
     const maxN = d3.max([...byC.values()], (r) => r.n) || 1;
     const col = d3.scaleSequentialLog([1, Math.max(2, maxN)], d3.interpolateRgbBasis([css('--seq0'), css('--seq1'), css('--seq2'), css('--seq3')]));
-    const tt = tipper(b7); const code = (f) => n2a.get(String(f.id).padStart(3, '0'));
+    let tapped = null; const tt = tipper(b7); const code = (f) => n2a.get(String(f.id).padStart(3, '0'));
     svg.append('g').selectAll('path').data(feats).join('path').attr('d', path).attr('stroke', css('--panel')).attr('stroke-width', 0.6)
       .attr('fill', (f) => { const r = byC.get(code(f)); return r ? col(r.n) : css('--land'); })
-      .attr('class', (f) => (byC.get(code(f)) ? 'pickable' : null)).on('click', (ev, f) => { const c = code(f); if (byC.get(c)) openGames(P('Opponents from ' + f.properties.name, (g) => g.opp_country === c)); })
-      .on('pointermove', (ev, f) => { const r = byC.get(code(f)); const [px, py] = d3.pointer(ev, b7); tt.show(px, py, f.properties.name, r ? [[N(r.n, 'game')], [`Win ${pct(r.w)} · Draw ${pct(r.d)} · Loss ${pct(r.l)}`], ['Click to see these games']] : [['No games']]); }).on('pointerleave', () => tt.hide());
+      .attr('class', (f) => (byC.get(code(f)) ? 'pickable' : null))
+      .attr('tabindex', (f) => (byC.get(code(f)) ? 0 : null)).attr('role', (f) => (byC.get(code(f)) ? 'button' : null)).attr('aria-label', (f) => { const r = byC.get(code(f)); return r ? `${f.properties.name}: ${N(r.n, 'game')}, ${pct(r.w)} won. See these games` : null; })
+      .on('click', (ev, f) => { const c = code(f); if (!byC.get(c)) { tapped = null; return; } if (ev.pointerType === 'touch' && tapped !== c) { tapped = c; tip(ev, f, 'Tap again to see these games'); return; } seeC(f); })
+      .on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); seeC(f); } })
+      .on('focus', (ev, f) => { const b = ev.currentTarget.getBoundingClientRect(), o = b7.getBoundingClientRect(); show(f, b.left + b.width / 2 - o.left, b.top + b.height / 2 - o.top, 'Press Enter to see these games'); }).on('blur', () => tt.hide())
+      .on('pointermove', (ev, f) => { if (ev.pointerType !== 'touch') tip(ev, f, 'Click to see these games'); }).on('pointerleave', (ev) => { if (ev.pointerType !== 'touch') tt.hide(); });
+    function seeC(f) { const c = code(f); openGames(P('Opponents from ' + f.properties.name, (g) => g.opp_country === c)); }
+    function tip(ev, f, how) { const [px, py] = d3.pointer(ev, b7); show(f, px, py, how); }
+    function show(f, px, py, how) { const r = byC.get(code(f)); tt.show(px, py, f.properties.name, r ? [[N(r.n, 'game')], [`Win ${pct(r.w)} · Draw ${pct(r.d)} · Loss ${pct(r.l)}`], [how]] : [['No games']]); }
     const names = new Map(feats.map((f) => [code(f), f.properties.name]));
     const noC = cur.filter((x) => !x.opp_country), liN = noC.filter((x) => x.site === 'Lichess').length;
     if (noC.length) c7.append(h('p', { class: 'note', text: `${fmt(noC.length)} of ${N(cur.length, 'game')} ${noC.length === 1 ? 'has' : 'have'} no country${liN ? `, ${liN === noC.length ? (liN === 1 ? 'on' : 'all on') : fmt(liN) + ' of them on'} Lichess, where most players don't show one` : ''}.` }));
@@ -1501,22 +1551,23 @@ PAGES.calendar = (cur, prev, root) => {
   });
 };
 
+function aboutCard(root) { const c = card('How the numbers are worked out'); c.id = 'about'; c.classList.add('about'); for (const [k, v] of ABOUT()) c.append(h('p', {}, h('b', { text: k + '. ' }), document.createTextNode(v))); root.append(c); }
 PAGES.stats = (cur, prev, root) => {
   const [f, t] = window_();
-  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && g.time_class === S.tc && (S.color === 'all' || g.color === S.color) && (!S.opening || (g.color + '|' + g.opening) === S.opening) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
+  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && g.time_class === S.tc && (S.color === 'all' || g.color === S.color) && (!S.opening || isOpening(g)) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
   const c1 = card('Rating history', 'Your rating after each game. Chess.com solid, Lichess dashed. The two sites use different rating pools, so compare trends, not levels.'); const b1 = chartBox(260); root.append(c1);
-  const tcs = [S.tc]; const cols = { rapid: css('--accent'), blitz: css('--accent-2'), bullet: css('--q-brilliant'), daily: css('--q-miss') };
+  const tcs = [S.tc]; const cols = { 'Chess.com': css('--accent'), Lichess: css('--accent-2') };
   const sites = ['Chess.com', 'Lichess'].filter((st) => S.site === 'all' || S.site === st);
   const combos = sites.flatMap((st) => tcs.map((tc) => [st, tc])).filter(([st, tc]) => base.filter((x) => x.site === st && x.time_class === tc).length >= 3);
-  c1.append(legend(combos.map(([st, tc]) => [`${st} ${tc}`, cols[tc], st === 'Lichess'])), b1);
+  c1.append(legend(combos.map(([st, tc]) => [`${st} ${tc}`, cols[st], st === 'Lichess'])), b1);
   // highest-rated wins, one list per site (the two rating pools aren't comparable)
   const bwPills = h('div', { class: 'qpills', role: 'group', 'aria-label': 'Rank wins by' });
   for (const [k, l] of [['opp', 'Highest-rated opponent'], ['gap', 'Biggest upset']]) bwPills.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String(S.bw === k), onclick: () => { S.bw = k; render(); } }, document.createTextNode(l)));
   sec(root, 'Highest-rated wins', 'Rated games, top 10 per site'); root.append(bwPills);
-  const gw = h('div', { class: 'grid', style: 'grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))' }); root.append(gw);
+  const gw = h('div', { class: 'grid', style: 'grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));align-items:start' }); root.append(gw);
   for (const st of sites) {
     const wins = base.filter((x) => x.site === st && x.result === 'W' && x.rated && x.opp_rating && x.my_rating);
-    const key = S.bw === 'gap' ? gapOf : (x) => x.opp_rating;
+    const key = S.bw === 'gap' ? gapOf : oppPre;
     const top = wins.slice().sort((a, b) => key(b) - key(a) || b.end_ts - a.end_ts).slice(0, 10);
     const c = card(st, wins.length ? `${fmt(wins.length)} rated wins in these filters. Gap is their rating minus yours before the game.` : 'No rated wins in these filters.');
     if (top.length) {
@@ -1525,7 +1576,7 @@ PAGES.stats = (cur, prev, root) => {
       top.forEach((x, i) => {
         const gap = gapOf(x);
         tb.append(h('tr', {}, h('td', { text: String(i + 1) }),
-          h('td', { style: 'text-align:left;white-space:normal' }, h('b', { text: fmt(x.opp_rating) }), document.createTextNode(' ' + (x.opponent || '?')),
+          h('td', { style: 'text-align:left;white-space:normal' }, h('b', { text: fmt(oppPre(x)) }), document.createTextNode(' ' + (x.opponent || '?')),
             h('small', { style: 'display:block;color:var(--muted);font-size:12px', text: `${x.date} · ${x.time_class} · ${x.how}, move ${Math.ceil((x.plies || 0) / 2)}` })),
           h('td', { class: gap > 0 ? 'res-W' : null, text: (gap > 0 ? '+' : gap < 0 ? '−' : '') + fmt(Math.abs(gap)) }),
           h('td', { text: x.me ? f1(x.me.acc) : '—' }),
@@ -1537,11 +1588,11 @@ PAGES.stats = (cur, prev, root) => {
     }
     gw.append(c);
   }
-  sec(root, 'By time control');
-  const g = h('div', { class: 'grid' }); root.append(g);
+  sec(root, `Your ${(TCNAME[S.tc] || S.tc).toLowerCase()} numbers`);
+  const g = h('div', { class: 'grid', style: 'align-items:start' }); root.append(g);
   for (const [st, tc] of combos) {
     const a = base.filter((x) => x.site === st && x.time_class === tc);
-    const aP = a.filter((x) => !x.prov && x.my_rating); const peak = (aP.length ? aP : a).reduce((p, x) => (x.my_rating > p.my_rating ? x : p)); const wins = a.filter((x) => x.result === 'W' && x.rated); const bestWin = wins.length ? wins.reduce((p, x) => (x.opp_rating > p.opp_rating ? x : p)) : null;
+    const aP = a.filter((x) => !x.prov && x.my_rating); const peak = (aP.length ? aP : a).reduce((p, x) => (x.my_rating > p.my_rating ? x : p)); const wins = a.filter((x) => x.result === 'W' && x.rated); const bestWin = wins.length ? wins.reduce((p, x) => (oppPre(x) > oppPre(p) ? x : p)) : null;
     let best = 0, run = 0, bEnd = -1; a.forEach((x, k) => { run = x.result === 'W' ? run + 1 : 0; if (run > best) { best = run; bEnd = k; } });
     const bIds = new Set(best ? a.slice(bEnd - best + 1, bEnd + 1).map((x) => x.id) : []);
     let curS = 0, curT = null; for (let i = a.length - 1; i >= 0; i--) { const r = a[i].result; if (curT == null) curT = r; if (r !== curT) break; curS++; }
@@ -1550,8 +1601,8 @@ PAGES.stats = (cur, prev, root) => {
     c.append(h('div', { class: 'bigpair' }, h('div', { class: 'kpi' }, h('span', { class: 'k', text: 'Current' }), h('span', { class: 'v' }, document.createTextNode(fmt(a[a.length - 1].my_rating)), a[a.length - 1].prov ? h('small', { text: 'provisional', title: PROV }) : null)), h('div', { class: 'kpi' }, h('span', { class: 'k', text: 'Highest' }), h('span', { class: 'v' }, document.createTextNode(fmt(peak.my_rating)), h('small', { text: peak.date + (aP.length ? '' : ' · provisional') })))));
     if (aP.length && a.some((x) => x.prov && x.my_rating > peak.my_rating)) c.append(h('p', { class: 'note', text: 'Highest leaves out provisional ratings, the ones Lichess isn\'t sure of yet.' }));
     const tb = h('tbody'); const row = (k, v) => tb.append(h('tr', {}, h('td', { text: k }), h('td', {}, v)));
-    row('Best rated win', bestWin ? h('a', { class: 'lnk', href: bestWin.url || `https://www.chess.com/game/live/${bestWin.id}`, target: '_blank', rel: 'noopener', text: `${fmt(bestWin.opp_rating)} · ${bestWin.opponent}` }) : document.createTextNode('—'));
-    row('Longest win streak', best ? h('button', { class: 'lnk', text: `${fmt(best)} · see games`, onclick: () => openGames(PA(`${st} ${tc}: longest win streak (${best})`, (x) => bIds.has(x.id))) }) : document.createTextNode('0'));
+    row('Best rated win', bestWin ? (bestWin.analyzed ? h('button', { class: 'lnk', text: `${fmt(oppPre(bestWin))} · ${bestWin.opponent}`, onclick: () => openGame(bestWin.id, 0) }) : h('a', { class: 'lnk', href: bestWin.url, target: '_blank', rel: 'noopener', text: `${fmt(oppPre(bestWin))} · ${bestWin.opponent} ↗` })) : document.createTextNode('—'));
+    row('Longest win streak', best ? h('button', { class: 'lnk', text: `${fmt(best)} · see games`, onclick: () => openGames(PI(`${st} ${tc}: longest win streak (${best})`, bIds)) }) : document.createTextNode('0'));
     row('Current streak', document.createTextNode(`${curS} ${curT === 'W' ? 'win' : curT === 'L' ? 'loss' : 'draw'}${curS === 1 ? '' : curT === 'L' ? 'es' : 's'}`));
     row('Avg opponent rating', document.createTextNode(fmt(Math.round(avgOpp()))));
     row('… in wins / draws / losses', document.createTextNode([avgOpp('W'), avgOpp('D'), avgOpp('L')].map((v) => (v == null ? '—' : fmt(Math.round(v)))).join(' / ')));
@@ -1565,8 +1616,8 @@ PAGES.stats = (cur, prev, root) => {
   r2('Puzzle rating, highest', stt.tactics?.highest ? `${fmt(stt.tactics.highest.rating)} · ${d(stt.tactics.highest.date)}` : '—');
   r2('Puzzle rating, lowest', stt.tactics?.lowest ? `${fmt(stt.tactics.lowest.rating)} · ${d(stt.tactics.lowest.date)}` : '—');
   r2('Puzzle Rush best', stt.puzzle_rush?.best ? `${stt.puzzle_rush.best.score} (${stt.puzzle_rush.best.total_attempts} attempts)` : '—');
-  const t3 = h('table', { class: 'kv' }); t3.append(tb2); cp.append(h('div', { class: 'tbl' }, t3)); g.append(cp);
-  requestAnimationFrame(() => lines(b1, combos.map(([st, tc]) => ({ name: `${st} ${tc}`, color: cols[tc], dashed: st === 'Lichess', pts: base.filter((x) => x.site === st && x.time_class === tc).map((x) => ({ x: new Date(x.end_ts * 1000), y: x.my_rating })) })), { h: 260 }));
+  const t3 = h('table', { class: 'kv' }); t3.append(tb2); cp.append(h('div', { class: 'tbl' }, t3)); g.append(cp); aboutCard(root);
+  requestAnimationFrame(() => lines(b1, combos.map(([st, tc]) => ({ name: `${st} ${tc}`, color: cols[st], dashed: st === 'Lichess', pts: base.filter((x) => x.site === st && x.time_class === tc).map((x) => ({ x: new Date(x.end_ts * 1000), y: x.my_rating })) })), { h: 260 }));
 };
 
 
@@ -1577,7 +1628,7 @@ const firstOf = (code) => (d, g) => { for (let j = g.color === 'White' ? 0 : 1; 
 // open the review at a moment worked out from the full analysis (loaded on demand)
 function openAt(g, at) { if (!at) { openGame(g.id, 0); return; } loadDetail([g]).then(() => { const d = DETAIL[g.id]; openGame(g.id, d ? at(d, g) : 0); }).catch(() => openGame(g.id, 0)); }
 const resWord = (g) => (g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Drew');
-const gameLine = (g) => `vs ${g.opponent || '?'} (${g.opp_rating ?? '?'}) · ${g.date} · ${g.site === 'Lichess' ? 'Lichess' : 'Chess.com'} ${g.time_class}`;
+const gameLine = (g) => `vs ${g.opponent || '?'} (${oppPre(g) ?? '?'}) · ${g.date} · ${g.site === 'Lichess' ? 'Lichess' : 'Chess.com'} ${g.time_class}`;
 function lichessA(g, ply, style) {
   const ready = (e) => { if (DETAIL[g.id]) e.currentTarget.href = lichessUrl(g, ply); else loadDetail([g]).catch(() => {}); };
   return h('a', { class: 'lnk', style, href: 'https://lichess.org/analysis', target: '_blank', rel: 'noopener', text: 'Lichess ↗', title: 'Open on Lichess\'s analysis board', onpointerenter: ready, onfocus: ready, onpointerdown: ready,
@@ -1633,7 +1684,7 @@ PAGES.highlights = (cur, prev, root) => {
     c.append(h('div', { class: 'rec-top' }, h('span', { class: 'rec-ic', 'aria-hidden': 'true', text: '🏳️' }), h('h3', { text: 'Resigned while winning' })));
     c.append(h('div', { class: 'rec-val' }, document.createTextNode(fmt(rw.length)), h('small', { text: `of your ${fmt(nRes)} resignations` })));
     if (rw.length) {
-      c.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', text: 'See these games', onclick: () => { const ids = new Set(rw.map((x) => x.g.id)); openGames(PA('Resigned while 3+ pawns up', (g) => ids.has(g.id))); } })));
+      c.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', text: 'See these games', onclick: () => { const ids = new Set(rw.map((x) => x.g.id)); openGames(PI('Resigned while 3+ pawns up', ids)); } })));
       const ol = h('div', { class: 'runners' }, h('span', { class: 'hint', text: 'Biggest' }));
       for (const x of rw.slice(0, 3)) ol.append(h('button', { class: 'lnk', onclick: () => openAt(x.g, (d) => d.ev.length - 1), title: gameLine(x.g) }, h('b', { text: evalTxt(x.e) }), document.createTextNode(` · ${x.g.opponent || '?'} · ${x.g.date}`)));
       c.append(ol);
@@ -1681,19 +1732,20 @@ PAGES.highlights = (cur, prev, root) => {
             if (m.pc === 'N') { let boxed = true; for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) { if (!df && !dr) continue; const f = kf + df, r = kr + dr; if (f < 0 || f > 7 || r < 0 || r > 7) continue; if (!own(f + 8 * r)) boxed = false; } m.tags.push(boxed ? 'smothered' : 'knight'); }
             else { const home = meW ? 7 : 0, tr = +u[3] - 1; if (kr === home && tr === home) { let blocked = true; const r = home + (meW ? -1 : 1); for (let df = -1; df <= 1; df++) { const f = kf + df; if (f < 0 || f > 7) continue; if (!own(f + 8 * r)) blocked = false; } if (blocked) m.tags.push('backrank'); } }
           }
+          if (!m.tags.length && m.pc === 'Q') m.tags.push('queen'); if (!m.tags.length && m.pc === 'R') m.tags.push('rook');
         }
         sec(root, 'Checkmate gallery', `How you finished your ${fmt(mates.length)} checkmates in these filters. Click a board to replay the finish.`);
         const byPc = d3.rollups(mates, (a) => a.length, (m) => m.pc).sort((a, b) => b[1] - a[1]);
-        const pills = h('div', { class: 'mate-pills' }); for (const [pc, nn] of byPc) pills.append(h('button', { class: 'btn', title: `See your ${fmt(nn)} checkmates with a ${PN[pc].toLowerCase()}`, onclick: () => { const ids = new Set(mates.filter((m) => m.pc === pc).map((m) => m.g.id)); openGames(PA(`Checkmates with a ${PN[pc].toLowerCase()}`, (g) => ids.has(g.id))); } }, h('b', { text: fmt(nn) }), document.createTextNode(` with a ${PN[pc].toLowerCase()} · ${pct(nn / mates.length)}`)));
+        const pills = h('div', { class: 'mate-pills' }); for (const [pc, nn] of byPc) pills.append(h('button', { class: 'btn', title: `See your ${fmt(nn)} checkmates with a ${PN[pc].toLowerCase()}`, onclick: () => { const ids = new Set(mates.filter((m) => m.pc === pc).map((m) => m.g.id)); openGames(PI(`Checkmates with a ${PN[pc].toLowerCase()}`, ids)); } }, h('b', { text: fmt(nn) }), document.createTextNode(` with a ${PN[pc].toLowerCase()} · ${pct(nn / mates.length)}`)));
         root.append(pills);
         const KINDS = [['smothered', 'Smothered mate', 'A knight mates a king boxed in by its own pieces.'], ['castle', 'Castled into mate', 'Castling was the mating move.'], ['under', 'Underpromotion mate', 'A pawn promoted to something other than a queen, with mate.'], ['king', 'Mate with a king move', 'The king stepped aside and uncovered the mate.'],
-          ['pawn', 'Pawn mate', 'A pawn delivered the mate.'], ['backrank', 'Back-rank mate', 'The king was trapped behind its own pawns.'], ['bishop', 'Bishop mate', 'A bishop delivered the mate.'], ['knight', 'Knight mate', 'A knight delivered the mate.'], ['promo', 'Promotion mate', 'A pawn queened with mate.']];
+          ['pawn', 'Pawn mate', 'A pawn delivered the mate.'], ['backrank', 'Back-rank mate', 'The king was trapped behind its own pawns.'], ['bishop', 'Bishop mate', 'A bishop delivered the mate.'], ['knight', 'Knight mate', 'A knight delivered the mate.'], ['promo', 'Promotion mate', 'A pawn queened with mate.'], ['queen', 'Queen mate', 'The queen delivered the mate.'], ['rook', 'Rook mate', 'A rook delivered the mate.']];
         const gal = h('div', { class: 'mate-grid' }); let shown = 0;
         for (const [key, title, why] of KINDS) {
-          const a = mates.filter((m) => m.tags.includes(key)).sort((x, y) => y.g.end_ts - x.g.end_ts); if (!a.length || shown >= 8) continue; shown++;
+          const a = mates.filter((m) => m.tags.includes(key)).sort((x, y) => y.g.end_ts - x.g.end_ts); if (!a.length ) continue; shown++;
           const m = a[0], u = m.d.uci.split(' ').pop(), flip = m.g.color !== 'White', col = qcol('Best');
           const bd = h('button', { class: 'mate-bd', 'aria-label': `Replay ${title.toLowerCase()} against ${m.g.opponent || 'your opponent'}`, onclick: () => openGame(m.g.id, m.n) }, boardSvg(toFen(final(m)), flip, [], [[u.slice(0, 2), col], [u.slice(2, 4), col]], { label: title }));
-          gal.append(h('div', { class: 'card mate-card' }, h('div', { class: 'mate-h' }, h('h3', { text: title }), h('button', { class: 'lnk', title: `See all ${fmt(a.length)}`, text: '×' + fmt(a.length), onclick: () => { const ids = new Set(a.map((x) => x.g.id)); openGames(PA(title + 's', (g) => ids.has(g.id))); } })), bd,
+          gal.append(h('div', { class: 'card mate-card' }, h('div', { class: 'mate-h' }, h('h3', { text: title }), h('button', { class: 'lnk', title: `See all ${fmt(a.length)}`, text: '×' + fmt(a.length), onclick: () => { const ids = new Set(a.map((x) => x.g.id)); openGames(PI(title + 's', ids)); } })), bd,
             h('div', { class: 'mate-g' }, h('b', { text: m.last }), document.createTextNode(` vs ${m.g.opponent || '?'} · ${m.g.date}`)), h('p', { class: 'note', text: why })));
         }
         if (shown) root.append(gal);
@@ -1710,11 +1762,12 @@ PAGES.highlights = (cur, prev, root) => {
   else {
     const pickOf = (o) => PA(`vs ${o.name} (${o.site})`, (g) => g.site === o.site && (g.opponent || '').toLowerCase() === o.name.toLowerCase());
     const most = opp.slice().sort((a, b) => b.a.length - a.a.length || b.score - a.score)[0];
-    const pool4 = opp.filter((o) => o.a.length >= 4);
-    const nem = (pool4.length ? pool4 : opp).slice().sort((a, b) => a.score - b.score || b.r.L - a.r.L)[0];
-    const pool5 = opp.filter((o) => o.a.length >= 5 && o !== most); const fav = (pool5.length ? pool5 : opp).slice().sort((a, b) => b.score - a.score || b.a.length - a.a.length)[0];
+    const plenty = (a) => { const b = a.filter((o) => o.a.length >= 4); return b.length ? b : a; };   // 4+ games when there is anyone like that
+    const nem = plenty(opp.filter((o) => o.score < 0.5)).sort((a, b) => a.score - b.score || b.r.L - a.r.L)[0] || null;
+    const fav = plenty(opp.filter((o) => o.score > 0.5 && o !== most)).sort((a, b) => b.score - a.score || b.a.length - a.a.length)[0] || null;
     const tiles = h('div', { class: 'tiles' }); root.append(tiles);
-    for (const [lbl, o, txt] of [['Most played', most, N(most.a.length, 'game')], ['Nemesis', nem, `you score ${pct(nem.score)}`], ['Favourite opponent', fav, `you score ${pct(fav.score)}`]]) {
+    for (const [lbl, o, txt] of [['Most played', most, N(most.a.length, 'game')], ['Nemesis', nem, nem ? `you score ${pct(nem.score)}` : 'You score 50% or more against everyone you have played 3+ times.'], ['Favourite opponent', fav, fav ? `you score ${pct(fav.score)}` : `Nobody${most.score > 0.5 ? ' else' : ''} you have played 3+ times and score over 50% against.`]]) {
+      if (!o) { tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: lbl })), h('div', { class: 'val', style: 'font-size:26px', text: '—' }), h('div', { class: 'note', style: 'margin:0;font-size:13.5px;color:var(--muted)', text: txt }))); continue; }
       tiles.append(h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: lbl }), h('span', { text: o.site })),
         h('div', { class: 'val', style: 'font-size:26px' }, h('button', { class: 'lnkbig', style: 'max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: o.name, title: 'See these games', onclick: () => openGames(pickOf(o)) })),
         h('div', { class: 'note', style: 'margin:0;font-size:13.5px;color:var(--muted)', text: `${txt} · ${o.r.W}W ${o.r.D}D ${o.r.L}L` }), wdlMini(o.r)));
@@ -1723,7 +1776,7 @@ PAGES.highlights = (cur, prev, root) => {
     const t = h('table', { class: 'gtable rivals' }); const tb = h('tbody');
     t.append(h('thead', {}, h('tr', {}, ...['Opponent', 'Games', 'Days', 'W / D / L', 'Score', 'Last game'].map((x) => h('th', { text: x })))), tb);
     for (const o of opp.sort((a, b) => b.a.length - a.a.length || b.score - a.score).slice(0, 12)) {
-      tb.append(h('tr', { onclick: () => openGames(pickOf(o)), title: 'See these games' }, h('td', {}, h('b', { text: o.name }), h('span', { class: 'hint', text: ' ' + o.site })), h('td', { text: fmt(o.a.length) }), h('td', { text: fmt(o.days) }),
+      tb.append(h('tr', { onclick: () => openGames(pickOf(o)), title: 'See these games' }, h('td', {}, h('button', { class: 'lnk', style: 'font-weight:700', text: o.name, 'aria-label': `See your games against ${o.name}` }), h('span', { class: 'hint', text: ' ' + o.site })), h('td', { text: fmt(o.a.length) }), h('td', { text: fmt(o.days) }),
         h('td', { style: 'min-width:140px' }, wdlMini(o.r)), h('td', { class: o.score > 0.55 ? 'd-up' : o.score < 0.45 ? 'd-down' : '', text: pct(o.score) }), h('td', { text: o.last })));
     }
     c.append(h('div', { class: 'tbl' }, t));
@@ -1776,15 +1829,15 @@ PAGES.clock = (cur, prev, root) => {
   }
   if (!nClock) { root.append(h('div', { class: 'empty', text: 'No clock data for the games in these filters.' })); return; }
   const rate = (x) => (x.n >= 30 ? (100 * x.bad) / x.n : null);
-  const loR = (() => { const a = left.me.slice(3).reduce((s, x) => ({ n: s.n + x.n, bad: s.bad + x.bad }), { n: 0, bad: 0 }), b = left.me[0]; return a.n >= 30 && b.n >= 30 ? [(100 * a.bad) / a.n, (100 * b.bad) / b.n] : null; })();
+  let loN = 0; const loR = (() => { const a = left.me.slice(3).reduce((s, x) => ({ n: s.n + x.n, bad: s.bad + x.bad }), { n: 0, bad: 0 }), b = left.me[0]; loN = a.n; return a.n >= 100 && b.n >= 100 ? [(100 * a.bad) / a.n, (100 * b.bad) / b.n] : null; })();
   sec(root, 'Clock & time trouble', `${N(nClock, 'game')} with clock data in these filters`);
   const tiles = h('div', { class: 'tiles' }); root.append(tiles);
-  const tileBtn = (n, ids, label) => (n ? h('button', { class: 'lnkbig big2', style: 'color:var(--fg)', text: fmt(n), onclick: () => openGames(P(label, (g) => ids.has(g.id))) }) : h('span', { class: 'big2', text: '0' }));
+  const tileBtn = (n, ids, label) => (n ? h('button', { class: 'lnkbig big2', style: 'color:var(--fg)', text: fmt(n), onclick: () => openGames(PI(label, ids)) }) : h('span', { class: 'big2', text: '0' }));
   tiles.append(
-    h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Lost on time while winning' })), h('div', { class: 'streak' }, tileBtn(flagLose.size, flagLose, 'Lost on time while 2+ pawns up'), h('span', { class: 'hint', style: 'font-size:13.5px', text: 'games' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: 'Your flag fell while the engine had you 2+ pawns up.' })),
-    h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Won on time while losing' })), h('div', { class: 'streak' }, tileBtn(flagWin.size, flagWin, 'Won on time while 2+ pawns down'), h('span', { class: 'hint', style: 'font-size:13.5px', text: 'games' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: 'Their flag fell while you were 2+ pawns down.' })),
+    h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Lost on time while winning' })), h('div', { class: 'streak' }, tileBtn(flagLose.size, flagLose, 'Lost on time while 2+ pawns up'), h('span', { class: 'hint', style: 'font-size:13.5px', text: flagLose.size === 1 ? 'game' : 'games' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: 'Your flag fell while the engine had you 2+ pawns up.' })),
+    h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Won on time while losing' })), h('div', { class: 'streak' }, tileBtn(flagWin.size, flagWin, 'Won on time while 2+ pawns down'), h('span', { class: 'hint', style: 'font-size:13.5px', text: flagWin.size === 1 ? 'game' : 'games' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: 'Their flag fell while you were 2+ pawns down.' })),
     h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Decided on time' })), h('div', { class: 'val' }, document.createTextNode(decisive ? pct(onTime / decisive) : '—'), h('small', { text: 'of decisive games' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: `${fmt(onTime)} of ${fmt(decisive)} wins and losses ended on the clock.` })),
-    h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Under 10 seconds' })), h('div', { class: 'val' }, document.createTextNode(loR ? (loR[1] ? f1(loR[0] / loR[1]) + '×' : '—') : '—'), h('small', { text: 'the mistakes per move' })), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: loR ? `${f1(loR[0])} mistakes or blunders per 100 moves with under 10 s left, ${f1(loR[1])} with a minute or more, in positions still in the balance.` : 'Not enough moves under 10 seconds.' }))
+    h('div', { class: 'tile' }, h('div', { class: 'lbl' }, h('span', { text: 'Under 10 seconds' })), h('div', { class: 'val' }, document.createTextNode(loR ? (loR[1] ? f1(loR[0] / loR[1]) + '×' : '—') : '—'), loR ? h('small', { text: 'the mistakes per move' }) : null), h('div', { class: 'note', style: 'font-size:13px;color:var(--muted)', text: loR ? `${f1(loR[0])} mistakes or blunders per 100 moves with under 10 s left, ${f1(loR[1])} with a minute or more, in positions still in the balance.` : `Too few moves to judge: ${fmt(loN)} with under 10 s left in positions still in the balance. Pick a longer date range.` }))
   );
   const g2 = h('div', { class: 'grid two' }); root.append(g2);
   const cmpNote = S.cmp === 'opp' ? ' The dashed line is your opponents.' : past ? ' The dashed line is your previous period.' : S.cmp === 'past' ? ' There is no previous period to compare with.' : ' Pick "vs. Similar players" to compare with your opponents.';
@@ -1798,13 +1851,18 @@ PAGES.clock = (cur, prev, root) => {
     barsH(b1, LEFT.map(([, , l], i) => ({ label: l, v: rate(left.me[i]), c: ref && rate(ref.left[i]), color: i >= 3 ? css('--loss') : css('--accent-2') })), { fmt: f1 });
     barsH(b2, SPENT.map(([, , l], i) => ({ label: l, v: rate(spent.me[i]), c: ref && rate(ref.spent[i]) })), { fmt: f1 });
     barsH(b3, MB.map(([, , l], i) => ({ label: l, v: secs(tm.me[i]), c: ref && secs(ref.tm[i]), color: css('--acc') })), { fmt: (v) => f1(v) + 's' });
-    stackH(b4, [{ label: 'Got under 10 s', ...lowW, pick: P('Games where your clock got under 10 seconds', (g) => lowGames.has(g.id)) }, { label: 'Never under 10 s', ...hiW, pick: P('Games where your clock never got under 10 seconds', (g) => DETAIL[g.id] && DETAIL[g.id].clk && !lowGames.has(g.id)) }]);
+    stackH(b4, [{ label: 'Got under 10 s', ...lowW, pick: PI('Games where your clock got under 10 seconds', lowGames) }, { label: 'Never under 10 s', ...hiW, pick: P('Games where your clock never got under 10 seconds', (g) => DETAIL[g.id] && DETAIL[g.id].clk && !lowGames.has(g.id)) }]);
   });
 };
 
 // ---- trainer: find the move you missed, from your own mistakes and blunders ----
-const TR = { sel: null, wrong: null, done: false, shown: false, tries: 0, solved: 0, seen: 0, streak: 0 };
+// the session (its shuffle, score and place) lives as long as the browser tab, so a reload carries on where you were
+let TRS = null; try { TRS = JSON.parse(sessionStorage.getItem('trainer') || 'null'); } catch (e) {}
+const TR_SEED = TRS && TRS.seed ? TRS.seed : Math.random().toString(36).slice(2, 10), TR_DONE = new Set((TRS && TRS.ids) || []);
+const trSave = (ti) => { try { sessionStorage.setItem('trainer', JSON.stringify({ seed: TR_SEED, solved: TR.solved, seen: TR.seen, streak: TR.streak, skipped: TR.skipped, ti, trq: S.trq, tro: S.tro, ids: [...TR_DONE].slice(-400) })); } catch (e) {} };
+const TR = { skipped: 0, sel: null, wrong: null, done: false, shown: false, tries: 0, solved: 0, seen: 0, streak: 0 };
 const hsh = (s) => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+if (TRS) { Object.assign(TR, { solved: +TRS.solved || 0, seen: +TRS.seen || 0, streak: +TRS.streak || 0, skipped: +TRS.skipped || 0 }); S.ti = +TRS.ti || 0; if (TRS.trq) S.trq = TRS.trq; if (TRS.tro) S.tro = TRS.tro; }
 let TR_BEST = 0; try { TR_BEST = +localStorage.getItem('trainer-best') || 0; } catch (e) {}
 PAGES.trainer = (cur, prev, root) => {
   if (!needDetail(root, cur, 'Loading your games…')) return;
@@ -1826,7 +1884,7 @@ PAGES.trainer = (cur, prev, root) => {
   for (const [k, l] of [['mix', 'Shuffled'], ['new', 'Newest first']]) pills2.append(h('button', { class: 'qpill', style: 'padding:6px 14px;--q:' + css('--accent'), 'aria-pressed': String((S.tro || 'mix') === k), onclick: () => { S.tro = k; S.ti = 0; Object.assign(TR, { sel: null, wrong: null, done: false, shown: false, tries: 0 }); render(); } }, document.createTextNode(l)));
   root.append(prow);
   if (!pz.length) { root.append(h('div', { class: 'empty', text: 'No positions to practise in these filters.' })); return; }
-  if ((S.tro || 'mix') === 'new') pz.sort((a, b) => b.g.end_ts - a.g.end_ts || a.j - b.j); else pz.sort((a, b) => hsh(a.g.id + ':' + a.j) - hsh(b.g.id + ':' + b.j));
+  if ((S.tro || 'mix') === 'new') pz.sort((a, b) => b.g.end_ts - a.g.end_ts || a.j - b.j); else pz.sort((a, b) => hsh(TR_SEED + a.g.id + ':' + a.j) - hsh(TR_SEED + b.g.id + ':' + b.j));
   root.append(trainerCard(pz, (S.ti || 0) % pz.length));
 };
 function trainerCard(pz, i) {
@@ -1841,15 +1899,16 @@ function trainerCard(pz, i) {
   const at = (sq) => b['abcdefgh'.indexOf(sq[0]) + 8 * (+sq[1] - 1)];
   const mine = (pc) => !!pc && (pc === pc.toUpperCase()) === meW;
   const redraw = () => { const n = trainerCard(pz, i); c.replaceWith(n); return n; };
-  const finish = (ok) => { if (!TR.done && !TR.shown) { TR.seen++; if (ok && TR.tries === 0) { TR.solved++; TR.streak++; if (TR.streak > TR_BEST) { TR_BEST = TR.streak; try { localStorage.setItem('trainer-best', String(TR_BEST)); } catch (e) {} } } else TR.streak = 0; } };
+  const finish = (ok) => { if (!TR.done && !TR.shown && !TR_DONE.has(pk)) { TR_DONE.add(pk); TR.seen++; if (ok && TR.tries === 0) { TR.solved++; TR.streak++; if (TR.streak > TR_BEST) { TR_BEST = TR.streak; try { localStorage.setItem('trainer-best', String(TR_BEST)); } catch (e) {} } } else TR.streak = 0; } trSave(i + 1); };   // after a reload: on to the next one
   const attempt = (from, to) => {
     if (TR.done || TR.shown) return; const m = from + to;
     const alt = bm.slice(0, 4) === m ? null : alts.find((u) => u.slice(0, 4) === m);
     if (bm.slice(0, 4) === m || alt) { TR.alt = alt ? pk + alt : null; finish(true); TR.done = true; TR.sel = null; TR.wrong = null; TR.anim = true; }
     else { TR.tries++; TR.wrong = m; TR.sel = null; }
-    redraw();
+    const n = redraw(); if (TR.done) inView(n);
   };
-  const next = () => { Object.assign(TR, { sel: null, wrong: null, done: false, shown: false, tries: 0, anim: false }); c.replaceWith(trainerCard(pz, (i + 1) % pz.length)); document.getElementById('trainer')?.scrollIntoView({ block: 'nearest' }); };
+  const inView = (n) => { if (innerWidth <= 1100) requestAnimationFrame(() => n.querySelector('.tr-side .btnrow')?.scrollIntoView({ block: 'nearest' })); };
+  const next = (dir) => { const to = (i + dir + pz.length) % pz.length; trSave(to); Object.assign(TR, { sel: null, wrong: null, done: false, shown: false, tries: 0, anim: false }); c.replaceWith(trainerCard(pz, to)); document.getElementById('trainer')?.scrollIntoView({ block: innerWidth <= 1100 ? 'start' : 'nearest' }); };
   // board: before the move, or after the engine's move once solved / shown
   const solved = TR.done || TR.shown;
   const ch0 = new Chess(); for (let x = 0; x < j; x++) ch0.move(uciMove(uci[x])); const fenB = ch0.fen(), dests = new Map();
@@ -1885,10 +1944,11 @@ function trainerCard(pz, i) {
     h('p', { class: 'hint', style: 'margin:0', text: `${resWord(g)} ${gameLine(g)} · move ${Math.floor(j / 2) + 1}` }),
     msg,
     h('div', { class: 'btnrow' },
-      solved ? h('button', { class: 'btn primary', text: 'Next position →', onclick: next }) : h('button', { class: 'btn', text: 'Show answer', onclick: () => { finish(false); TR.shown = true; TR.sel = null; TR.anim = true; redraw(); } }),
-      solved ? null : h('button', { class: 'btn', text: 'Skip', onclick: next }),
+      solved ? h('button', { class: 'btn primary', text: 'Next position →', onclick: () => next(1) }) : h('button', { class: 'btn', text: 'Show answer', onclick: () => { finish(false); TR.shown = true; TR.sel = null; TR.anim = true; inView(redraw()); } }),
+      solved ? null : h('button', { class: 'btn', text: 'Skip', onclick: () => { if (!TR_DONE.has(pk)) TR.skipped++; next(1); } }),
+      i > 0 ? h('button', { class: 'btn', text: '← Previous', onclick: () => next(-1) }) : null,
       h('button', { class: 'btn', text: 'Open in review', onclick: () => openGame(g.id, j) })),
-    h('div', { class: 'tr-score' }, h('span', {}, document.createTextNode('This session: '), h('b', { text: `${TR.solved} / ${TR.seen}` }), document.createTextNode(' first try')), h('span', {}, document.createTextNode('Streak: '), h('b', { text: String(TR.streak) }), document.createTextNode(` (best ${TR_BEST})`)), h('span', { text: `Position ${fmt(i + 1)} of ${fmt(pz.length)}` })));
+    h('div', { class: 'tr-score' }, h('span', {}, document.createTextNode('This session: '), h('b', { text: `${TR.solved} / ${TR.seen}` }), document.createTextNode(' first try')), h('span', {}, document.createTextNode('Streak: '), h('b', { text: String(TR.streak) }), document.createTextNode(` (best ${TR_BEST})`)), TR.skipped ? h('span', { text: `Skipped: ${fmt(TR.skipped)}` }) : null, h('span', { text: `Position ${fmt(i + 1)} of ${fmt(pz.length)}` })));
   c.append(h('div', { class: 'rv-main' }, boardCol, panel));
   return c;
 }
@@ -1988,7 +2048,7 @@ function gamePerf(g) {
 }
 const accTone = (a) => (a == null ? '' : a >= 85 ? 'color:var(--win)' : a >= 70 ? '' : a >= 55 ? 'color:#d9892b' : 'color:var(--loss)');
 function perfBlock(g, d, step, openByDefault) {
-  const me = g.me, op = g.op; if (!me || !op) return null;
+  const me = g.me, op = g.op; if (!me || !op || !me.phn) return null;
   const P = gamePerf(g); const meW = g.color === 'White';
   const wrap = h('details', { class: 'rv-sumwrap rv-perf' }); wrap.open = S.vperf != null ? S.vperf : !!openByDefault;
   const dl = (v) => h('span', { class: 'dchip ' + (v > 0 ? 'up' : v < 0 ? 'down' : 'flat'), title: 'Compared with the actual rating', text: (v > 0 ? '▲' : v < 0 ? '▼' : '±') + Math.abs(v) });
@@ -2164,12 +2224,16 @@ const SFDIR = 'sf/', SF_FILE = 'stockfish-19-lite-single.js';
 const ENG = { on: false, pref: null, lines: 3 };
 try { ENG.pref = localStorage.getItem('sf-on'); ENG.on = ENG.pref === '1'; ENG.lines = Math.max(1, Math.min(5, +localStorage.getItem('sf-lines') || 3)); } catch (e) {}
 const keep = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
-const SF = { w: null, state: 'off', busy: false, stopping: false, want: null, pre: null, cur: null, cache: new Map(), on: null, t: 0, depth: 22, opts: new Set(), play: null, playing: null };
+const SF = { w: null, state: 'off', busy: false, stopping: false, want: null, pre: null, cur: null, cache: new Map(), on: null, t: 0, depth: 22, opts: new Set(), play: null, playing: null, bad: new Set(), crash: 0 };
 function sfNotify() { if (SF.t) return; SF.t = setTimeout(() => { SF.t = 0; if (SF.on) { try { SF.on(); } catch (e) { console.error(e); } } }, 110); }
 function sfBoot() {
   if (SF.state !== 'off') return; SF.state = 'loading';
   try { SF.w = new Worker(SFDIR + SF_FILE); } catch (e) { SF.state = 'failed'; sfNotify(); return; }
-  SF.w.onerror = () => { SF.state = 'failed'; SF.busy = false; sfNotify(); };
+  SF.w.onerror = () => {   // it crashed: start a fresh one, and never give it that position again
+    try { SF.w.terminate(); } catch (e) {} if (SF.cur && SF.busy) { SF.bad.add(SF.cur.fen); SF.cur.done = true; }
+    const play = SF.playing; Object.assign(SF, { w: null, busy: false, stopping: false, playing: null, cur: null }); SF.state = ++SF.crash > 4 ? 'failed' : 'off';
+    if (play) SF.play = null; if (SF.state === 'off' && (SF.want || SF.pre)) sfBoot(); sfNotify();
+  };
   SF.w.onmessage = (e) => { for (const l of String(e.data).split('\n')) sfLine(l.trim()); };
   SF.w.postMessage('uci');
 }
@@ -2203,12 +2267,28 @@ function sfPump() {
     if (p.skill != null && SF.opts.has('Skill Level')) SF.w.postMessage('setoption name Skill Level value ' + p.skill);
     SF.w.postMessage('position fen ' + p.fen); SF.w.postMessage('go movetime ' + p.ms); return;
   }
-  if (!job) return;
+  if (!job || SF.bad.has(job.fen)) return;
   let J = SF.cache.get(job.fen); const goal = job.depth || (J && J.target) || SF.depth;
   if (J && J.mpv >= ENG.lines && (J.depth >= goal || (J.done && !J.target))) { SF.cur = J; return; }
   if (!J) { if (SF.cache.size > 600) SF.cache.clear(); J = { fen: job.fen, lines: [], depth: 0, nps: 0, done: false, mpv: 0, target: 0 }; SF.cache.set(J.fen, J); }
   J.done = false; J.mpv = ENG.lines; SF.cur = J; SF.busy = true;
   SF.w.postMessage('setoption name MultiPV value ' + ENG.lines); SF.w.postMessage('position fen ' + J.fen); SF.w.postMessage('go depth ' + goal);
+}
+function sfReview(fens, onStep) {
+  let w = null, stop = null;
+  const p = new Promise((ok, no) => {
+    const out = []; let i = 0, cur = null; stop = () => { w && w.terminate(); no(new Error('stopped')); };
+    const next = () => { if (i >= fens.length) { w.terminate(); ok(out); return; } const f = fens[i]; cur = { cp: null, best: '' }; if (f.over != null) { out.push({ cp: f.over, best: '' }); i++; onStep(i, fens.length); next(); return; } w.postMessage('position fen ' + f.fen); w.postMessage('go depth 14'); };
+    try { w = new Worker(SFDIR + SF_FILE); } catch (e) { no(e); return; }
+    w.onerror = () => { w.terminate(); no(new Error('Stockfish stopped')); };
+    w.onmessage = (e) => { for (const l of String(e.data).split('\n')) {
+      if (l.startsWith('uciok')) next();
+      else if (l.startsWith('info ') && cur && !/bound/.test(l)) { const m = l.match(/ score (cp|mate) (-?\d+)/); if (m) { const s = fens[i].fen.split(' ')[1] === 'w' ? 1 : -1; cur.cp = s * (m[1] === 'mate' ? Math.sign(+m[2] || 1) * (10000 - Math.abs(+m[2])) : +m[2]); } }
+      else if (l.startsWith('bestmove')) { cur.best = l.split(' ')[1]; out.push(cur); i++; onStep(i, fens.length); next(); }
+    } };
+    w.postMessage('uci');
+  });
+  return { p, stop };
 }
 function sfGo(fen, pre) { SF.want = fen; SF.pre = fen && pre ? pre : null; if (fen && SF.state === 'off') sfBoot(); sfPump(); }
 function sfPlay(fen, skill, ms, cb) { SF.play = { fen, skill, ms, cb }; if (SF.state === 'off') sfBoot(); sfPump(); }
@@ -2275,12 +2355,17 @@ function viewerCard(g) {
   const d = g.imp || DETAIL[g.id]; if (!d) { c.append(h('div', { class: 'empty', text: 'No engine analysis for this game.' })); return c; }
   const P0 = d.p0 || 0, FM0 = d.fm0 || 1, moveNo = (ply) => FM0 + Math.floor((ply - 1 + P0) / 2), isW = (ply) => (ply + P0) % 2 === 1, meName = g.meName || 'You';
   const T = gvTree(g, d), n = T.n;
-  const uci = d.uci.split(' '), san = d.san.split(' '), best = d.best.split(' '), cls = d.cls, ev = d.ev;
+  const uci = d.uci.split(' '), san = d.san.split(' '), best = d.best.split(' '), cls = d.cls, ev = d.ev, graded = !g.imp || d.ev.length === n + 1 && n > 0;
   const meW = g.color === 'White', you = meW ? 'w' : 'b', oppName = g.opponent || 'Opponent';
   const clk = d.clk || null, clk0 = d.clk0 ?? null, inc = d.inc || 0;
   let mode = T.mode || null, flip = !meW !== !!S.vflip, arrowSig = '', shownQ = null, pvHover = null, pvBox = null, gCur = null, gX = null;
   const mainOf = (nd) => { while (!nd.main) nd = nd.parent; return nd; };
   const lastOf = (nd) => { while (nd.kids[0]) nd = nd.kids[0]; return nd; };
+  if (S.vline) {   // a shared link can carry a line of your own
+    let nd = T.main[Math.max(0, Math.min(n, S.vply || 0))]; const us = S.vline; S.vline = null;
+    for (const u of us) { let k = nd.kids.find((x) => x.uci === u); if (!k) { const ch = new Chess(nd.fen), m = ch.move(uciMove(u)); if (!m) break; k = { id: T.nextId++, parent: nd, kids: [], uci: u, san: m.san, fen: ch.fen(), ply: nd.ply + 1, k: -1, main: false }; nd.kids.push(k); T.byId.set(k.id, k); } nd = k; }
+    T.cur = nd; if (!nd.main && !ENG.on && ENG.pref !== '0') ENG.on = true;
+  }
   { const want = Math.max(0, Math.min(n, S.vply || 0)); if (!T.cur || mainOf(T.cur).ply !== want) T.cur = T.main[want]; }
   const info = (nd) => {
     if (nd.info) return nd.info; const ch = new Chess(nd.fen), legal = ch.moves({ verbose: true }), dests = new Map();
@@ -2332,8 +2417,8 @@ function viewerCard(g) {
   function drawBars() {
     const nd = T.cur, I = info(nd), bottomIsMe = flip === !meW;
     for (const [bar, isMe] of [[barT, !bottomIsMe], [barB, bottomIsMe]]) {
-      const white = isMe ? meW : !meW, rating = isMe ? g.my_rating : g.opp_rating, a = isMe ? g.me?.acc : g.op?.acc, toMove = !I.over && (I.turn === 'w') === white;
-      bar.sw.className = 'sw ' + (white ? 'w' : 'b'); bar.nm.textContent = isMe ? meName : oppName; bar.rt.textContent = rating ? `(${rating})` : '';
+      const white = isMe ? meW : !meW, rating = isMe ? myPre(g) : oppPre(g), a = isMe ? g.me?.acc : g.op?.acc, toMove = !I.over && (I.turn === 'w') === white;
+      bar.sw.className = 'sw ' + (white ? 'w' : 'b'); bar.nm.textContent = isMe ? meName : oppName; bar.rt.textContent = rating ? `(${rating})` : ''; bar.rt.title = g.imp ? '' : 'Rating before the game';
       bar.acc.hidden = a == null; if (a != null) bar.acc.textContent = f1(a);
       if (nd.main && clk && !mode) { bar.ck.hidden = false; bar.ck.className = 'clock ' + (white ? 'w' : 'b') + (toMove && nd.ply < n ? ' on' : ''); bar.ck.textContent = clockTxt(clockAt(white ? 0 : 1, nd.ply)); bar.ck.title = 'Clock after this move'; }
       else { bar.ck.hidden = !toMove; bar.ck.className = 'clock tm on ' + (white ? 'w' : 'b'); bar.ck.textContent = 'to move'; bar.ck.title = ''; }
@@ -2351,7 +2436,7 @@ function viewerCard(g) {
   const panel = h('div', { class: 'rv-panel' });
   panel.append(h('div', { class: 'rv-top' },
     h('div', {}, h('h3', { text: `${meW ? meName : oppName} vs ${meW ? oppName : meName}` }), h('p', { class: 'note', style: 'margin:2px 0 0', text: g.imp ? ['Imported', g.date, g.event, g.resTxt, g.opening].filter(Boolean).join(' · ') : `${g.date} · ${g.site} ${g.time_class} · ${res}${endTxt(g)} · ${g.opening}` })),
-    h('button', { class: 'btn', text: 'Close', onclick: () => nav(() => { S.view = null; }) })));
+    h('button', { class: 'btn', text: 'Close', onclick: () => { nav(() => { S.view = null; }); toRow(g.id); } })));
   const acts = h('div', { class: 'btnrow rv-acts' }); panel.append(acts);
   const pfEl = perfBlock(g, d, (to) => go(T.main[Math.max(0, Math.min(n, to))]), false); if (pfEl) panel.append(pfEl);
   // engine: switch, evaluation, depth, lines
@@ -2365,20 +2450,27 @@ function viewerCard(g) {
   const coach = h('div', { class: 'rv-coach' }); panel.append(coach);
   const eg = h('div', { class: 'chart evchart rv-graph' }); panel.append(eg);
   const tree = h('div', { class: 'rv-moves mt', role: 'list' }); panel.append(tree);
-  if (!g.imp) { // move counts: you | class | opponent
-    const cnt = (who) => { const o = {}; for (let j = who; j < n; j += 2) { const qq = CODEQ[cls[j]]; o[qq] = (o[qq] || 0) + 1; } return o; };
+  if (graded) { // move counts: you | class | opponent
+    const cnt = (who) => { const o = {}; for (let j = (who + P0) % 2; j < n; j += 2) { const qq = CODEQ[cls[j]]; o[qq] = (o[qq] || 0) + 1; } return o; };
     const meSide = meW ? 0 : 1, cm = cnt(meSide), co = cnt(1 - meSide);
     const sum = h('div', { class: 'rv-sum' }, h('span', { class: 'hd', text: 'You' }), h('span', {}), h('span', { class: 'hd', text: oppName }));
     for (const qq of QORDER) { const a = cm[qq] || 0, b = co[qq] || 0; if ((qq === 'Miss' || qq === 'Tricky') && !a && !b) continue; sum.append(h('span', { class: 'n', style: a ? `color:${qcol(qq)}` : '', text: a }), h('span', { class: 'lab' }, badge(qq), document.createTextNode(qq)), h('span', { class: 'n', style: b ? `color:${qcol(qq)}` : '', text: b })); }
     panel.append(h('details', { class: 'rv-sumwrap' }, h('summary', { text: 'Move counts' }), sum));
   }
-  const learnList = []; for (let k = meW ? 0 : 1; k < n; k += 2) if (['Inaccuracy', 'Mistake', 'Miss', 'Blunder'].includes(CODEQ[cls[k]]) && best[k] && best[k].length >= 4 && best[k] !== uci[k]) learnList.push(k);
+  const learnList = []; for (let k = (meW ? 0 : 1) ^ P0; k < n; k += 2) if (['Inaccuracy', 'Mistake', 'Miss', 'Blunder'].includes(CODEQ[cls[k]]) && best[k] && best[k].length >= 4 && best[k] !== uci[k]) learnList.push(k);
   const liA = h('a', { class: 'lnk', target: '_blank', rel: 'noopener', text: 'Lichess ↗', title: 'Open this position on the Lichess analysis board' }), siteA = h('a', { class: 'lnk', target: '_blank', rel: 'noopener', text: g.site === 'Lichess' ? 'game on Lichess ↗' : `${g.site} ↗`, title: `Open the game on ${g.site}` });
   acts.append(h('button', { class: 'btn primary', 'data-k': 'play', title: 'Play this position out against Stockfish', text: '⚔ Play from here', onclick: () => startPlay() }));
   if (learnList.length) acts.append(h('button', { class: 'btn', 'data-k': 'learn', title: 'Go back to your mistakes in this game and find better moves', text: `Fix your mistakes (${learnList.length})`, onclick: () => startLearn() }));
-  if (g.imp) { eg.hidden = true; const lb = h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import this game into Lichess and open it there', onclick: () => impToLichess(g, (t, k) => { if (k === 'err') alertBox(t); }) }); if (g.imp.uci) acts.append(lb); const ab = impAddBtn(g); if (ab) acts.append(ab); }
+  if (g.imp && n && !graded) {
+    const rb = h('button', { class: 'btn primary', 'data-k': 'imp-review', title: 'Stockfish checks every move here in your browser: labels, accuracy and the graph', text: 'Review every move', onclick: () => {
+      if (IMPJOB) { IMPJOB.stop(); return; }
+      const fens = T.main.map((nd) => { const I = info(nd); return { fen: nd.fen, over: I.over ? (I.over === 'mate' ? (I.turn === 'w' ? -10000 : 10000) : 0) : null }; });
+      IMPJOB = sfReview(fens, (i, m) => { const el = document.querySelector('[data-k="imp-review"]'); if (el) el.textContent = `Checking ${i} of ${m}… (stop)`; });
+      IMPJOB.p.then((out) => { IMPJOB = null; impGrade(g, out, T, info); impSave(); if (S.tab === 'import' && S.view === g.id) render(); }).catch((e) => { IMPJOB = null; const el = document.querySelector('[data-k="imp-review"]'); if (el) el.textContent = 'Review every move'; if (e.message !== 'stopped') alertBox('Stockfish could not review this game in this browser.'); });
+    } }); acts.prepend(rb); }
+  if (g.imp) { eg.hidden = !graded; const lb = h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import this game into Lichess and open it there', onclick: () => impToLichess(g, (t, k) => { if (k === 'err') alertBox(t); }) }); if (g.imp.uci) acts.append(lb); const ab = impAddBtn(g); if (ab) acts.append(ab); }
   panel.append(g.imp ? h('div', { class: 'rv-links' }, document.createTextNode('Open this position on '), liA, ...(g.link ? [document.createTextNode(' · '), h('a', { class: 'lnk', target: '_blank', rel: 'noopener', href: g.link, text: 'the original ↗' })] : []))
-    : h('div', { class: 'rv-links' }, document.createTextNode('Open on '), liA, document.createTextNode(' · '), siteA, document.createTextNode(' · '), h('button', { class: 'lnk', 'data-k': 'copy-link', title: 'Copy a link that opens this game at this move', text: 'Copy link', onclick: (e) => { const b = e.currentTarget, u = location.href.split('#')[0] + hashOf(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy link'; }, 2000); }).catch(() => window.prompt('Copy this link', u)); } })));
+    : h('div', { class: 'rv-links' }, document.createTextNode('Open on '), liA, document.createTextNode(' · '), siteA, document.createTextNode(' · '), h('button', { class: 'lnk', 'data-k': 'copy-link', title: 'Copy a link that opens this game at this move, with the line you are looking at', text: 'Copy link', onclick: (e) => { const b = e.currentTarget, ln = []; for (let x = T.cur; !x.main; x = x.parent) ln.unshift(x.uci); const u = location.href.split('#')[0] + '#games/' + encodeURIComponent(g.id) + (S.vply || ln.length ? '/' + (S.vply || 0) : '') + (ln.length ? '/' + ln.join('-') : ''); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy link'; }, 2000); }).catch(() => window.prompt('Copy this link', u)); } })));
   c.append(h('div', { class: 'rv-main' }, left, panel));
 
   // ----- move tree: the game in two columns, your own lines indented under the move they replace -----
@@ -2470,7 +2562,7 @@ function viewerCard(g) {
   function preview(btn, fen, u) {
     if (pvBox) { pvBox.remove(); pvBox = null; } if (!btn) return;
     pvBox = h('div', { class: 'pv-prev' }, boardSvg(fen, flip, [], [[u.slice(0, 2), '#e8d44d'], [u.slice(2, 4), '#e8d44d']], { label: 'Position after this move' })); document.body.append(pvBox);
-    const r = btn.getBoundingClientRect(), W = 210; pvBox.style.left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)) + 'px'; pvBox.style.top = (r.bottom + 8 + W > innerHeight ? r.top - W - 8 : r.bottom + 8) + 'px';
+    const r = btn.getBoundingClientRect(), W = 210; const R = panel.getBoundingClientRect(); pvBox.style.left = (R.right + 8 + W < innerWidth ? R.right + 8 : Math.max(8, R.left - W - 12)) + 'px'; pvBox.style.top = Math.max(8, Math.min(innerHeight - W - 8, r.top - W / 2)) + 'px';   // beside the lines, never over them
   }
   function drawPv(nd, J) {
     const lines = J ? J.lines.slice(0, ENG.lines).filter(Boolean) : [];
@@ -2498,7 +2590,7 @@ function viewerCard(g) {
     if (cp == null) { evS.textContent = ''; engEv.textContent = '…'; engEv.className = 'eng-ev'; }
     else { evI.style.height = wpj(cp) + '%'; evS.className = cp >= 0 ? 'w' : 'b'; evS.textContent = I.over === 'mate' ? '#' : evShort(cp); engEv.textContent = I.over === 'mate' ? '#' : evalTxt(cp); engEv.className = 'eng-ev ' + (cp >= 0 ? 'w' : 'b'); evbar.setAttribute('aria-label', 'Evaluation ' + evalTxt(cp)); }
     const searching = SF.busy && SF.cur === J && !SF.stopping && !SF.playing;
-    const stTxt = I.over ? (I.over === 'mate' ? `Checkmate: ${I.turn === 'w' ? 'Black' : 'White'} wins` : I.over === 'stalemate' ? 'Stalemate: a draw' : 'Draw') : !ENG.on ? (nd.main && !g.imp ? 'off · showing the saved analysis' : 'off') : SF.state === 'failed' ? 'could not start in this browser' : SF.state !== 'ready' ? 'loading (2 MB, first time only)…' : !top ? 'thinking…' : `depth ${J.depth}` + (searching ? `/${J.target || SF.depth}` + (J.nps ? ` · ${Math.round(J.nps / 1000)}k/s` : '') : '');
+    const stTxt = I.over ? (I.over === 'mate' ? `Checkmate: ${I.turn === 'w' ? 'Black' : 'White'} wins` : I.over === 'stalemate' ? 'Stalemate: a draw' : 'Draw') : !ENG.on ? (nd.main && graded ? 'off · showing the saved analysis' : 'off') : SF.state === 'failed' ? 'could not start in this browser' : SF.bad.has(nd.fen) ? 'can\'t analyse this position' : SF.state !== 'ready' ? 'loading (2 MB, first time only)…' : !top ? 'thinking…' : `depth ${J.depth}` + (searching ? `/${J.target || SF.depth}` + (J.nps ? ` · ${Math.round(J.nps / 1000)}k/s` : '') : '');
     put(engSt, h('b', { text: 'Stockfish 19' }), h('span', { 'data-k': 'depth', text: stTxt }));
     linesBtn.textContent = ENG.lines + (ENG.lines === 1 ? ' line' : ' lines'); linesBtn.hidden = !ENG.on; deepBtn.hidden = !(ENG.on && top && !searching && J.depth < 40);
     drawPv(nd, engineShown() ? J : null); paintArrows();
@@ -2512,7 +2604,7 @@ function viewerCard(g) {
   // what Maia-2 expected from the reply to a Tricky move (detail.tk, saved by the updater)
   const maiaNote = (nd, q) => {
     const t = q === 'Tricky' && (d.tk || {})[nd.k]; if (!t) return null;
-    const [pg, rep, pr, ok] = t, r = (nd.k % 2 === 0) === meW ? g.opp_rating : g.my_rating;
+    const [pg, rep, pr, ok] = t, r = (nd.k % 2 === 0) === meW ? oppPre(g) : myPre(g);
     return l3(`Maia-2 expects only ${Math.round(pg * 100)}% of players rated about ${r} to answer this well. Their most likely reply, ${sanFrom(nd.fen, rep)} (${Math.round(pr * 100)}%), ${ok ? 'holds' : 'goes wrong'}.`);
   };
   function drawCoach() {
@@ -2566,6 +2658,7 @@ function viewerCard(g) {
     m.busy = true; m.t0 = 0; const skill = LEVELS[m.level][1];
     if (skill >= 20 || !SF.opts.has('Skill Level')) setTimeout(() => reply(J.lines[0].pv[0]), 300); else sfPlay(nd.fen, skill, 350, reply);
   }
+  const backTo = () => { if (T.cur === mode.base) return null; let nd = T.cur.parent; while (nd && inTree(nd, mode.base) && info(nd).turn !== mode.you) nd = nd.parent; return nd && inTree(nd, mode.base) ? nd : null; };   // never into the real game before the point where play began
   const lastYours = (nd) => { for (let x = nd; x && x.uci && inTree(x, mode.base) && x !== mode.base; x = x.parent) if (isW(x.ply) === (mode.you === 'w')) return x; return null; };   // your latest move since play began
   // ----- fix your mistakes: back to each of your mistakes in this game, find a better move -----
   function cleanTmp() { let any = false; for (const nd of [...T.byId.values()]) if (nd.tmp && T.byId.has(nd.id)) { nd.parent.kids = nd.parent.kids.filter((x) => x !== nd); const drop = (x) => { T.byId.delete(x.id); x.kids.forEach(drop); }; drop(nd); any = true; } if (any) drawTree(); }
@@ -2590,7 +2683,7 @@ function viewerCard(g) {
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Stockfish level' }, ...LEVELS.map(([nm], i) => h('button', { 'aria-pressed': String(mode.level === i), 'data-lv': i, text: nm, onclick: () => { mode.level = PLAY_LEVEL = i; keep('play-level', i); drawMode(); } })));
       put(modeEl, h('div', { class: 'mh' }, h('b', { text: '⚔ You vs Stockfish' }), h('span', { text: `you play ${mode.you === 'w' ? 'White' : 'Black'}` })), seg,
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', 'data-k': 'hint', text: 'Hint', title: 'Show the best move here', onclick: () => { mode.hint = T.cur; paint(); } }),
-          h('button', { class: 'btn', 'data-k': 'takeback', text: 'Take back', onclick: () => { let nd = T.cur.parent; while (nd && info(nd).turn !== mode.you) nd = nd.parent; if (nd) { mode.busy = false; mode.won = false; show(nd); } } }),
+          h('button', { class: 'btn', 'data-k': 'takeback', text: 'Take back', onclick: () => { const nd = backTo(); if (nd) { mode.busy = false; mode.won = false; show(nd); } } }),
           h('button', { class: 'btn', 'data-k': 'swap', text: 'Switch sides', onclick: () => { mode.you = mode.you === 'w' ? 'b' : 'w'; mode.busy = false; drawMode(); show(T.cur, { anim: false, step: false }); } }), stop));
     } else {
       const k = mode.list[Math.min(mode.i, mode.list.length - 1)], canNext = mode.st === 'right' || mode.st === 'shown';
@@ -2604,6 +2697,7 @@ function viewerCard(g) {
   function modeCoach(nd) {
     const I = info(nd);
     if (mode.type === 'play') {
+      { const tb = modeEl.querySelector('[data-k="takeback"]'); if (tb) tb.disabled = !backTo(); }
       mode.seen = nd; const mine = lastYours(nd), mq = mine ? klass(mine) : null; mode.seenQ = mq;
       const alt = !mine || !mq ? null : mine.main ? (arrowsFor(mine).some((a) => a.c === 'best') ? best[mine.k] : null) : (mine.gr && mine.gr.best);
       const yours = mine ? l2(`Your ${mine.main ? san[mine.k] : mine.san} ` + (mq ? QVERB[mq].replace(/^is /, 'was ') + (alt ? ` · best was ${sanFrom(mine.parent.fen, alt)}` : '') : 'is being checked…')) : l2('Play the position out. Your moves are graded as you go.');
@@ -2639,7 +2733,7 @@ function viewerCard(g) {
   GVC = api; c._gv = api; c._step = (to) => go(T.main[Math.max(0, Math.min(n, to))]); c._ply = T.cur.ply;
   if (mode) c.classList.add('in-mode');
   SF.on = paint; drawTree(); drawMode(); show(T.cur, { anim: false, step: false });
-  requestAnimationFrame(() => { if (!g.imp) drawGraph(); markCur(); });
+  requestAnimationFrame(() => { if (graded) drawGraph(); markCur(); });
   return c;
 }
 
@@ -2648,36 +2742,39 @@ PAGES.games = (cur, prev, root) => {
   let list = S.drill ? (S.drill.all ? CURALL : cur).filter((g) => { try { return !!S.drill.fn(g); } catch (e) { return false; } }) : CURALL.slice();
   const q = (S.gq || '').trim().toLowerCase();
   if (q) list = list.filter((g) => (g.opponent || '').toLowerCase().includes(q) || plain(g.opening).includes(plain(q)) || (g.eco || '').toLowerCase() === q);
-  const R = wdl(list); const A = acc(list);
+  const R = wdl(list); const A = acc(list.filter((g) => g.plies >= 20));   // short games left out, like every other average on the site
   const head = h('div', { class: 'drillhead' });
   head.append(h('h2', { style: 'margin:0;font-size:18px', text: S.drill ? S.drill.label : 'All games' }));
   if (S.drill) head.append(h('button', { class: 'chip', text: 'Show all games  ✕', onclick: () => nav(() => { S.drill = null; }) }));
   head.append(h('span', { class: 'hint', text: `${N(R.n, 'game')}${S.drill && !S.drill.all ? ' of 10+ moves' : ''} · ${pct(R.w || 0)} won · ${pct(R.d || 0)} drawn · ${pct(R.l || 0)} lost · accuracy ${A == null ? '—' : f1(A)}` }));
   const search = h('input', { type: 'search', placeholder: 'Search opponent or opening', 'aria-label': 'Search games', value: S.gq || '', style: 'font:600 14px var(--font);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:220px' });
   let tmr; search.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { S.gq = search.value; render(); setTimeout(() => { const el = document.querySelector('input[type=search]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); }, 250); });
-  head.append(search);
+  const sortSel = h('select', { id: 'gsort', 'aria-label': 'Sort games', onchange: () => { const [k, dr] = sortSel.value.split(':'); S.gsort = k; S.gdir = +dr; render(); } });   // phones have no column headers to press
+  const SORTS = [['date:-1', 'Newest'], ['date:1', 'Oldest'], ['acc:-1', 'Best accuracy'], ['acc:1', 'Worst accuracy'], ['perf:-1', 'Played like, highest'], ['perf:1', 'Played like, lowest'], ['opp:1', 'Opponent A–Z'], ['op:1', 'Opening A–Z'], ['moves:-1', 'Longest'], ['moves:1', 'Shortest']];
+  for (const [v, l] of SORTS) sortSel.append(h('option', { value: v, text: l })); sortSel.value = S.gsort + ':' + S.gdir;
+  head.append(search, h('span', { class: 'pill gsort' }, h('label', { for: 'gsort', text: 'Sort' }), sortSel));
   root.append(head);
-  const keyf = { date: (g) => g.end_ts, perf: (g) => (gamePerf(g) ? gamePerf(g).me : -1), acc: (g) => (g.me ? g.me.acc : -1), opp: (g) => g.opp_rating, moves: (g) => g.plies, result: (g) => g.result };
+  const keyf = { date: (g) => g.end_ts, perf: (g) => (gamePerf(g) ? gamePerf(g).me : -1), acc: (g) => (g.me ? g.me.acc : -1), opp: (g) => (g.opponent || '').toLowerCase(), op: (g) => g.opening || '', moves: (g) => g.plies, result: (g) => g.result };
   list.sort((a, b) => { const x = keyf[S.gsort](a), y = keyf[S.gsort](b); return (x < y ? -1 : x > y ? 1 : 0) * S.gdir; });
   const card0 = h('div', { class: 'card' }); const tw = h('div', { class: 'tbl' }); card0.append(tw); root.append(card0);
   const t = h('table', { class: 'gtable' }); const hd = h('tr');
-  const cols = [['date', 'Date', 'c-date'], [null, 'Game', 'c-game'], [null, 'Opponent', 'c-opp'], ['result', 'Result', 'c-res'], [null, 'Opening', 'c-op'], [null, 'Shape', 'c-shape'], ['acc', 'Accuracy', 'c-acc'], ['perf', 'Played like', 'c-perf'], ['moves', 'Moves', 'c-moves'], [null, '', 'c-li']];
-  for (const [k, l, cl] of cols) hd.append(h('th', { class: cl, 'aria-sort': k && S.gsort === k ? (S.gdir < 0 ? 'descending' : 'ascending') : null }, k ? h('button', { text: l + (S.gsort === k ? (S.gdir < 0 ? ' ↓' : ' ↑') : ''), onclick: () => { S.gdir = S.gsort === k ? -S.gdir : -1; S.gsort = k; render(); } }) : document.createTextNode(l)));
+  const cols = [['date', 'Date', 'c-date'], [null, 'Game', 'c-game'], ['opp', 'Opponent', 'c-opp'], ['result', 'Result', 'c-res'], ['op', 'Opening', 'c-op'], [null, 'Shape', 'c-shape'], ['acc', 'Accuracy', 'c-acc'], ['perf', 'Played like', 'c-perf'], ['moves', 'Moves', 'c-moves'], [null, '', 'c-li']];
+  for (const [k, l, cl] of cols) hd.append(h('th', { class: cl, 'aria-sort': k && S.gsort === k ? (S.gdir < 0 ? 'descending' : 'ascending') : null }, k ? h('button', { text: l + (S.gsort === k ? (S.gdir < 0 ? ' ↓' : ' ↑') : ''), onclick: () => { S.gdir = S.gsort === k ? -S.gdir : /^op/.test(k) ? 1 : -1; S.gsort = k; render(); } }) : document.createTextNode(l)));
   t.append(h('thead', {}, hd)); const tb = h('tbody'); t.append(tb); tw.append(t);
   let shown = 0; const PAGE = 100;
-  const more = h('button', { class: 'btn', text: 'Show more', onclick: () => add() });
-  function add() {
-    for (const g of list.slice(shown, shown + PAGE)) {
-      tb.append(h('tr', { class: S.view === g.id ? 'sel' : null, title: 'Open the review', onclick: (e) => { if (!e.target.closest('a,button')) openGame(g.id, 0); } },
+  const more = h('button', { class: 'btn', text: 'Show more', onclick: () => { add(PAGE); S.gn = shown; HIST[HI] = snapS(); } });   // closing a game shows as many as before
+  function add(k) {
+    for (const g of list.slice(shown, shown + k)) {
+      tb.append(h('tr', { 'data-id': g.id, class: S.view === g.id ? 'sel' : null, title: 'Open the review', onclick: (e) => { if (!e.target.closest('a,button')) openGame(g.id, 0); } },
         h('td', { class: 'c-date' }, h('button', { class: 'lnk', text: g.date, 'aria-label': `Review the game of ${g.date} against ${g.opponent || 'unknown'}`, onclick: () => openGame(g.id, 0) })),
         h('td', { class: 'c-game' }, h('span', { class: 'sw ' + (g.color === 'White' ? 'w' : 'b'), title: 'You had ' + g.color, role: 'img', 'aria-label': 'You had ' + g.color }), document.createTextNode(`${g.site === 'Lichess' ? 'Lichess' : 'Chess.com'} ${g.time_class}`)),
-        h('td', { class: 'c-opp', text: `${g.opponent || '?'} (${g.opp_rating ?? '?'})`, title: g.opponent || '' }), h('td', { class: 'c-res res-' + g.result, text: resWord(g) + ' · ' + howShort(g) }),
+        h('td', { class: 'c-opp', title: g.opponent || '' }, document.createTextNode(`${g.opponent || '?'} (${oppPre(g) ?? '?'})`), h('div', { class: 'gmeta' }, h('span', { class: 'sw ' + (g.color === 'White' ? 'w' : 'b'), role: 'img', 'aria-label': 'You had ' + g.color }), document.createTextNode([g.opening, gamePerf(g) && 'played like ' + gamePerf(g).me].filter(Boolean).join(' · ')))), h('td', { class: 'c-res res-' + g.result, text: resWord(g) + ' · ' + howShort(g) }),
         h('td', { class: 'c-op op', text: g.opening, title: g.opening }), h('td', { class: 'c-shape', text: g.shape || '—' }), h('td', { class: 'c-acc', text: g.me ? f1(g.me.acc) : '—' }), h('td', { class: 'c-perf', title: 'Game rating: the rating you played like in this game', style: gamePerf(g) ? (gamePerf(g).me - myPre(g) >= 50 ? 'color:var(--win-t)' : gamePerf(g).me - myPre(g) <= -50 ? 'color:var(--loss-t)' : null) : null, text: gamePerf(g) ? String(gamePerf(g).me) : '—' }), h('td', { class: 'c-moves', text: g.plies ? Math.ceil(g.plies / 2) : '—' }),
         h('td', { class: 'c-li', style: 'white-space:nowrap' }, lichessA(g))));
     }
-    shown = Math.min(list.length, shown + PAGE); more.hidden = shown >= list.length;
+    shown = Math.min(list.length, shown + k); more.hidden = shown >= list.length;
   }
-  add(); if (!list.length) tb.append(h('tr', {}, h('td', { colspan: '10', class: 'empty', text: 'No games match.' })));
+  add(Math.max(PAGE, S.gn || 0)); if (!list.length) tb.append(h('tr', {}, h('td', { colspan: '10', class: 'empty', text: 'No games match.' })));
   card0.append(h('div', { class: 'btnrow', style: 'justify-content:center' }, more));
 };
 document.addEventListener('keydown', (e) => {
@@ -2712,17 +2809,59 @@ function pgnTidy(txt) {
   const tags = m[0].match(/\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]/g);
   return tags.join('\n') + '\n\n' + oo(txt.slice(m[0].length).trim());
 }
+// A position Stockfish can work with: one king each, no pawns on the last ranks, and the side that just moved isn't in check
+function fenProblem(fen) {
+  const [b, turn] = fen.split(' '), n = (c) => b.split(c).length - 1, rows = b.split('/');
+  if (n('K') !== 1 || n('k') !== 1) return 'each side needs exactly one king';
+  if (/p/i.test(rows[0] + rows[7])) return 'there is a pawn on the first or last rank';
+  const o = fen.split(' '); o[1] = turn === 'w' ? 'b' : 'w'; o[3] = '-';
+  if (new Chess(o.join(' ')).in_check()) return `${turn === 'w' ? 'Black' : 'White'} is in check but it is ${turn === 'w' ? 'White' : 'Black'}'s move`;
+  return null;
+}
+// Comments from ";" to the end of the line, and "%" lines, which chess.js doesn't know. Braces and headers are left alone.
+function dropLineComments(txt) {
+  let deep = false;
+  return txt.split('\n').map((l) => {
+    if (!deep && (/^\s*\[/.test(l) || l[0] === '%')) return l[0] === '%' ? '' : l;
+    for (let i = 0; i < l.length; i++) { if (deep) { if (l[i] === '}') deep = false; } else if (l[i] === '{') deep = true; else if (l[i] === ';') return l.slice(0, i); }
+    return l;
+  }).join('\n');
+}
+// The games in a PGN file: a new one starts at the first header line after some moves
+function splitGames(txt) {
+  const out = []; let cur = [], moves = false, deep = false;
+  for (const l of txt.split('\n')) {
+    const tag = !deep && /^\s*\[\s*\w+\s+"/.test(l);
+    if (tag && moves) { out.push(cur.join('\n')); cur = []; moves = false; }
+    cur.push(l); if (!tag) { if (l.trim()) moves = true; for (const c of l) { if (c === '{') deep = true; else if (c === '}') deep = false; } }
+    else if (l.replace(/\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\]/g, '').trim()) moves = true;   // headers and moves on one line
+  }
+  out.push(cur.join('\n')); return out.map((x) => x.trim()).filter(Boolean);
+}
+// Which move can't be played, for the message
+function badMove(txt, fen0) {
+  const body = txt.replace(/^(\s*\[\s*\w+\s+"(?:[^"\\]|\\.)*"\s*\])+/, '').replace(/\{[^}]*\}/g, ' '); let s = body, p; do { p = s; s = s.replace(/\([^()]*\)/g, ' '); } while (s !== p);
+  const toks = s.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').replace(/\.{2,}/g, ' ').split(/\s+/).filter((x) => x && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x));
+  const ch = fen0 ? new Chess(fen0) : new Chess(); let k = fen0 && ch.turn() === 'b' ? 1 : 0;
+  for (const m of toks) { if (!ch.move(m, { sloppy: true })) return { at: `${Math.floor(k / 2) + 1}${k % 2 ? '…' : '.'} ${m}`, k, looks: /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=?[QRBNqrbn])?|O-O(-O)?)[+#?!]*$/.test(m), check: ch.in_check() }; k++; }
+  return null;
+}
 // Reads a PGN (headers optional, sloppy notation allowed) or a FEN. Throws a readable error.
 function parseImport(raw) {
-  const txt = (raw || '').replace(/\r/g, '').trim(); if (!txt) throw new Error('Paste a PGN or a FEN first.');
+  const all = splitGames(dropLineComments((raw || '').replace(/\r/g, '')).trim()), txt = all[0] || ''; if (!txt) throw new Error('Paste a PGN or a FEN first.');
+  if (/^https?:\/\/\S+$/.test(txt)) throw new Error(/chess\.com/i.test(txt) ? 'Chess.com doesn\'t let other sites open a game from its link. On chess.com press Share, then PGN, copy the text and paste it here.' : 'That link isn\'t a game this page can open. Paste the game\'s PGN instead.');
+  if (/\[\s*Variant\s+"(?!standard|chess"|from position)[^"]+"/i.test(txt)) throw new Error(`This is a ${txt.match(/\[\s*Variant\s+"([^"]+)"/i)[1]} game. Only standard chess can be opened here.`);
   const ch = new Chess(); let fen0 = null, hd = {}, moves = [], pgn = null;
   if (/^[pnbrqkPNBRQK1-8]{1,8}(\/[pnbrqkPNBRQK1-8]{1,8}){7}(\s|$)/.test(txt) && txt.split('\n').length <= 2) {
-    const fen = fenFix(txt.split('\n')[0]), v = ch.validate_fen(fen); if (!v.valid) throw new Error('That FEN is not a legal position: ' + v.error);
+    const fen = fenFix(txt.split('\n')[0]), v = ch.validate_fen(fen); if (!v.valid) throw new Error('That FEN is not a legal position: ' + v.error); { const pb = fenProblem(fen); if (pb) throw new Error(`That position can't happen in a game: ${pb}.`); }
     fen0 = fen;
   } else {
-    if (!ch.load_pgn(pgnTidy(txt), { sloppy: true })) throw new Error('Couldn\'t read that as a PGN or a FEN. Check the moves are legal and in order.');
+    if (!ch.load_pgn(pgnTidy(txt), { sloppy: true })) {
+      const f0 = (txt.match(/\[\s*FEN\s+"([^"]+)"/) || [])[1], bad = badMove(pgnTidy(txt), f0 && !fenProblem(fenFix(f0)) ? fenFix(f0) : null);
+      throw new Error(bad && (bad.k || bad.looks) ? (bad.looks ? `Move ${bad.at} isn't legal there${bad.check ? ' (the king is in check)' : ''}. Check that move and the ones before it.` : `Couldn't read "${bad.at}" as a move. Check the text around it.`) : 'Couldn\'t read that as a PGN or a FEN. A PGN has moves such as 1. e4 e5 2. Nf3.');
+    }
     hd = ch.header() || {}; moves = ch.history({ verbose: true }); pgn = txt;
-    if (hd.FEN) fen0 = fenFix(hd.FEN);
+    if (hd.FEN) { fen0 = fenFix(hd.FEN); const pb = fenProblem(fen0); if (pb) throw new Error(`The game starts from a position that can't happen: ${pb}.`); }
     if (!moves.length && !fen0) throw new Error('That PGN has no moves in it.');
   }
   const names = myNames(), wn = (hd.White || '').trim(), bn = (hd.Black || '').trim();
@@ -2739,7 +2878,22 @@ function parseImport(raw) {
     site: 'Imported', time_class: '', opening: hd.Opening || (hd.ECO && hd.ECO !== '?' ? hd.ECO : ''), event: hd.Event && hd.Event !== '?' ? hd.Event : '', link: site, plies: moves.length };
   const d = { uci: moves.map((m) => m.from + m.to + (m.promotion || '')).join(' '), san: moves.map((m) => m.san).join(' '), best: '', cls: '', ev: [],
     fen0, p0: fen0 && fen0.split(' ')[1] === 'b' ? 1 : 0, fm0: fen0 ? (+fen0.split(' ')[5] || 1) : 1, pgn: pgn || null };
-  g.imp = d; return g;
+  g.imp = d; g.more = all.length - 1; return g;
+}
+// the review of an imported game: the same labels and accuracy as the board gives your own moves
+let IMPJOB = null;
+function impGrade(g, out, T, info) {
+  const d = g.imp, [k, b] = (DATA && DATA.acc_fit) || [1.95, -95], acc2 = [[0, 0], [0, 0]]; let cls = '';
+  const codes = Object.fromEntries(Object.entries(CODEQ).map(([c, q]) => [q, c]));
+  d.ev = out.map((o) => o.cp ?? 0); d.best = out.map((o) => o.best).join(' ');
+  for (let j = 0; j < T.n; j++) {
+    const sd = (j + (d.p0 || 0)) % 2, s = sd ? -1 : 1, I = info(T.main[j]), after = info(T.main[j + 1]), u = T.main[j + 1].uci;
+    cls += codes[anClass(s * d.ev[j], s * d.ev[j + 1], u === out[j].best, I.legal.length === 1, after.over === 'mate')];
+    const a = s > 0 ? wpj(d.ev[j]) : 100 - wpj(d.ev[j]), z = s > 0 ? wpj(d.ev[j + 1]) : 100 - wpj(d.ev[j + 1]);
+    acc2[sd][0] += Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * Math.max(0, a - z)) - 3.1669)); acc2[sd][1]++;
+  }
+  d.cls = cls; const A = (i) => (acc2[i][1] ? { acc: cl100(k * acc2[i][0] / acc2[i][1] + b), n: acc2[i][1] } : null), meS = g.color === 'White' ? 0 : 1;
+  g.me = A(meS); g.op = A(1 - meS);
 }
 // The game as a clean PGN: headers it came with, or a FEN header for a set-up position
 function impPgn(g) {
@@ -2796,7 +2950,10 @@ function impAddBtn(g, cls) {
     title: 'Opens GitHub with the game filled in: press "Commit changes" and the next update (a few minutes) adds it to your stats. If chess.com or Lichess later sends the same game, it is counted once.',
     text: g.addAsked ? '＋ Add to my games (opened GitHub)' : '＋ Add to my games', onclick: () => { g.addAsked = Date.now(); impSave(); setTimeout(render, 300); } });
 }
-function alertBox(t) { const el = h('div', { role: 'status', style: 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px rgb(0 0 0/.4);font-size:14px', text: t }); document.body.append(el); setTimeout(() => el.remove(), 6000); }
+function alertBox(t, label, fn) {
+  document.querySelector('.toast')?.remove(); const el = h('div', { class: 'toast', role: 'status' }, h('span', { text: t }), label ? h('button', { class: 'btn', text: label, onclick: () => { el.remove(); fn(); } }) : null);
+  document.body.append(el); setTimeout(() => el.remove(), label ? 10000 : 6000);
+}
 function openImport(id) {
   const T = GV_TREES.get(id); if (T) { T.mode = null; T.cur = null; }
   S.view = id; S.vply = 0; S.vflip = false; if (!ENG.on && ENG.pref !== '0') ENG.on = true;
@@ -2806,20 +2963,30 @@ PAGES.import = (cur, prev, root) => {
   const open = S.view && String(S.view).startsWith('imp-') ? impGet(S.view) : null;
   if (open) root.append(viewerCard(open.g));
   const card = h('section', { class: 'card' });
-  card.append(h('h3', { text: 'Import a game' }), h('p', { class: 'note', style: 'margin:0', text: 'Paste a PGN (from chess.com, Lichess, a book, anywhere; headers optional) or a FEN position. It opens on the analysis board with Stockfish, or goes straight to Lichess.' }));
+  card.append(h('h3', { text: 'Paste or load a game' }), h('p', { class: 'note', style: 'margin:0', text: 'A PGN (from chess.com, Lichess, a book, anywhere; headers optional), a Lichess game link or a FEN position. It opens on the analysis board with Stockfish, or goes straight to Lichess.' }));
   const ta = h('textarea', { class: 'imp-in', id: 'impText', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': 'PGN or FEN', placeholder: '[Event "Casual game"]\n[White "You"]\n[Black "Friend"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …\n\nor a FEN such as\nr1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3' });
   ta.value = IMP_TEXT; ta.addEventListener('input', () => { IMP_TEXT = ta.value; });
   const msg = h('p', { class: 'imp-msg', role: 'status', 'aria-live': 'polite' });
   const say = (t, k) => { IMP_MSG = t ? [t, k || ''] : null; msg.textContent = t || ''; msg.className = 'imp-msg' + (k ? ' ' + k : ''); };
   if (IMP_MSG) say(IMP_MSG[0], IMP_MSG[1]);
   const read = () => { try { return parseImport(ta.value); } catch (e) { say(e.message, 'err'); ta.focus(); return null; } };
-  const keepIt = (g) => { IMPORTS.unshift({ g }); IMPORTS = IMPORTS.slice(0, IMP_MAX); impSave(); IMP_TEXT = ''; };
+  const sameAs = (g) => IMPORTS.find((x) => x.g.imp.uci === g.imp.uci && (x.g.imp.fen0 || '') === (g.imp.fen0 || '') && x.g.opponent === g.opponent && (x.g.meName || '') === (g.meName || '') && x.g.date === g.date)?.g || null;
+  const keepIt = (g) => { const old = sameAs(g); if (old) IMPORTS = IMPORTS.filter((x) => x.g !== old); g = old || g; IMPORTS.unshift({ g }); IMPORTS = IMPORTS.slice(0, IMP_MAX); impSave(); IMP_TEXT = ''; return g; };
+  const tell = (more) => { if (more > 0) alertBox(`That text holds ${more + 1} games. The first one is open.`); };
+  // a Lichess link is fetched as a PGN; a game already on the site just opens
+  const fromLink = async () => {
+    const u = ta.value.trim(), li = u.match(/^https?:\/\/(?:www\.)?lichess\.org\/(?:embed\/(?:game\/)?)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:[\/?#]\S*)?$/), cc = u.match(/^https?:\/\/(?:www\.)?chess\.com\/\S*?(?:live|daily|computer)\/(?:game\/)?(\d+)\S*$/);
+    const id = li ? 'li-' + li[1] : cc ? cc[1] : null; if (id && BYID.has(id)) { ta.value = IMP_TEXT = ''; say(''); openGame(id, 0); return 'done'; }
+    if (!li) return null;
+    say('Fetching the game from Lichess…');
+    try { const r = await fetch(`https://lichess.org/game/export/${li[1]}?evals=false&clocks=false`, { headers: { Accept: 'application/x-chess-pgn' } }); if (!r.ok) throw new Error('HTTP ' + r.status); ta.value = IMP_TEXT = await r.text(); say(''); return 'read'; }
+    catch (e) { say(`Couldn't fetch that game from Lichess (${e.message}). Check the link, or paste the PGN.`, 'err'); return 'done'; }
+  };
   const file = h('input', { type: 'file', class: 'imp-file', accept: '.pgn,.fen,.txt,text/plain', 'aria-label': 'Choose a PGN file' });
   file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; f.text().then((t) => { ta.value = IMP_TEXT = t; say(`Loaded ${f.name}. If it holds several games, the first one is used.`, 'ok'); }); file.value = ''; });
-  const firstGame = (t) => { const i = t.search(/\n\s*\n\s*\[Event /); return i > 0 && /\d\./.test(t.slice(0, i)) ? t.slice(0, i) : t; };
   card.append(ta, h('div', { class: 'btnrow', style: 'align-items:center' },
-    h('button', { class: 'btn primary', 'data-k': 'imp-open', text: 'Open on the board', onclick: () => { ta.value = IMP_TEXT = firstGame(ta.value); const g = read(); if (!g) return; keepIt(g); say(''); openImport(g.id); } }),
-    h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import the game into Lichess and open it there', onclick: () => { ta.value = IMP_TEXT = firstGame(ta.value); const g = read(); if (!g) return; keepIt(g); impToLichess(g, say); render(); } }),
+    h('button', { class: 'btn primary', 'data-k': 'imp-open', text: 'Open on the board', onclick: async () => { if (await fromLink() === 'done') return; let g = read(); if (!g) return; const more = g.more; g = keepIt(g); say(''); openImport(g.id); tell(more); } }),
+    h('button', { class: 'btn', 'data-k': 'imp-lichess', text: 'Analyse on Lichess ↗', title: 'Import the game into Lichess and open it there', onclick: () => { let g = read(); if (!g) return; const more = g.more; g = keepIt(g); impToLichess(g, say); render(); tell(more); } }),
     h('button', { class: 'btn', text: 'Load a file…', onclick: () => file.click() }), file,
     h('button', { class: 'lnk', text: 'Clear', onclick: () => { ta.value = IMP_TEXT = ''; say(''); ta.focus(); } })), msg);
   root.append(card);
@@ -2835,7 +3002,7 @@ PAGES.import = (cur, prev, root) => {
         h('button', { class: 'btn', text: 'Open', onclick: () => openImport(g.id) }),
         impAddBtn(g, 'lnk'),
         h('button', { class: 'lnk', text: 'Lichess ↗', title: 'Import into Lichess and open it there', onclick: () => impToLichess(g, say2) }),
-        h('button', { class: 'del', title: 'Remove', 'aria-label': 'Remove ' + title, text: '×', onclick: () => { IMPORTS = IMPORTS.filter((x) => x.g.id !== g.id); impSave(); GV_TREES.delete(g.id); if (S.view === g.id) S.view = null; render(); } })));
+        h('button', { class: 'del', title: 'Remove', 'aria-label': 'Remove ' + title, text: '×', onclick: () => { const was = IMPORTS.slice(), open2 = S.view; IMPORTS = IMPORTS.filter((x) => x.g.id !== g.id); impSave(); if (S.view === g.id) S.view = null; render(); alertBox(`Removed ${title}.`, 'Undo', () => { IMPORTS = was.concat(IMPORTS.filter((x) => !was.includes(x))); impSave(); if (S.tab === 'import') { if (open2 === g.id && !S.view) S.view = open2; render(); } }); } })));
     }
     lc.append(list); root.append(lc);
   }
@@ -2858,19 +3025,35 @@ PAGES.import = (cur, prev, root) => {
 })();
 
 // ---------- render ----------
+let SITENAME = 'Chess Insights';
+function setTitle() {
+  const g = S.view && (S.tab === 'games' ? BYID.get(S.view) : S.tab === 'import' ? impGet(S.view)?.g : null);
+  document.title = (g ? `vs ${g.opponent || '?'}, ${g.date}` : TITLES[S.tab]) + ' · ' + SITENAME;
+}
+// do these filters reach further back than the newest games?
+function needsOld() { const [f, , span] = window_(); return f == null || (S.cmp === 'past' && !NOCMP.has(S.tab) && span != null ? f - span : f) < PART || !!(S.view && S.tab === 'games' && !BYID.has(S.view)); }
+function emptyFilters() {
+  const on = [S.site !== 'all' && S.site, TCNAME[S.tc], document.querySelector('#fRange option:checked')?.textContent.replace('…', ''), S.color !== 'all' && 'as ' + S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'rated only' : 'unrated only'), S.opening && S.opening.replace(/^(\w+)\|(.*)$/, '$2 as $1')].filter(Boolean);
+  return [h('div', { class: 'empty', style: 'padding-bottom:8px', text: `No games match these filters together: ${on.join(' · ')}.` }),
+    h('div', { class: 'btnrow', style: 'justify-content:center' }, h('button', { class: 'btn primary', text: 'Reset the filters', onclick: () => nav(() => { Object.assign(S, { site: 'all', range: '90', color: 'all', rated: 'all', opening: null }); }) }))];
+}
 function render() {
   if (HIST.length) HIST[HI] = snapS();   // whatever changed without a new entry (search, sorting) is there when you come back
   if (!((S.tab === 'games' || S.tab === 'import') && S.view)) { GVC = null; sfIdle(); } document.querySelector('.pv-prev')?.remove();
-  const { cur, prev } = sets(); const page = document.getElementById('page'); page.replaceChildren();
-  document.getElementById('pagetitle').textContent = TITLES[S.tab];
+  const page = document.getElementById('page'); document.getElementById('pagetitle').textContent = TITLES[S.tab]; setTitle();
+  document.querySelector('[data-seg="cmp"]').hidden = NOCMP.has(S.tab);
+  if (PART != null && S.tab !== 'import' && needsOld()) { page.replaceChildren(h('div', { class: 'loading', text: 'Loading your older games…' })); document.getElementById('scope').textContent = ''; return; }   // loadRest draws it
+  const { cur, prev } = sets(); page.replaceChildren();
   { const fl = document.querySelector('.filters'); if (fl) fl.style.display = S.tab === 'import' ? 'none' : ''; }
   document.getElementById('scope').textContent = `${N(CURALL.length, 'game')} in view` + (CURALL.length !== cur.length ? ` · ${fmt(cur.length)} analysed` : '');
   const chips = document.getElementById('chips'); chips.replaceChildren();
   if (S.opening) chips.append(h('button', { class: 'chip', text: S.opening.replace('|', ': ') + '  ✕', onclick: () => nav(() => { S.opening = null; }), 'aria-label': 'Clear opening filter' }));
   SECN = 0; const secEl = h('section', { style: 'display:grid;gap:16px', id: 'p-' + S.tab }); page.append(secEl);
   if (S.tab === 'import') { document.getElementById('scope').textContent = ''; PAGES.import(cur, prev, secEl); return; }
+  if (S.cmp === 'past' && !NOCMP.has(S.tab) && cur.length && !(prev && prev.length)) secEl.append(h('p', { class: 'cmpnote', role: 'status', text: prev ? 'Nothing to compare with: you have no games with these filters in the period just before this one. Pick a longer date range.' : 'Nothing to compare with: pick a date range with a start and an end to compare it with the one before.' }));
   if (!cur.length && !(CURALL.length && (S.tab === 'games' || S.tab === 'stats'))) {
-    secEl.append(h('div', { class: 'empty', text: CURALL.length ? `Nothing to analyse here: ${CURALL.length === 1 ? 'the only game' : `all ${fmt(CURALL.length)} games`} in these filters ended in under 10 moves.` : 'No games match these filters. Widen the date range or clear a filter.' }));
+    if (!CURALL.length) { if (S.view && S.tab === 'games') { const g = BYID.get(S.view); if (g) secEl.append(viewerCard(g)); } secEl.append(...emptyFilters()); if (S.tab === 'stats') aboutCard(secEl); return; }
+    secEl.append(h('div', { class: 'empty', text: `Nothing to analyse here: ${CURALL.length === 1 ? 'the only game' : `all ${fmt(CURALL.length)} games`} in these filters ended in under 10 moves.` }));
     if (CURALL.length) secEl.append(h('div', { class: 'btnrow', style: 'justify-content:center' }, h('button', { class: 'btn primary', text: CURALL.length === 1 ? 'See the game' : 'See the games', onclick: () => openGames(PA('Games in these filters', () => true)) }))); return;
   }
   PAGES[S.tab](cur, prev, secEl);
@@ -2879,7 +3062,7 @@ function render() {
 // ---------- phone: filters behind one button ----------
 function ftoggleSync() {
   const b = document.querySelector('.ftoggle'); if (!b) return;
-  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.range !== '90' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), S.cmp !== 'none' && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
+  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.range !== '90' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), S.cmp !== 'none' && !NOCMP.has(S.tab) && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
   b.querySelector('.n').textContent = on.length; b.querySelector('.n').hidden = !on.length;
   b.querySelector('.sum').textContent = [TCNAME[S.tc] || S.tc, ...(on.length ? on : ['Last 3 months'])].join(' · ');
   b.setAttribute('aria-expanded', String(document.querySelector('.filters').classList.contains('open')));
@@ -2893,16 +3076,30 @@ function sync() {
   document.getElementById('customDates').hidden = S.range !== 'custom'; document.getElementById('dayDate').hidden = S.range !== 'day';
   for (const b of document.querySelectorAll('.nav button[data-tab]')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
-const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'color', 'rated', 'cmp', 'cq', 'cres', 'cn', 'gq'];
+const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'color', 'rated', 'cmp', 'cq', 'cres', 'cn', 'gq', 'gn', 'tac', 'ov'];
 // #games/<game id>/<half-move> opens that game there, so a game can be bookmarked, shared or refreshed
-const hashOf = () => '#' + S.tab + (S.view && (S.tab === 'games' || S.tab === 'import') ? '/' + encodeURIComponent(S.view) + (S.vply ? '/' + S.vply : '') : '');
+// After a "?" come the filters that differ from the ones the site opens with, so a reload or a shared link keeps them.
+const URLK = { site: 'all', tc: 'rapid', range: '90', color: 'all', rated: 'all', cmp: 'none', opening: null, oall: null, ov: null, cq: 'Brilliant', cres: 'all' };
+const pathOf = () => '#' + S.tab + (S.view && (S.tab === 'games' || S.tab === 'import') ? '/' + encodeURIComponent(S.view) + (S.vply ? '/' + S.vply : '') : '');
+function hashOf() {
+  const q = new URLSearchParams();
+  for (const [k, d] of Object.entries(URLK)) { if (S[k] == null || S[k] === d || ((k === 'oall' || k === 'ov') && S.tab !== 'openings') || ((k === 'cq' || k === 'cres') && S.tab !== 'catalog')) continue; q.set(k, S[k]); }
+  if (S.range === 'custom') { if (S.from) q.set('from', S.from); if (S.to) q.set('to', S.to); } if (S.range === 'day' && S.day) q.set('day', S.day);
+  const s = q.toString(); return pathOf() + (s ? '?' + s : '');
+}
+const URLOK = { site: ['Chess.com', 'Lichess'], tc: ['bullet', 'blitz', 'rapid', 'daily'], range: ['7', '30', '365', 'all', 'day', 'custom'], color: ['White', 'Black'], rated: ['rated', 'unrated'], cmp: ['opp', 'past'], oall: ['White', 'Black'], ov: ['var'], cq: QORDER, cres: ['W', 'D', 'L'] };
 function readHash() {
-  let [t, id, ply] = location.hash.slice(1).split('/'); if (!PAGES[t]) return false; S.tab = t; if (t !== 'games' && t !== 'import') return true;
+  const [path, qs] = location.hash.slice(1).split('?'); let [t, id, ply, line] = path.split('/'); if (!PAGES[t]) return false; S.tab = t;
+  const q = new URLSearchParams(qs || ''), date = (k) => (/^\d{4}-\d\d-\d\d$/.test(q.get(k) || '') ? q.get(k) : null);
+  for (const [k, d] of Object.entries(URLK)) { const v = q.get(k); S[k] = v != null && (k === 'opening' ? /^(White|Black)\|./.test(v) : URLOK[k].includes(v)) ? v : d; }
+  for (const k of ['from', 'to', 'day']) if (date(k)) S[k] = date(k);
+  if (t !== 'games' && t !== 'import') { S.view = null; return true; }
   try { id = id && decodeURIComponent(id); } catch (e) { id = null; }
-  const ok = id && (t === 'games' ? BYID.has(id) : !!impGet(id)); if (id && !ok) alertBox(t === 'games' ? 'That game isn\'t on this site (yet).' : 'That import was made in another browser.');
-  if (ok) { S.view = id; S.vply = Math.max(0, parseInt(ply, 10) || 0); S.vflip = false; } else S.view = null;
+  const ok = id && (t === 'games' ? BYID.has(id) || PART != null : !!impGet(id)); if (id && !ok) alertBox(t === 'games' ? 'That game isn\'t on this site (yet).' : 'That import was made in another browser.');
+  if (ok) { S.view = id; S.vply = Math.max(0, parseInt(ply, 10) || 0); S.vflip = false; S.vline = /^([a-h][1-8]){2}[qrbn]?(-([a-h][1-8]){2}[qrbn]?)*$/.test(line || '') ? line.split('-') : null; } else S.view = null;
   return true;
 }
+const toRow = (id) => requestAnimationFrame(() => document.querySelector(`.gtable tr[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' }));   // back to the game in the list
 const toViewer = () => requestAnimationFrame(() => document.getElementById('viewer')?.scrollIntoView({ block: 'start' }));
 const SESS = Date.now().toString(36); let HI = 0;   // history entries from before a reload belong to another session: those are read from their address
 const HIST = [];
@@ -2910,13 +3107,21 @@ const snapS = () => Object.fromEntries(NAVK.map((k) => [k, S[k]]));
 function pushNav() { clearTimeout(plyT); HIST.push(snapS()); HI = HIST.length - 1; try { history.pushState({ nav: HI, s: SESS }, '', hashOf()); } catch (e) {} }
 let plyT = 0; function plyMoved() { clearTimeout(plyT); plyT = setTimeout(() => { HIST[HI] = snapS(); try { history.replaceState({ nav: HI, s: SESS }, '', hashOf()); } catch (e) {} }, 400); }   // the address follows the move on the board
 function nav(fn) { fn(); pushNav(); sync(); render(); }
-window.addEventListener('popstate', (e) => { clearTimeout(plyT); const i = e.state && e.state.s === SESS ? e.state.nav : null; if (i == null || !HIST[i]) return; HI = i; Object.assign(S, HIST[i]); sync(); render(); });
+window.addEventListener('popstate', (e) => { clearTimeout(plyT); const i = e.state && e.state.s === SESS ? e.state.nav : null; if (i == null || !HIST[i]) return; const was = S.tab === 'games' && S.view; HIST[HI] = snapS(); HI = i; Object.assign(S, HIST[i]); sync(); render(); if (was && S.tab === 'games' && !S.view) toRow(was); });
 function go(tab) { S.tab = tab; pushNav(); sync(); render(); window.scrollTo({ top: 0 }); }
-for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; S.cn = 0; pushNav(); sync(); render(); });
-for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { S[g.dataset.seg] = b.dataset.v; S.cn = 0; pushNav(); sync(); render(); });
-for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => { S.view = null; if (b.dataset.tab === 'games') { S.drill = null; S.gq = ''; } go(b.dataset.tab); });
-document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; nav(() => { S.day = el.value || null; }); });
-for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; nav(() => { S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; }); });
+// a filter changed: lists start from the top, a game left open belongs to the old list, and so does a list of particular games (a streak, say)
+function filtered(k) {
+  S.cn = 0; S.gn = 0; S.tac = null; S.ti = 0; S.view = null; if (S.drill && S.drill.ids) S.drill = null;
+  if (k === 'color' && S.opening && S.color !== 'all' && !S.opening.startsWith(S.color + '|')) { alertBox(`Opening filter removed: it was for your games as ${S.opening.split('|')[0]}.`); S.opening = null; }
+  if (k === 'range' && S.range === 'day' && !S.dayset) { const a = ALL.filter((g) => inScope(g, null, null, true)); S.day = a.length ? d3.max(a, (g) => g.date) : S.day; }   // start on a day with games
+  pushNav(); sync(); render();
+}
+for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; filtered(sel.dataset.f); });
+for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { if (S[g.dataset.seg] === b.dataset.v) return; S[g.dataset.seg] = b.dataset.v; if (g.dataset.seg === 'cmp') nav(() => {}); else filtered(g.dataset.seg); });
+for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => { S.view = null; S.oall = null; S.tac = null; S.cn = 0; S.gn = 0; if (b.dataset.tab === 'games') { S.drill = null; S.gq = ''; } go(b.dataset.tab); });
+document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S.dayset = true; S.day = el.value || null; filtered('day'); });
+for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; filtered('dates'); });
+document.getElementById('aboutlnk').addEventListener('click', () => { S.view = null; go('stats'); document.getElementById('about')?.scrollIntoView({ block: 'start' }); });
 window.addEventListener('hashchange', () => { if (!DATA || location.hash === hashOf() || !readHash()) return; HIST.push(snapS()); HI = HIST.length - 1; try { history.replaceState({ nav: HI, s: SESS }, '', hashOf()); } catch (e) {} sync(); render(); if (S.view) toViewer(); });
 // Re-draw only when the page really gets wider or narrower (turning the phone, resizing a desktop window).
 // On phones the browser bar hiding as you scroll and the keyboard opening also fire resize, and on some
@@ -2931,22 +3136,30 @@ let rt, lastW = pageW(); window.addEventListener('resize', () => { clearTimeout(
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => DATA && render());
 new MutationObserver(() => DATA && render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-fetch('app_data.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => {
-  DATA = d; ALL = d.games; BYID = new Map(ALL.map((g) => [g.id, g]));
-  const nTc = d3.rollup(ALL.filter((g) => g.analyzed), (a) => a.length, (g) => g.time_class);
+// The newest games come first in a small file, so the page shows quickly; the whole archive follows in the background.
+const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+function useData(d) { DATA = d; ALL = d.games; BYID = new Map(ALL.map((g) => [g.id, g])); PART = d.part ? d.part.from : null; for (const g of ALL) if (!g.url && g.site === 'Chess.com') g.url = 'https://www.chess.com/game/live/' + g.id; }
+function loadRest() {
+  getJson('app_data.json').then((d) => {
+    const wait = needsOld(); useData(d);
+    if (S.view && S.tab === 'games' && !BYID.has(S.view)) { S.view = null; alertBox('That game isn\'t on this site (yet).'); }
+    if (wait) { render(); if (S.view) toViewer(); }
+  }).catch((e) => { if (needsOld()) document.getElementById('page').replaceChildren(h('div', { class: 'empty', text: 'Couldn\'t load your older games (' + e.message + '). Reload the page to try again.' })); });
+}
+getJson('recent.json').catch(() => getJson('app_data.json')).then((d) => {
+  useData(d); const cnt = d.part && d.part.n;
+  const nTc = cnt ? new Map(Object.entries(cnt.tc)) : d3.rollup(ALL.filter((g) => g.analyzed), (a) => a.length, (g) => g.time_class);
   for (const b of document.querySelectorAll('.seg[data-seg="tc"] button')) b.hidden = !nTc.has(b.dataset.v);
-  if (nTc.size && !nTc.has(S.tc)) S.tc = d3.greatest(nTc, (e) => e[1])[0];   // no rapid games: start on the most played
-  for (const g of ALL) if (!g.url && g.site === 'Chess.com') g.url = 'https://www.chess.com/game/live/' + g.id;
-  readHash();
-  const today = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)   /* Saudi date, like every date on the site */, jan1 = today.slice(0, 4) + '-01-01';
-  document.getElementById('dTo').value = today; S.to = today; document.getElementById('dDay').value = today; S.day = today; document.getElementById('dFrom').value = jan1; S.from = jan1;
-  const nCC = ALL.filter((g) => g.site === 'Chess.com').length, nLI = ALL.filter((g) => g.site === 'Lichess').length;
+  const saudi = (ms) => new Date(ms + 3 * 36e5).toISOString().slice(0, 10);   // Saudi date, like every date on the site
+  S.to = S.day = saudi(Date.now()); S.from = saudi(Date.now() - 29 * 864e5);
+  readHash(); if (nTc.size && !nTc.has(S.tc)) S.tc = d3.greatest(nTc, (e) => e[1])[0];   // no games at that time control: start on the most played
+  const nCC = cnt ? cnt.cc : ALL.filter((g) => g.site === 'Chess.com').length, nLI = cnt ? cnt.li : ALL.filter((g) => g.site === 'Lichess').length;
   const P = d.player || { chesscom: 'abdh2005' }; const who = [P.chesscom, P.lichess && P.lichess !== P.chesscom ? P.lichess : null].filter(Boolean).join(' / ') || 'player';
-  document.getElementById('brandsub').textContent = who; document.title = `${who} Chess Insights`;
+  document.getElementById('brandsub').textContent = who; SITENAME = `${who} Chess Insights`;
   document.getElementById('pname').textContent = who;
-  const nIns = ALL.filter((g) => g.analyzed && g.plies >= 20).length;
+  const nIns = cnt ? cnt.ins : ALL.filter((g) => g.analyzed && g.plies >= 20).length;
   document.getElementById('psub').replaceChildren(document.createTextNode('Archive analysed: '), h('b', { text: fmt(nIns) }), document.createTextNode(` games (10+ moves) · ${fmt(nCC)} chess.com + ${fmt(nLI)} Lichess` + (P.built ? ` · updated ${P.built}` : '')));
-  if (P.engine) document.getElementById('enginetxt').textContent = P.engine;
+  if (P.engine) ENGINE_TXT = P.engine;
   document.getElementById('railmeta').textContent = `${fmt(nCC)} chess.com + ${fmt(nLI)} Lichess games`;
   // opened from the Chess Insights Builder on this computer: offer a manual "check for new games"
   if (location.port === '8765' && location.pathname.startsWith('/reports/') && (P.chesscom || P.lichess)) {
@@ -2970,7 +3183,7 @@ fetch('app_data.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.stat
     if (new URLSearchParams(location.search).get('update') === '1') { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} setTimeout(() => b.click(), 300); }
   }
   HIST.push(snapS()); try { history.replaceState({ nav: 0, s: SESS }, '', location.pathname + location.search + hashOf()); } catch (e) {}
-  sync(); render(); if (S.view && (S.tab === 'games' || S.tab === 'import')) toViewer(); checkWaiting(P);
+  sync(); render(); if (S.view && (S.tab === 'games' || S.tab === 'import')) toViewer(); if (PART != null) loadRest(); checkWaiting(P);
 }).catch((e) => { document.getElementById('page').replaceChildren(h('div', { class: 'empty', text: 'Couldn\'t load your game data (' + e.message + '). Reload the page to try again.' })); });
 
 // ---------- online copy: are there games that aren't on the site yet? ----------
@@ -2997,7 +3210,7 @@ const UPDATE_TASK = 'trig_016RVYxeKmn8gPJjVepS6dRU';
   if (location.port === '8765') return; // the laptop copy has its own "Check for new games" button
   if (/\.github\.io$/.test(location.hostname)) { // the GitHub Pages copy: the button opens the workflow page, where "Run workflow" updates now
     const user = location.hostname.split('.')[0], repo = location.pathname.split('/')[1] || user + '.github.io';
-    const a = h('a', { class: 'btn', id: 'webupd', href: `https://github.com/${user}/${repo}/actions/workflows/update.yml`, target: '_blank', rel: 'noopener', title: 'Opens GitHub: press "Run workflow" to fetch and analyse new games now. It also runs by itself, whenever GitHub gets round to it (usually every few hours).', style: 'margin-left:12px;padding:6px 12px;text-decoration:none' }, document.createTextNode('↻ Update'));
+    const a = h('a', { class: 'btn', id: 'webupd', href: `https://github.com/${user}/${repo}/actions/workflows/update.yml`, target: '_blank', rel: 'noopener', title: 'Opens GitHub: press "Run workflow" to fetch and analyse new games now. It also runs by itself, whenever GitHub gets round to it (usually every few hours).', style: 'padding:6px 12px;text-decoration:none' }, document.createTextNode('↻ Update'));
     const sc = document.getElementById('scope'); if (sc) sc.after(a); return;
   }
   let mcp = null; try { mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch (e) { mcp = null; }

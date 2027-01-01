@@ -37,7 +37,7 @@ ALT_LOSS = 0.02          # another move is "just as good" in the Trainer when it
 CONTEST = (15, 85)       # a position still in the balance: the mover's win chance (%). Mistakes barely register outside it
 LOST, WON = 10, 90       # win chance (%) at which a position counts as lost / won, for comebacks and painful losses
 ELO_K = 16               # chess.com's usual rating step (median over 4,600 of this player's rated games: 16.2)
-DATA_FMT = 3             # bump when app_data.json or the detail files change shape, so an update rebuilds them
+DATA_FMT = 4             # bump when app_data.json or the detail files change shape, so an update rebuilds them
 EP_K, EP_SHIFT = 0.002, 400   # expected-points curve, calibrated to chess.com reviews (see classification)
 
 
@@ -350,12 +350,12 @@ def opening_book():
 
 
 def find_opening(mv):
-    """(ECO code, opening family, plies until the last position in the book), found by position, so move order doesn't matter."""
-    book, b, hit = opening_book(), Board(), ('', None, 0)
+    """(ECO code, opening family, plies until the last position in the book, full name with the variation), found by position, so move order doesn't matter."""
+    book, b, hit = opening_book(), Board(), ('', None, 0, None)
     for k, (f, t, pr) in enumerate(mv[:36]):
         b.apply(f, t, pr); x = book.get((tuple(b.b), (k + 1) % 2))
         if x:
-            fam = re.split(r'[:,]', x[1])[0]; hit = (x[0], FAMILY.get(fam, fam), k + 1)
+            fam = re.split(r'[:,]', x[1])[0]; f2 = FAMILY.get(fam, fam); hit = (x[0], f2, k + 1, f2 + x[1][len(fam):])
     return hit
 
 
@@ -548,7 +548,7 @@ def run(analysis_path, meta_path, outdir, only=None):
         if gid in pre: base['my_pre'], base['opp_pre'] = pre[gid]
         if m.get('manual'): base['added'] = True   # added by hand on the site, until chess.com/Lichess sends it
         mv = [tuple(x) for x in decode_tcn(tcn)] if tcn and rules == 'chess' else []
-        if mv and (setup or START).startswith(START): base['eco'], base['opening'], base['bk'] = find_opening(mv)
+        if mv and (setup or START).startswith(START): base['eco'], base['opening'], base['bk'], base['var'] = find_opening(mv)
         if not rec or rules != 'chess':
             games.append(base); continue
         try:
@@ -594,7 +594,7 @@ def run(analysis_path, meta_path, outdir, only=None):
         if res == 'D':   # Lichess only says "draw" (or that the time ran out, against too little material to win)
             if base['how'] == 'draw': base['how'] = draw_kind(mv)
             elif base['how'] == 'timeout': base['how'] = 'timevsinsufficient'
-        if mv: base['eco'], base['opening'], base['bk'] = find_opening(mv)
+        if mv: base['eco'], base['opening'], base['bk'], base['var'] = find_opening(mv)
         if not rec:
             games.append(base); continue
         clocks = [c / 100 for c in (lg.get('clocks') or [])]
@@ -987,8 +987,9 @@ def app_data(games, stats):
             continue
         row = {k: g[k] for k in ('id', 'site', 'url', 'end_ts', 'date', 'hour', 'weekday', 'time_class', 'rated', 'color', 'result', 'how', 'my_rating', 'opp_rating',
                                  'opponent', 'opp_country', 'opening', 'eco', 'plies', 'shape', 'end_phase', 'book_plies', 'left_book_first',
-                                 'my_book_moves', 'low', 'high', 'analyzed', 'my_pre', 'opp_pre', 'prov', 'added') if g.get(k) not in (None, '')}
+                                 'my_book_moves', 'low', 'high', 'analyzed', 'my_pre', 'opp_pre', 'prov', 'added', 'var') if g.get(k) not in (None, '')}
         if row.get('url') == CC_URL + g['id']: del row['url']   # the page rebuilds it from the id
+        if row.get('var') == row.get('opening'): row.pop('var', None)   # no variation: the family name says it all
         if not row.get('prov'): row.pop('prov', None)
         for a, b in (('low', 0), ('high', 0)):
             if row.get(a) and not row[a][b]: del row[a]
@@ -1000,6 +1001,22 @@ def app_data(games, stats):
 
 def detail_data(games):
     return {g['id']: g['detail'] for g in games if g.get('detail')}
+
+
+RECENT_DAYS = 200   # the page opens on the last 3 months and compares them with the 3 before
+
+
+def write_recent(app, outdir):
+    """The newest games only (recent.json), so the page can show itself before the whole archive has arrived."""
+    G = app['games']
+    cut = max((g['end_ts'] for g in G), default=0) - RECENT_DAYS * 86400
+    n = {'cc': 0, 'li': 0, 'ins': 0, 'tc': defaultdict(int)}
+    for g in G:
+        n['cc' if g['site'] == 'Chess.com' else 'li'] += 1
+        if g.get('analyzed'):
+            n['tc'][g['time_class']] += 1; n['ins'] += g.get('plies', 0) >= 20
+    with open(os.path.join(outdir, 'recent.json'), 'w') as fh:
+        json.dump({**app, 'games': [g for g in G if g['end_ts'] >= cut], 'part': {'from': cut, 'n': n}}, fh, separators=(',', ':'))
 
 
 def write_detail_months(app, detail, outdir):
