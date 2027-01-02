@@ -70,7 +70,8 @@ button { font-family: inherit; }
 .pill select option { background: var(--panel); color: var(--fg); font-weight: 600; }
 .pill select option:checked { background: var(--accent-bg); color: var(--fg); }
 .pill.cmp { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-input[type=date] { font: 600 13.5px var(--font); background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; }
+input[type=date], #customRating input { font: 600 13.5px var(--font); background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; }
+#customRating { gap: 6px; } #customRating input { width: 92px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--font); background: var(--accent-bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
 
 .sechead { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
@@ -396,7 +397,7 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 .tr-score { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 .tr-score b { color: var(--fg); font-variant-numeric: tabular-nums; }
 
-#customDates[hidden], #dayDate[hidden] { display: none !important; }
+#customDates[hidden], #dayDate[hidden], #customRating[hidden] { display: none !important; }
 .oall td.c-name { white-space: normal; min-width: 180px; text-align: left; }
 .oall th.c-name { text-align: left; }
 .oall tbody tr { cursor: pointer; }
@@ -622,8 +623,8 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
 .topbar { display: grid; gap: 12px; justify-content: stretch; } .pagehead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .pagehead #pagetitle { font-size: 26px; } #webupd, #updbtn { white-space: nowrap; }
 .pagehead #webupd, .pagehead #updbtn { margin-left: auto !important; }
-#customDates { flex-wrap: wrap; max-width: 100%; }
-#customDates::after, #dayDate::after { display: none; }
+#customDates, #customRating { flex-wrap: wrap; max-width: 100%; }
+#customDates::after, #dayDate::after, #customRating::after { display: none; }
 .cmpnote { margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 14px; color: var(--muted); }
 .ecochip { color: var(--eco-t); } .gtable tr.sel .lnk { color: var(--sel-t); } .qpill[aria-pressed="true"] em { color: var(--fg); }
 :root { --eco-t: #7a5c39; --sel-t: #3f6a18; }
@@ -643,8 +644,9 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
   .gtable .gmeta { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
 }
 @media (max-width: 860px) {
-  .filters.open #customDates { border-radius: 16px; padding: 8px; gap: 8px; } #customDates input { flex: 1 1 calc(100% - 60px); min-width: 0; }
-  .filters.open #customDates label { padding-left: 4px; flex: 0 0 42px; } .rv { scroll-margin-top: 68px; }
+  .filters.open :is(#customDates, #customRating) { border-radius: 16px; padding: 8px; gap: 8px; } :is(#customDates, #customRating) input { flex: 1 1 calc(100% - 60px); min-width: 0; }
+  .filters.open :is(#customDates, #customRating) label { padding-left: 4px; flex: 0 0 42px; } .rv { scroll-margin-top: 68px; }
+  .filters.open #customRating { width: 100%; flex-wrap: nowrap; } .filters.open #customRating input { flex: 1 1 0; } .filters.open #customRating label { flex: none; }
   .pagehead { padding-right: 104px; position: relative; } .pagehead #updbtn, .pagehead #webupd { position: absolute; right: 0; top: 0; }
 }
 @media (max-width: 420px) { .donutrow > .chart { max-width: 170px; width: 100%; justify-self: center; } }
@@ -732,8 +734,10 @@ table.kv td:last-child { text-align: right; overflow-wrap: anywhere; }
       <button type="button" class="ftoggle" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <span class="n" hidden>0</span><span class="sum">All games</span></button>
       <span class="pill"><label for="fSite">Site</label><select id="fSite" data-f="site"><option value="all">Both</option><option value="Chess.com">Chess.com</option><option value="Lichess">Lichess</option></select></span>
       <span class="seg" role="group" aria-label="Time control" data-seg="tc"><button data-v="bullet"><span class="ic" aria-hidden="true">⚡</span>Bullet</button><button data-v="blitz"><span class="ic" aria-hidden="true">🔥</span>Blitz</button><button data-v="rapid"><span class="ic" aria-hidden="true">⏱️</span>Rapid</button><button data-v="daily"><span class="ic" aria-hidden="true">☀️</span>Daily</button></span>
-      <span class="pill"><label for="fRange">Date</label><select id="fRange" data-f="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90" selected>Last 3 months</option><option value="365">Last year</option><option value="all">All time</option><option value="day">A specific day…</option><option value="custom">Custom range…</option></select></span>
+      <span class="pill"><label for="fRange">Date</label><select id="fRange" data-f="range"><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 3 months</option><option value="365">Last year</option><option value="all">All time</option><option value="day">A specific day…</option><option value="custom">Custom range…</option></select></span>
       <span id="customDates" class="pill" hidden><label for="dFrom">From</label><input type="date" id="dFrom" aria-label="From date"><label for="dTo">to</label><input type="date" id="dTo" aria-label="To date"></span><span id="dayDate" class="pill" hidden><label for="dDay">Day</label><input type="date" id="dDay" aria-label="Day"></span>
+      <span class="pill"><label for="fRating">My rating</label><select id="fRating" data-f="rating" title="Your rating going into each game"><option value="all">Any</option></select></span>
+      <span id="customRating" class="pill" hidden><label for="rMin">From</label><input type="number" id="rMin" min="0" max="4000" step="1" inputmode="numeric" placeholder="lowest" aria-label="Lowest rating"><label for="rMax">to</label><input type="number" id="rMax" min="0" max="4000" step="1" inputmode="numeric" placeholder="highest" aria-label="Highest rating"></span>
       <span class="pill"><label for="fColor">Color</label><select id="fColor" data-f="color"><option value="all">Both</option><option value="White">White</option><option value="Black">Black</option></select></span>
       <span class="pill"><label for="fRated">Games</label><select id="fRated" data-f="rated"><option value="all">All</option><option value="rated">Rated</option><option value="unrated">Unrated</option></select></span>
       <span class="seg" role="group" aria-label="Compare with" data-seg="cmp"><button data-v="none">No comparison</button><button data-v="opp">vs. Similar players</button><button data-v="past">vs. Past</button></span>
@@ -789,7 +793,7 @@ const ABOUT = () => [
   ['Countries', 'Chess.com opponents\' countries come from their profile. On Lichess it is an optional flag that most players leave out.'],
 ];
 
-const S = { site:'all', tc:'rapid', range:'90', color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false, gn:0, tac:null, oall:null, ov:null, day:null, vline:null };
+const S = { site:'all', tc:'rapid', range:'7', rating:'all', rmin:null, rmax:null, color:'all', rated:'all', cmp:'none', from:null, to:null, opening:null, tab:'overview', cq:'Brilliant', cn:0, drill:null, gsort:'date', gdir:-1, view:null, vply:0, gq:'', cres:'all', bw:'opp', vanim:null, vflip:false, gn:0, tac:null, oall:null, ov:null, day:null, vline:null };
 let PART = null;   // while only the newest games have arrived: the time they start at
 const NOCMP = new Set(['highlights', 'catalog', 'games', 'trainer', 'stats', 'import']);   // pages where a comparison would change nothing
 const varOf = (g) => g.var || g.opening;
@@ -811,6 +815,16 @@ const phBl = (a, who, i) => { const m = phN(a, who, i); return m ? (100 * sum(a,
 
 // ---------- filters ----------
 const isOpening = (g) => S.opening === g.color + '|' + g.opening || S.opening === g.color + '|' + varOf(g);
+// your own rating going into the game: 'all', '1400-1599', or 'custom' (rmin to rmax, either may be left open)
+function ratingLim() {
+  if (S.rating === 'all') return null;
+  if (S.rating !== 'custom') return S.rating.split('-').map(Number);
+  if (S.rmin == null && S.rmax == null) return null;
+  const [a, b] = S.rmin != null && S.rmax != null && S.rmin > S.rmax ? [S.rmax, S.rmin] : [S.rmin, S.rmax];   // the wrong way round still means the same ratings
+  return [a ?? 0, b ?? Infinity];
+}
+const ratingTxt = () => { const l = ratingLim(); return !l ? null : l[1] === Infinity ? `rated ${l[0]}+` : `rated ${l[0]}–${l[1]}`; };
+function inRating(g) { const l = ratingLim(); if (!l) return true; const r = myPre(g); return r != null && r >= l[0] && r <= l[1]; }
 function inScope(g, from, to, any) {
   if (!any && (!g.analyzed || g.plies < 20)) return false;
   if (S.site !== 'all' && g.site !== S.site) return false;
@@ -819,6 +833,7 @@ function inScope(g, from, to, any) {
   if (S.rated === 'rated' && !g.rated) return false;
   if (S.rated === 'unrated' && g.rated) return false;
   if (S.opening && !isOpening(g)) return false;
+  if (!inRating(g)) return false;
   if (from != null && g.end_ts < from) return false;
   if (to != null && g.end_ts > to) return false;
   return true;
@@ -1554,7 +1569,7 @@ PAGES.calendar = (cur, prev, root) => {
 function aboutCard(root) { const c = card('How the numbers are worked out'); c.id = 'about'; c.classList.add('about'); for (const [k, v] of ABOUT()) c.append(h('p', {}, h('b', { text: k + '. ' }), document.createTextNode(v))); root.append(c); }
 PAGES.stats = (cur, prev, root) => {
   const [f, t] = window_();
-  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && g.time_class === S.tc && (S.color === 'all' || g.color === S.color) && (!S.opening || isOpening(g)) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
+  const base = ALL.filter((g) => (S.site === 'all' || g.site === S.site) && g.time_class === S.tc && (S.color === 'all' || g.color === S.color) && (!S.opening || isOpening(g)) && inRating(g) && (S.rated === 'all' || (S.rated === 'rated') === g.rated) && (f == null || g.end_ts >= f) && (t == null || g.end_ts <= t)).sort((a, b) => a.end_ts - b.end_ts);
   const c1 = card('Rating history', 'Your rating after each game. Chess.com solid, Lichess dashed. The two sites use different rating pools, so compare trends, not levels.'); const b1 = chartBox(260); root.append(c1);
   const tcs = [S.tc]; const cols = { 'Chess.com': css('--accent'), Lichess: css('--accent-2') };
   const sites = ['Chess.com', 'Lichess'].filter((st) => S.site === 'all' || S.site === st);
@@ -3033,9 +3048,13 @@ function setTitle() {
 // do these filters reach further back than the newest games?
 function needsOld() { const [f, , span] = window_(); return f == null || (S.cmp === 'past' && !NOCMP.has(S.tab) && span != null ? f - span : f) < PART || !!(S.view && S.tab === 'games' && !BYID.has(S.view)); }
 function emptyFilters() {
-  const on = [S.site !== 'all' && S.site, TCNAME[S.tc], document.querySelector('#fRange option:checked')?.textContent.replace('…', ''), S.color !== 'all' && 'as ' + S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'rated only' : 'unrated only'), S.opening && S.opening.replace(/^(\w+)\|(.*)$/, '$2 as $1')].filter(Boolean);
+  const on = [S.site !== 'all' && S.site, TCNAME[S.tc], document.querySelector('#fRange option:checked')?.textContent.replace('…', ''), S.color !== 'all' && 'as ' + S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'rated only' : 'unrated only'), ratingTxt() && 'you ' + ratingTxt(), S.opening && S.opening.replace(/^(\w+)\|(.*)$/, '$2 as $1')].filter(Boolean);
+  // the same filters over every date: an older rating range, or a quiet week, usually has its games there
+  const n = S.range === 'all' ? 0 : ALL.filter((g) => inScope(g, null, null, true)).length, canReset = S.site !== 'all' || S.color !== 'all' || S.rated !== 'all' || S.rating !== 'all' || S.opening;
   return [h('div', { class: 'empty', style: 'padding-bottom:8px', text: `No games match these filters together: ${on.join(' · ')}.` }),
-    h('div', { class: 'btnrow', style: 'justify-content:center' }, h('button', { class: 'btn primary', text: 'Reset the filters', onclick: () => nav(() => { Object.assign(S, { site: 'all', range: '90', color: 'all', rated: 'all', opening: null }); }) }))];
+    h('div', { class: 'btnrow', style: 'justify-content:center' },
+      n ? h('button', { class: 'btn primary', text: PART != null ? 'Show all time' : `Show all time (${N(n, 'game')})`, onclick: () => nav(() => { S.range = 'all'; }) }) : null,
+      canReset ? h('button', { class: n ? 'btn' : 'btn primary', text: 'Reset the filters', onclick: () => nav(() => { Object.assign(S, { site: 'all', range: '7', color: 'all', rated: 'all', rating: 'all', rmin: null, rmax: null, opening: null }); }) }) : null)];
 }
 function render() {
   if (HIST.length) HIST[HI] = snapS();   // whatever changed without a new entry (search, sorting) is there when you come back
@@ -3062,37 +3081,48 @@ function render() {
 // ---------- phone: filters behind one button ----------
 function ftoggleSync() {
   const b = document.querySelector('.ftoggle'); if (!b) return;
-  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.range !== '90' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), S.cmp !== 'none' && !NOCMP.has(S.tab) && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
+  const on = [S.site !== 'all' && (S.site === 'Lichess' ? 'Lichess' : 'Chess.com'), S.range !== '7' && (document.querySelector('#fRange option:checked')?.textContent || 'Dates'), S.color !== 'all' && S.color, S.rated !== 'all' && (S.rated === 'rated' ? 'Rated' : 'Unrated'), ratingTxt(), S.cmp !== 'none' && !NOCMP.has(S.tab) && (S.cmp === 'opp' ? 'vs similar' : 'vs past')].filter(Boolean);
   b.querySelector('.n').textContent = on.length; b.querySelector('.n').hidden = !on.length;
-  b.querySelector('.sum').textContent = [TCNAME[S.tc] || S.tc, ...(on.length ? on : ['Last 3 months'])].join(' · ');
+  b.querySelector('.sum').textContent = [TCNAME[S.tc] || S.tc, ...(on.length ? on : ['Last 7 days'])].join(' · ');
   b.setAttribute('aria-expanded', String(document.querySelector('.filters').classList.contains('open')));
 }
 document.querySelector('.ftoggle')?.addEventListener('click', () => { document.querySelector('.filters').classList.toggle('open'); ftoggleSync(); });
+// the 200-point ranges you have games in at this site and time control
+function ratingOpts() {
+  const lows = new Set(ALL.filter((g) => g.time_class === S.tc && (S.site === 'all' || g.site === S.site) && myPre(g) != null).map((g) => Math.floor(myPre(g) / 200) * 200));
+  if (/^\d/.test(S.rating)) lows.add(+S.rating.split('-')[0]);   // the chosen one stays listed
+  const opts = [['all', 'Any'], ...[...lows].sort((a, b) => a - b).map((l) => [`${l}-${l + 199}`, `${l}–${l + 199}`]), ['custom', 'Custom range…']];
+  const sel = document.getElementById('fRating'); if ([...sel.options].map((o) => o.value).join() !== opts.map((o) => o[0]).join()) sel.replaceChildren(...opts.map(([v, t]) => h('option', { value: v, text: t })));
+}
 function sync() {
-  setTimeout(ftoggleSync, 0);
+  setTimeout(ftoggleSync, 0); ratingOpts();
   for (const sel of document.querySelectorAll('select[data-f]')) sel.value = S[sel.dataset.f];
   for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(S[g.dataset.seg] === b.dataset.v));
   for (const [id, k] of [['dDay', 'day'], ['dFrom', 'from'], ['dTo', 'to']]) { const el = document.getElementById(id); if (el.value !== (S[k] || '')) el.value = S[k] || ''; }
+  for (const [id, k] of [['rMin', 'rmin'], ['rMax', 'rmax']]) { const el = document.getElementById(id), v = S[k] == null ? '' : String(S[k]); if (el.value !== v) el.value = v; }
+  document.getElementById('customRating').hidden = S.rating !== 'custom';
   document.getElementById('customDates').hidden = S.range !== 'custom'; document.getElementById('dayDate').hidden = S.range !== 'day';
   for (const b of document.querySelectorAll('.nav button[data-tab]')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
-const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'color', 'rated', 'cmp', 'cq', 'cres', 'cn', 'gq', 'gn', 'tac', 'ov'];
+const NAVK = ['tab', 'drill', 'view', 'vply', 'vflip', 'oall', 'opening', 'site', 'tc', 'range', 'from', 'to', 'day', 'rating', 'rmin', 'rmax', 'color', 'rated', 'cmp', 'cq', 'cres', 'cn', 'gq', 'gn', 'tac', 'ov'];
 // #games/<game id>/<half-move> opens that game there, so a game can be bookmarked, shared or refreshed
 // After a "?" come the filters that differ from the ones the site opens with, so a reload or a shared link keeps them.
-const URLK = { site: 'all', tc: 'rapid', range: '90', color: 'all', rated: 'all', cmp: 'none', opening: null, oall: null, ov: null, cq: 'Brilliant', cres: 'all' };
+const URLK = { site: 'all', tc: 'rapid', range: '7', rating: 'all', color: 'all', rated: 'all', cmp: 'none', opening: null, oall: null, ov: null, cq: 'Brilliant', cres: 'all' };
 const pathOf = () => '#' + S.tab + (S.view && (S.tab === 'games' || S.tab === 'import') ? '/' + encodeURIComponent(S.view) + (S.vply ? '/' + S.vply : '') : '');
 function hashOf() {
   const q = new URLSearchParams();
   for (const [k, d] of Object.entries(URLK)) { if (S[k] == null || S[k] === d || ((k === 'oall' || k === 'ov') && S.tab !== 'openings') || ((k === 'cq' || k === 'cres') && S.tab !== 'catalog')) continue; q.set(k, S[k]); }
   if (S.range === 'custom') { if (S.from) q.set('from', S.from); if (S.to) q.set('to', S.to); } if (S.range === 'day' && S.day) q.set('day', S.day);
+  if (S.rating === 'custom') { if (S.rmin != null) q.set('rmin', S.rmin); if (S.rmax != null) q.set('rmax', S.rmax); }
   const s = q.toString(); return pathOf() + (s ? '?' + s : '');
 }
-const URLOK = { site: ['Chess.com', 'Lichess'], tc: ['bullet', 'blitz', 'rapid', 'daily'], range: ['7', '30', '365', 'all', 'day', 'custom'], color: ['White', 'Black'], rated: ['rated', 'unrated'], cmp: ['opp', 'past'], oall: ['White', 'Black'], ov: ['var'], cq: QORDER, cres: ['W', 'D', 'L'] };
+const URLOK = { site: ['Chess.com', 'Lichess'], tc: ['bullet', 'blitz', 'rapid', 'daily'], range: ['30', '90', '365', 'all', 'day', 'custom'], color: ['White', 'Black'], rated: ['rated', 'unrated'], cmp: ['opp', 'past'], oall: ['White', 'Black'], ov: ['var'], cq: QORDER, cres: ['W', 'D', 'L'] };
 function readHash() {
   const [path, qs] = location.hash.slice(1).split('?'); let [t, id, ply, line] = path.split('/'); if (!PAGES[t]) return false; S.tab = t;
   const q = new URLSearchParams(qs || ''), date = (k) => (/^\d{4}-\d\d-\d\d$/.test(q.get(k) || '') ? q.get(k) : null);
-  for (const [k, d] of Object.entries(URLK)) { const v = q.get(k); S[k] = v != null && (k === 'opening' ? /^(White|Black)\|./.test(v) : URLOK[k].includes(v)) ? v : d; }
+  for (const [k, d] of Object.entries(URLK)) { const v = q.get(k); S[k] = v != null && (k === 'opening' ? /^(White|Black)\|./.test(v) : k === 'rating' ? v === 'custom' || (/^\d{1,4}-\d{1,4}$/.test(v) && +v.split('-')[0] % 200 === 0 && +v.split('-')[1] === +v.split('-')[0] + 199) : URLOK[k].includes(v)) ? v : d; }
   for (const k of ['from', 'to', 'day']) if (date(k)) S[k] = date(k);
+  for (const k of ['rmin', 'rmax']) S[k] = S.rating === 'custom' && /^\d{1,4}$/.test(q.get(k) || '') ? +q.get(k) : null;
   if (t !== 'games' && t !== 'import') { S.view = null; return true; }
   try { id = id && decodeURIComponent(id); } catch (e) { id = null; }
   const ok = id && (t === 'games' ? BYID.has(id) || PART != null : !!impGet(id)); if (id && !ok) alertBox(t === 'games' ? 'That game isn\'t on this site (yet).' : 'That import was made in another browser.');
@@ -3114,13 +3144,15 @@ function filtered(k) {
   S.cn = 0; S.gn = 0; S.tac = null; S.ti = 0; S.view = null; if (S.drill && S.drill.ids) S.drill = null;
   if (k === 'color' && S.opening && S.color !== 'all' && !S.opening.startsWith(S.color + '|')) { alertBox(`Opening filter removed: it was for your games as ${S.opening.split('|')[0]}.`); S.opening = null; }
   if (k === 'range' && S.range === 'day' && !S.dayset) { const a = ALL.filter((g) => inScope(g, null, null, true)); S.day = a.length ? d3.max(a, (g) => g.date) : S.day; }   // start on a day with games
+  if (k === 'rating' && S.rating === 'custom' && S.rmin == null && S.rmax == null && /^\d/.test(S.rwas || '')) [S.rmin, S.rmax] = S.rwas.split('-').map(Number);   // start from the range that was on
   pushNav(); sync(); render();
 }
-for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { S[sel.dataset.f] = sel.value; filtered(sel.dataset.f); });
+for (const sel of document.querySelectorAll('select[data-f]')) sel.addEventListener('change', () => { if (sel.dataset.f === 'rating') S.rwas = S.rating; S[sel.dataset.f] = sel.value; filtered(sel.dataset.f); });
 for (const g of document.querySelectorAll('.seg[data-seg]')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { if (S[g.dataset.seg] === b.dataset.v) return; S[g.dataset.seg] = b.dataset.v; if (g.dataset.seg === 'cmp') nav(() => {}); else filtered(g.dataset.seg); });
 for (const b of document.querySelectorAll('.nav button[data-tab]')) b.addEventListener('click', () => { S.view = null; S.oall = null; S.tac = null; S.cn = 0; S.gn = 0; if (b.dataset.tab === 'games') { S.drill = null; S.gq = ''; } go(b.dataset.tab); });
 document.getElementById('dDay').addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S.dayset = true; S.day = el.value || null; filtered('day'); });
 for (const id of ['dFrom', 'dTo']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (el.value && !el.validity.valid) return; S[id === 'dFrom' ? 'from' : 'to'] = el.value || null; filtered('dates'); });
+for (const id of ['rMin', 'rMax']) document.getElementById(id).addEventListener('change', (e) => { const el = e.target; if (!el.validity.valid) { el.reportValidity(); return; } S[id === 'rMin' ? 'rmin' : 'rmax'] = el.value === '' ? null : +el.value; filtered('rlim'); });
 document.getElementById('aboutlnk').addEventListener('click', () => { S.view = null; go('stats'); document.getElementById('about')?.scrollIntoView({ block: 'start' }); });
 window.addEventListener('hashchange', () => { if (!DATA || location.hash === hashOf() || !readHash()) return; HIST.push(snapS()); HI = HIST.length - 1; try { history.replaceState({ nav: HI, s: SESS }, '', hashOf()); } catch (e) {} sync(); render(); if (S.view) toViewer(); });
 // Re-draw only when the page really gets wider or narrower (turning the phone, resizing a desktop window).
@@ -3141,7 +3173,7 @@ const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error('HTTP '
 function useData(d) { DATA = d; ALL = d.games; BYID = new Map(ALL.map((g) => [g.id, g])); PART = d.part ? d.part.from : null; for (const g of ALL) if (!g.url && g.site === 'Chess.com') g.url = 'https://www.chess.com/game/live/' + g.id; }
 function loadRest() {
   getJson('app_data.json').then((d) => {
-    const wait = needsOld(); useData(d);
+    const wait = needsOld() || !CURALL.length; useData(d); ratingOpts(); document.getElementById('fRating').value = S.rating;
     if (S.view && S.tab === 'games' && !BYID.has(S.view)) { S.view = null; alertBox('That game isn\'t on this site (yet).'); }
     if (wait) { render(); if (S.view) toViewer(); }
   }).catch((e) => { if (needsOld()) document.getElementById('page').replaceChildren(h('div', { class: 'empty', text: 'Couldn\'t load your older games (' + e.message + '). Reload the page to try again.' })); });

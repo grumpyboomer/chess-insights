@@ -1003,7 +1003,7 @@ def detail_data(games):
     return {g['id']: g['detail'] for g in games if g.get('detail')}
 
 
-RECENT_DAYS = 200   # the page opens on the last 3 months and compares them with the 3 before
+RECENT_DAYS = 200   # enough for "Last 3 months" compared with the 3 before; the page opens on the last 7 days
 
 
 def write_recent(app, outdir):

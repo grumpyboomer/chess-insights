@@ -38,6 +38,7 @@ On phones and narrow windows the section list is a sliding menu on the left (the
 - **Accuracy**: Lichess's per-move formula on a line fitted to the games chess.com reviewed (`ACC_SCALE`, `ACC_SHIFT`), so perfect play is 100. Half the games land within about 4 points of chess.com's number.
 - **Openings**: names and book depth come from one book for both sites, `builder/openings.tsv` (the lichess-org/chess-openings list, public domain), matched by position so move order doesn't matter.
 - **Free pieces**: a piece the opponent left en prise, not one they had just taken with (that is a trade), and the capture has to be close to the best move.
+- **My rating filter**: your own rating going into each game (not your opponent's), in 200-point ranges or a custom one. Chess.com and Lichess ratings aren't on the same scale, so pick one site when comparing ranges.
 - **Lists behind a chart** show the games the chart counted: analysed games of 10+ moves for most, every game for results and records.
 - **Pins**: a quiet move that newly pins a piece (not a pawn) to something more valuable.
 - **Trainer**: moves less than 2 points of win chance worse than Stockfish's first choice are accepted too. They are worked out once per position (`insights_builder.alt_pass`).
